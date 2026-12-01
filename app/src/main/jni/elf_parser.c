@@ -199,9 +199,12 @@ int find_hook_target(const char *libcxx, const char *symname,
             }
             name[sizeof(name) - 1] = 0;
             if (strcmp(name, symname) == 0) {
-                *hook_target = (uint64_t)sym.st_value - executable_vaddr + executable_off;
                 /* ARM/Thumb interworking: the ELF spec puts the state in
-                 * st_value bit 0 for function symbols. */
+                 * st_value bit 0 for function symbols. Strip it before the
+                 * file-offset math — the instruction itself sits at the even
+                 * address; leaving bit 0 set yields an odd hook offset and
+                 * the branch is then written at a misaligned (odd) position. */
+                *hook_target = (uint64_t)(sym.st_value & ~1UL) - executable_vaddr + executable_off;
                 if (is_thumb) *is_thumb = (int)(sym.st_value & 1UL);
                 break;
             }
