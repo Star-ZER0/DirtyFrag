@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">DirtyFrag</string>
+    <string name="app_name" translatable="false">WearDirtyFrag</string>
 
     <!-- Toolbar and menu -->
     <string name="menu">Menu</string>

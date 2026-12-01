@@ -7,7 +7,7 @@ implementation pattern.
 
 ## What this project is
 
-DirtyFrag — an ephemeral Android root utility driven by CVE-2026-43284 (kernel
+WearDirtyFrag — the DirtyFrag fork, an ephemeral Android root utility driven by CVE-2026-43284 (kernel
 page-cache write through AES-CBC ESP + splice). The app patches shellcode into
 `libc++.so`'s page cache, the shellcode execs `insmod` for `dfroot.ko`, and the
 kernel module launches `ksud` from the user's installed SU manager. Everything
