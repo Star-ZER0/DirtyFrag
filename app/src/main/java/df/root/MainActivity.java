@@ -211,7 +211,8 @@ public class MainActivity extends Activity implements IReporter {
             setSeg1(0.10f);
         }
         if (exploitPhase.equals("exploit")) {
-            if (t.startsWith("patch: crash_dump64")) {
+            if (t.startsWith("patch: crash_dump64")
+                    || t.startsWith("patch: crash_dump32")) {
                 setSeg1(0.30f);
             } else if (t.contains("<- dfroot.ko")) {
                 setSeg1(0.50f);
