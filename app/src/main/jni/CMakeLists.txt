@@ -5,7 +5,7 @@ enable_language(ASM)
 set(JNI_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 
 set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} -I${JNI_DIR}")
-set(CMAKE_C_FLAGS   "${CMAKE_C_FLAGS} ${C_FLAGS} -I${JNI_DIR} -Wall -Wextra -fno-stack-protector -fomit-frame-pointer")
+set(CMAKE_C_FLAGS   "${CMAKE_C_FLAGS} ${C_FLAGS} -I${JNI_DIR} -Wall -Wextra -Werror -fno-stack-protector -fomit-frame-pointer")
 
 set(SPLICEHELPER "${JNI_DIR}/splicehelper")
 add_custom_command(
@@ -22,6 +22,10 @@ add_custom_command(
 )
 add_custom_target(splicehelper_bin DEPENDS "${SPLICEHELPER}")
 
+# armv8l (armeabi-v7a) builds need the largefile API spelled lseek64/off64_t;
+# bionic hides it without this (the 64-bit build has it implicitly).
+add_compile_definitions(_LARGEFILE64_SOURCE)
+
 set(KO_FILES
     "${JNI_DIR}/ko/dfroot-android12-5.10.ko"
     "${JNI_DIR}/ko/dfroot-android13-5.10.ko"
@@ -36,7 +40,14 @@ set(KO_FILES
 # AGP only packages lib*.so, so the executable is named libdfroot.so and lands
 # in the APK's native lib dir. The app execs it from nativeLibraryDir, which is
 # executable (app data dir is not).
-add_executable(dfroot exp.c libcxx.S elf_parser.c)
+# libcxx32.S carries the ARM-state and Thumb-state shellcode blobs; it only
+# assembles for 32-bit targets (it guards itself, but keep the build graph
+# honest by not compiling it at all on arm64).
+if(ANDROID_ABI STREQUAL "armeabi-v7a")
+    add_executable(dfroot exp.c libcxx.S libcxx32.S elf_parser.c)
+else()
+    add_executable(dfroot exp.c libcxx.S elf_parser.c)
+endif()
 add_dependencies(dfroot splicehelper_bin)
 set_target_properties(dfroot PROPERTIES
     PREFIX "lib"
