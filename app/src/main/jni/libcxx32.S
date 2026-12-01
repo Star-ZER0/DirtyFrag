@@ -101,16 +101,22 @@ libcxx_arm_start:
     svc     0
     str     r0, [sp, #8]
 
-    // clone(CLONE_CHILD_SETTID | CLONE_CHILD_CLEARTID | SIGCHLD, 0, NULL,
-    //       NULL, &ctid)
-    movw32  r0, (CLONE_CHILD_SETTID | CLONE_CHILD_CLEARTID | SIGCHLD)
+    // clone(SIGCHLD, 0, NULL, NULL, NULL)
+    //
+    // NOT CLONE_CHILD_SETTID/CLONE_CHILD_CLEARTID (upstream arm64 uses
+    // them, but on grass they kill init): CLEARTID makes the kernel write
+    // 0 to ctid — a slot on init's stack — asynchronously when the child
+    // exits, milliseconds later, while init is deep inside the sentry/LOG
+    // call whose frames now reuse that stack region. The corrupted slot
+    // turns into a popped pc of 0 -> SEGV@0x0 ~5 ms after blob entry.
+    // The blob never reads ctid, so drop the flags and the slot entirely.
+    mov     r0, #SIGCHLD
     mov     r1, #0
     mov     r2, #0
     mov     r3, #0
-    add     r4, sp, #8                  // ctid
+    mov     r4, #0
     mov     r7, #SYS_clone
     svc     0
-    str     r0, [sp, #8]
     add     sp, sp, #16
 
     cmp     r0, #0
@@ -286,16 +292,22 @@ libcxx_thumb_start:
     svc     0
     str     r0, [sp, #8]
 
-    // clone(CLONE_CHILD_SETTID | CLONE_CHILD_CLEARTID | SIGCHLD, 0, NULL,
-    //       NULL, &ctid)
-    movw32  r0, (CLONE_CHILD_SETTID | CLONE_CHILD_CLEARTID | SIGCHLD)
+    // clone(SIGCHLD, 0, NULL, NULL, NULL)
+    //
+    // NOT CLONE_CHILD_SETTID/CLONE_CHILD_CLEARTID (upstream arm64 uses
+    // them, but on grass they kill init): CLEARTID makes the kernel write
+    // 0 to ctid — a slot on init's stack — asynchronously when the child
+    // exits, milliseconds later, while init is deep inside the sentry/LOG
+    // call whose frames now reuse that stack region. The corrupted slot
+    // turns into a popped pc of 0 -> SEGV@0x0 ~5 ms after blob entry.
+    // The blob never reads ctid, so drop the flags and the slot entirely.
+    mov     r0, #SIGCHLD
     mov     r1, #0
     mov     r2, #0
     mov     r3, #0
-    add     r4, sp, #8                  // ctid
+    mov     r4, #0
     mov     r7, #SYS_clone
     svc     0
-    str     r0, [sp, #8]
     add     sp, sp, #16
 
     cmp     r0, #0
