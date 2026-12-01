@@ -688,9 +688,14 @@ static int patch_hook(const char *lib, const char *sym,
         /* Same T4 scatter as above — mask to the 25-bit field FIRST or the
          * sign-extension bits of a negative distance leak into S/I1/I2 and
          * the encoded branch points somewhere random (this was the init
-         * SEGV@0x0 on grass). */
+         * SEGV@0x0 on grass). PC for T4 = insn + 4: the branch sits at
+         * shell_off + len - 4, so the byte distance is measured from
+         * shell_off + len. Missing that +4 made init resume at
+         * hook_off + 8, two instructions past the replayed window (found
+         * live on grass: the blob parent path ran clean through dfp4,
+         * then init died the moment the blob returned). */
         int64_t off64 = (int64_t)(hook_off + 4) -
-                        (int64_t)(shell_off + shell->len - 4);
+                        (int64_t)(shell_off + shell->len);
         uint32_t imm = (uint32_t)off64 & 0x01FFFFFFu;
         uint32_t S    = (imm >> 24) & 1;
         uint32_t I1   = (imm >> 23) & 1;
