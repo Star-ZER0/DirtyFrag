@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.23
+
+`versionCode` 40, `versionName` 1.23.
+
+### Trigger-time reboot diagnostics (Xiaomi Watch 5)
+The 1.22 run still reboots the device about one second after "Triggering
+hook...". Two candidate causes are indistinguishable from logs alone, so this
+release ships diagnostics that settle them in a single run:
+
+- `exp.c` gains `selfmap_check()`: after each page-cache patch it re-reads
+  the patched bytes through `/proc/self/mem` at the mapped virtual address.
+  The 32-bit linker zero-extends segment tails per process (memset on
+  `MAP_PRIVATE`), which can make a page-cache patch invisible in
+  already-loaded processes; this reports visibility live in the app log.
+- The Thumb shellcode blob now leaves step markers on `/dev`:
+  `dfp0` (init entered), `dfp1` (mutex created), `dfp2` (clone parent
+  returning), `dfp3` (grandchild execve insmod), `dfp4` (mutex exists,
+  replaying window). The exploit poll loop prints each one as it appears,
+  so the app log shows the exact point of death.
+
 ## 1.22
 
 `versionCode` 39, `versionName` 1.22.

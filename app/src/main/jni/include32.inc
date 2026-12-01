@@ -48,6 +48,7 @@
   // Linux/ARM (EABI) system calls — ARM32 keeps its own legacy numbers,
   // not the asm-generic table the AArch64 side uses
   .equ SYS_exit,            1
+  .equ SYS_close,           6
   .equ SYS_write,           4
   .equ SYS_getuid,         24
   .equ SYS_execve,         11
