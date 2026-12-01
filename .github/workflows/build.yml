@@ -121,7 +121,9 @@ jobs:
         env:
           # The signing config in app/build.gradle.kts reads these from the
           # environment; the fallbacks there are the upstream dev credentials.
-          KEYSTORE_FILE: app/keystore.jks
+          # absolute: gradle resolves relative storeFile paths against the app/
+          # module dir, and this step decodes the keystore at the repo root.
+          KEYSTORE_FILE: ${{ github.workspace }}/app/keystore.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}

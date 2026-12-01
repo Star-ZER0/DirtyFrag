@@ -39,7 +39,8 @@ android {
             // KEYSTORE_BASE64 + friends. Locally nothing is set and the upstream
             // dev credentials in keystore.jks (gitignored, README documents
             // generating it) still apply.
-            storeFile = file(System.getenv("KEYSTORE_FILE") ?: "keystore.jks")
+            storeFile = file(System.getenv("KEYSTORE_FILE") // absolute, or repo-root-relative
+                    ?: "keystore.jks")
             storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "dirtyfrag"
             keyAlias = System.getenv("KEY_ALIAS") ?: "dirtyfrag"
             keyPassword = System.getenv("KEY_PASSWORD") ?: "dirtyfrag"
