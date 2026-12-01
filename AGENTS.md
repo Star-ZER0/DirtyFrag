@@ -89,6 +89,15 @@ Fork lineage: upstream `mitschud/DirtyFrag` ← `diabl0w/DFRoot`. This fork
     the first 2 bytes of a 16-bit prologue — that skips the instruction the
     branch clobbers (real bug found on Xiaomi Watch 5, where both hook
     symbols are 16-bit Thumb prologues).
+  - Thumb symbol addresses: `st_value` bit 0 is the Thumb state flag, NOT an
+    address bit. `elf_parser.c` must mask it off (`st_value & ~1`) before the
+    file-offset math; the thumb flag travels separately in the `is_thumb`
+    out-param. An unmasked value yields an odd `hook_off`, and `patch_hook`
+    then writes the branch at a misaligned odd position while the CPU enters
+    at the even instruction address — every caller of the hooked function
+    executes garbage (device rebooted via watchdog on Xiaomi Watch 5; the
+    bootreason stays a plain "reboot" and pstore has no panic because the
+    deaths are userspace SIGILL/SEGV, not kernel).
   - `splicehelper.c` syscall trampolines take the syscall number in `r7` and
     save/restore it (callee-saved per AAPCS). On ARM32, AAPCS passes only
     `r0`–`r3`: a 4-arg trampoline gets `nr` in `r3` (never on the stack), and

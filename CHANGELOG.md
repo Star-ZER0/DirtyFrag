@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.22
+
+`versionCode` 39, `versionName` 1.22.
+
+### Thumb hook sites crashed the whole device (Xiaomi Watch 5)
+`elf_parser.c` kept `st_value` bit 0 (the ARM/Thumb state flag) in the hook
+file offset. On grass every hook symbol is a Thumb function, so `hook_off`
+came out odd and the `B.W` branch was written at a misaligned position while
+execution entered at the even instruction address — every process touching
+`ostream::sentry` ran garbage and the watch watchdog-reset about a second
+after "Triggering hook...". The bit is now stripped before the offset math
+(`is_thumb` still reports the state separately), and the rule is documented
+in `AGENTS.md`.
+
 ## 1.21
 
 `versionCode` 38, `versionName` 1.21.
