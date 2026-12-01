@@ -8,6 +8,10 @@
     // self-contained: its own strings, its own 64-byte ko_target slot and
     // its own 4-byte first_inst_copy slot, ending with the 4-byte jmpback
     // branch exp.c writes at stage_len-4.
+    //
+    // Both blobs MUST land in .data: exp.c strncpy()s the ko_target path
+    // into a slot inside them at startup. In .text that write would hit a
+    // read-only page (SEGV_ACCERR).
 
     .syntax unified
     .cpu cortex-a15          // anything ARMv7-A+ gives us movw/movt
@@ -15,6 +19,8 @@
     // must be ARM-state regardless, and the Thumb blob re-enters .thumb
     // further down.
     .arm
+
+    .data
 
     .include "include32.inc"
 
@@ -317,3 +323,5 @@ thumb_end:
 libcxx_thumb_end:
 libcxx_thumb_len:
     .int libcxx_thumb_end - libcxx_thumb_data
+
+    .data
