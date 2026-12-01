@@ -163,6 +163,21 @@ reboot: the device can restart mid-run and the file is the only record of
 that run. `onCreate` marks it with a "preserved from a previous boot" line
 instead of deleting it (never re-add a boot-count delete).
 
+### The mid-run reboot is SUCCESS, not a crash
+
+A device reboot ~1 s after `Triggering hook...` is the DESIGNED end of a
+successful run: some uid-0 process hits the patched `libc++.so` sentry →
+shellcode transitions to `u:r:vendor_modprobe:s0` → `insmod` loads the ko →
+the ko execs the staged bootstrap (root) → `ksud late-load` → `ksud
+soft-reboot`. Verified on grass (Xiaomi Watch 5): after the reboot the
+`kernelsu` module is `Live` in `/proc/modules`, `/dev/df*` marker nodes
+exist, `su` runs in `u:r:ksu:s0`. Diagnostics: a real panic boots with
+`ro.boot.bootreason=kpanic` and leaves ramoops files in `/sys/fs/pstore`
+(the reservation exists: `ramoops@0x46300000` in the device tree); a clean
+reboot leaves pstore empty and plain `reboot` reasons. The exploit's poll
+loop never sees the marker nodes because the reboot kills it first — the
+app-side failure line after a soft-reboot is cosmetic.
+
 ## CI build quirks (learned the hard way — do not regress)
 
 - **Workflow parse**: a literal `${{ }}` inside a `run: |` block is evaluated by
