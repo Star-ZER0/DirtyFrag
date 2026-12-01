@@ -1,10 +1,28 @@
-# Zero androidx on purpose: the UI is drawn from framework widgets plus the custom
-# views in df.root. appcompat, material, constraintlayout and viewbinding are all
-# gone - see the dependency-diet entry under "Unreleased" in CHANGELOG.md for why.
 [versions]
 agp = "9.4.0"
+kotlin = "2.4.21"
+composeBom = "2026.11.01"
+wearComposeMaterial3 = "1.7.2"
+wearComposeFoundation = "1.7.2"
+wearComposeUiTooling = "1.7.2"
+activityCompose = "1.13.0"
 
 [libraries]
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
+# Material Symbols: the extended icon set ships every symbol as a static
+# composable (androidx.compose.material.icons.*). The Wear Material3 library's
+# own Icons (androidx.wear.compose.material.icons) cover the round Wear set.
+androidx-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
+androidx-wear-compose-material3 = { group = "androidx.wear.compose", name = "compose-material3", version.ref = "wearComposeMaterial3" }
+androidx-wear-compose-foundation = { group = "androidx.wear.compose", name = "compose-foundation", version.ref = "wearComposeFoundation" }
+androidx-wear-compose-ui-tooling = { group = "androidx.wear.compose", name = "compose-ui-tooling", version.ref = "wearComposeUiTooling" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

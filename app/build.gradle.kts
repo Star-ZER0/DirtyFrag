@@ -1,5 +1,9 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
@@ -83,12 +87,13 @@ androidComponents {
     }
 
     buildFeatures {
-        // No viewbinding: cc.star0.weardirtyfrag.ActivityMainBinding is written by hand, which keeps
-        // every binding.<id> call site and drops androidx.databinding:viewbinding.
+        // The UI is Compose now; the hand-written ActivityMainBinding is gone
+        // with the XML layout it inflated.
         viewBinding = false
-        // The toolbar version pill reads BuildConfig.VERSION_NAME, so the pill
-        // can never fall behind versionName again.
+        // The version pill reads BuildConfig.VERSION_NAME, so it can never fall
+        // behind versionName.
         buildConfig = true
+        compose = true
     }
 
     externalNativeBuild {
@@ -104,10 +109,23 @@ androidComponents {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_11)
+    }
+}
+
 dependencies {
-    // Deliberately empty. The whole UI is framework widgets plus the custom views in
-    // cc.star0.weardirtyfrag (CardStackLayout, DraggableCardView, PillButton, OneUiSwitch,
-    // TwoStepProgressView, BottomFadeView). appcompat, material, constraintlayout and
-    // viewbinding used to sit here and pulled 40 androidx/material artifacts into the
-    // APK; the replacements are documented under "1.17" in CHANGELOG.md.
+    val composeBom = platform(libs.androidx.compose.bom)
+    implementation(composeBom)
+
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.wear.compose.material3)
+    implementation(libs.androidx.wear.compose.foundation)
+    implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+    debugImplementation(libs.androidx.wear.compose.ui.tooling)
 }
