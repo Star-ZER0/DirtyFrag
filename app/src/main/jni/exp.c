@@ -86,7 +86,12 @@ static void compute_iv(const uint8_t old_content[16], const uint8_t desired[16],
 }
 
 /* vfork + exec crash_dump64 (splicehelper); dup2 write_fd onto target_fd in child.
- * Pass mode="r" for read, NULL for write-splice.
+ * Pass mode="r" for read-splice (16 bytes of file content into the pipe),
+ * NULL for write-splice (16 bytes of file page into the pipe).
+ * Both modes target fd 1: on every SELinux domain transition the kernel
+ * replaces fds the new domain lacks open-file perms on — including stdio
+ * fds 0/1/2 — with /dev/null (flush_unauthorized_files, hooks.c). fd 1
+ * survived every observed transition, fd 0 did not (run 6 exit 3).
  * Returns waitpid status, or -1 if clone fails (already logged).
  */
 static int spawn_crash_dump(off64_t offset, int write_fd, int target_fd, const char *mode)
@@ -114,7 +119,7 @@ static int read_vendor_content(off64_t offset, uint8_t buf[16]) {
     int rdpipe[2];
     if (pipe(rdpipe) < 0) { printf("pipe failed: %s\n", strerror(errno)); return -1; }
 
-    int status = spawn_crash_dump(offset, rdpipe[1], 0, "r");
+    int status = spawn_crash_dump(offset, rdpipe[1], 1, "r");
     close(rdpipe[1]);
     int n = 0;
     if (status >= 0 && WIFEXITED(status) && WEXITSTATUS(status) == 0)
@@ -125,9 +130,9 @@ static int read_vendor_content(off64_t offset, uint8_t buf[16]) {
         if (WIFEXITED(status)) {
             static const char *const exit_meanings[] = {
                 [0] = "success",
-                [1] = "open vendor file failed or read returned < 16 bytes",
-                [2] = "write to pipe returned < 16 bytes",
-                [3] = "OUT_FD is not a pipe (fd sanitized by SELinux domain transition?)",
+                [1] = "splice into pipe failed (fd 1 flushed by SELinux transition, or short read)",
+                [2] = "legacy: write to fd 0 pipe returned < 16 bytes",
+                [3] = "legacy: fd 0 was not a pipe",
             };
             int ec = WEXITSTATUS(status);
             const char *meaning = (ec < 4) ? exit_meanings[ec] : "unknown";
