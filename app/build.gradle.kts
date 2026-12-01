@@ -1,8 +1,8 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
+    // AGP 9 provides Kotlin support itself (built-in Kotlin); the standalone
+    // kotlin-android plugin is incompatible with the new DSL. The compose
+    // compiler plugin below is a plain KGP subplugin and stays.
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -107,12 +107,6 @@ android {
         jniLibs {
             useLegacyPackaging = true
         }
-    }
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_11)
     }
 }
 
