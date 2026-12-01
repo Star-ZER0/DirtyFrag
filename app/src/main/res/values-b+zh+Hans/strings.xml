@@ -96,4 +96,7 @@
     <string name="log_reason_ksud">ksud 退出并返回错误</string>
     <string name="log_reason_check_logs">请检查 logcat 和 dmesg 日志</string>
     <string name="log_reason_patch">修补文件失败</string>
+
+    <!-- Package visibility (QUERY_ALL_PACKAGES) check at startup -->
+    <string name="query_all_packages_denied">应用可见性权限被拒绝——SU 管理器列表可能为空。请在系统设置中授予 QUERY_ALL_PACKAGES 权限。</string>
 </resources>

@@ -98,4 +98,7 @@
     <string name="log_reason_ksud">KSUD NONZERO EXIT</string>
     <string name="log_reason_check_logs">CHECK LOGCAT &amp; DMESG</string>
     <string name="log_reason_patch">FAILED TO PATCH FILES</string>
+
+    <!-- Package visibility (QUERY_ALL_PACKAGES) check at startup -->
+    <string name="query_all_packages_denied">Package visibility denied - the SU manager list may be empty. Grant QUERY_ALL_PACKAGES in system settings.</string>
 </resources>

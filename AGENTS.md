@@ -98,6 +98,20 @@ BakaSU `wear_manager` branch build (Hanhanawa/BakaSU, Actions run 46272753567)
 `df-lkm-<kmi>` artifacts and drop them in that directory. Never edit the
 `.ko` files directly.
 
+### Package visibility (QUERY_ALL_PACKAGES)
+
+`MainActivity.ensureQueryAllPackages()` runs on every `onCreate`, before the
+SU manager pref is read. QUERY_ALL_PACKAGES is an install-time permission:
+stock Android grants it silently and `requestPermissions()` auto-grants with
+no dialog, but custom ROMs can revoke it behind an AppOp that
+`checkSelfPermission()` still reports as granted. So the verdict is two-layer
+(`hasPackageVisibility()`): the permission check, plus a functional probe —
+if `getInstalledApplications(0)` returns only the app itself, visibility is
+effectively off. When denied, the permission is requested once and a Toast
+(`R.string.query_all_packages_denied`) is shown from
+`onRequestPermissionsResult` if it stays denied. `onResume()` re-reads the SU
+manager pref, so the picker refreshes after the request returns.
+
 ### Log parsing
 
 `MainActivity` parses `ExploitRunner`'s English lines (`"app version: "`,

@@ -24,6 +24,7 @@ import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -37,6 +38,10 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity implements IReporter {
 
     private static final String TAG = "dfroot";
+
+    /** requestCode for the startup QUERY_ALL_PACKAGES request (see
+     *  ensureQueryAllPackages). */
+    private static final int REQ_QUERY_ALL_PACKAGES = 1;
 
     private ActivityMainBinding binding;
     private final Handler mMain = new Handler(Looper.getMainLooper());
@@ -573,7 +578,9 @@ public class MainActivity extends Activity implements IReporter {
         // SU Manager card: upstream 3.2 deleted the bundled assets/ksud, so the
         // exploit stages libksud.so out of the chosen manager's
         // nativeLibraryDir and refuses to run without one. Only apps that
-        // actually ship that library are offered.
+        // actually ship that library are offered. The card's picker needs
+        // package visibility, so that is verified before the pref is read.
+        ensureQueryAllPackages();
         loadSuManagerPref();
         binding.rowSuManager.setOnClickListener(v -> {
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
@@ -1310,6 +1317,49 @@ public class MainActivity extends Activity implements IReporter {
             this.packageName = pkg;
             this.label = label;
         }
+    }
+
+    /** QUERY_ALL_PACKAGES is an install-time permission, so on stock Android
+     *  it is granted silently and requestPermissions() auto-grants without a
+     *  dialog. Custom ROMs can revoke it behind an AppOp that
+     *  checkSelfPermission() still reports as granted, so the state is also
+     *  verified functionally: if the app can only see itself, package
+     *  visibility is effectively off. When it looks denied, request it once
+     *  (re-grant on stock, the AppOp screen on such ROMs); onResume()
+     *  refreshes the SU manager list after the request returns. */
+    private void ensureQueryAllPackages() {
+        String perm = android.Manifest.permission.QUERY_ALL_PACKAGES;
+        if (hasPackageVisibility(perm)) return;
+        Log.w(TAG, "QUERY_ALL_PACKAGES not effective, requesting");
+        requestPermissions(new String[]{perm}, REQ_QUERY_ALL_PACKAGES);
+    }
+
+    /** Both halves of the visibility verdict: the permission check (catches
+     *  a manifest/install-state deny) and the functional probe (catches
+     *  AppOp-based revocations that keep checkSelfPermission at GRANTED but
+     *  hide every foreign package from getInstalledApplications). */
+    private boolean hasPackageVisibility(String perm) {
+        if (checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) return false;
+        try {
+            return getPackageManager().getInstalledApplications(0).size() > 1;
+        } catch (Exception e) {
+            // A failure to enumerate is itself a visibility symptom.
+            Log.w(TAG, "getInstalledApplications failed", e);
+            return false;
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQ_QUERY_ALL_PACKAGES) return;
+        if (hasPackageVisibility(permissions[0])) {
+            Log.i(TAG, "QUERY_ALL_PACKAGES granted");
+            return;
+        }
+        Log.w(TAG, "QUERY_ALL_PACKAGES still denied");
+        Toast.makeText(this, R.string.query_all_packages_denied, Toast.LENGTH_LONG).show();
     }
 
     /** Every installed app carrying libksud.so in its native lib dir - exactly
