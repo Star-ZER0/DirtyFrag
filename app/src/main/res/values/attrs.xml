@@ -2,8 +2,8 @@
 <!-- Our own stand-ins for the Material attributes the layout used to use, so
      activity_main.xml keeps saying the same thing in app: without a
      com.google.android.material dependency. The names match the Material ones on
-     purpose; only the implementation is ours (df.root.DraggableCardView,
-     df.root.PillButton). -->
+     purpose; only the implementation is ours (cc.star0.weardirtyfrag.DraggableCardView,
+     cc.star0.weardirtyfrag.PillButton). -->
 <resources>
 
     <declare-styleable name="DraggableCardView">

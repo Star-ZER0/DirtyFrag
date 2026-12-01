@@ -1,4 +1,4 @@
-package df.root;
+package cc.star0.weardirtyfrag;
 
 import android.app.KeyguardManager;
 import android.content.Context;

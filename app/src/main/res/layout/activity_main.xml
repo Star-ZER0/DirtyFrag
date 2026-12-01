@@ -175,7 +175,7 @@
          the stack's height depend on where the panel ended up, which is the answer
          the stack is still computing; unanchored, the stack measures itself in one
          pass and the panel lands in its own. -->
-    <df.root.CardStackLayout
+    <cc.star0.weardirtyfrag.CardStackLayout
         android:id="@+id/cardStack"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -190,7 +190,7 @@
     <!-- SU Manager picker. Upstream 3.2 removed the bundled ksud binary and
          stages it from the selected manager's nativeLibraryDir, so the exploit
          cannot run at all until a manager is picked here. -->
-    <df.root.DraggableCardView
+    <cc.star0.weardirtyfrag.DraggableCardView
         android:id="@+id/cardSuManager"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -247,9 +247,9 @@
 
         </LinearLayout>
 
-    </df.root.DraggableCardView>
+    </cc.star0.weardirtyfrag.DraggableCardView>
 
-    <df.root.DraggableCardView
+    <cc.star0.weardirtyfrag.DraggableCardView
         android:id="@+id/cardBoot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -299,7 +299,7 @@
 
                 </LinearLayout>
 
-                <df.root.OneUiSwitch
+                <cc.star0.weardirtyfrag.OneUiSwitch
                     android:id="@+id/switchBootStart"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -339,7 +339,7 @@
 
                 </LinearLayout>
 
-                <df.root.OneUiSwitch
+                <cc.star0.weardirtyfrag.OneUiSwitch
                     android:id="@+id/switchAutoSoftReboot"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -349,9 +349,9 @@
 
         </LinearLayout>
 
-    </df.root.DraggableCardView>
+    </cc.star0.weardirtyfrag.DraggableCardView>
 
-    <df.root.DraggableCardView
+    <cc.star0.weardirtyfrag.DraggableCardView
         android:id="@+id/cardModules"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -395,7 +395,7 @@
 
             </LinearLayout>
 
-            <df.root.OneUiSwitch
+            <cc.star0.weardirtyfrag.OneUiSwitch
                 android:id="@+id/switchModules"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -404,9 +404,9 @@
 
         </LinearLayout>
 
-    </df.root.DraggableCardView>
+    </cc.star0.weardirtyfrag.DraggableCardView>
 
-    <df.root.DraggableCardView
+    <cc.star0.weardirtyfrag.DraggableCardView
         android:id="@+id/cardLog"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -449,7 +449,7 @@
 
             </LinearLayout>
 
-            <df.root.OneUiSwitch
+            <cc.star0.weardirtyfrag.OneUiSwitch
                 android:id="@+id/switchAdvancedLog"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -457,9 +457,9 @@
 
         </LinearLayout>
 
-    </df.root.DraggableCardView>
+    </cc.star0.weardirtyfrag.DraggableCardView>
 
-    </df.root.CardStackLayout>
+    </cc.star0.weardirtyfrag.CardStackLayout>
 
     <!-- The advanced log. CardStackLayout owns this box (VIS4): it keeps a window
          of @dimen/log_window_height under the "Show advanced log" card and cuts
@@ -508,7 +508,7 @@
         <!-- OneUI-style fade over the log box. Not clickable, so a press that
              lands on it carries on through to the text underneath: the bottom of
              the log is covered in gradient, and still has to scroll. -->
-        <df.root.BottomFadeView
+        <cc.star0.weardirtyfrag.BottomFadeView
             android:id="@+id/bottomFade"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -518,7 +518,7 @@
     </FrameLayout>
 
     <!-- OneUI-update-style two-step progress bar -->
-    <df.root.TwoStepProgressView
+    <cc.star0.weardirtyfrag.TwoStepProgressView
         android:id="@+id/twoStep"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -532,7 +532,7 @@
          already computed in pixels in MainActivity (setCompactButton measures the parent),
          so applyRunPillGeometry() sets leftMargin and width in code. wrap_content is only
          the fall-back for the frame before that runs. -->
-    <df.root.PillButton
+    <cc.star0.weardirtyfrag.PillButton
         android:id="@+id/btnRun"
         android:layout_width="wrap_content"
         android:layout_height="54dp"

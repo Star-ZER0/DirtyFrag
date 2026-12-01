@@ -3,10 +3,9 @@
     native <methods>;
 }
 
-# Keep the app package: exp.c does FindClass("df/root/IReporter") and
-# view binding generates df.root.databinding.* referenced reflectively.
--keep class df.root.** { *; }
--keep class df.root.databinding.** { *; }
+# view binding generates cc.star0.weardirtyfrag.databinding.* referenced reflectively.
+-keep class cc.star0.weardirtyfrag.** { *; }
+-keep class cc.star0.weardirtyfrag.databinding.** { *; }
 
 # Keep click-handler wiring used by Material components.
 -keepclassmembers class * {
@@ -19,4 +18,4 @@
 -keep class df.d2.** { *; }
 -dontwarn df.d2.**
 
--dontwarn df.root.**
+-dontwarn cc.star0.weardirtyfrag.**

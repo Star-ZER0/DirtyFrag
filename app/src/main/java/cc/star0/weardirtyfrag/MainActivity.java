@@ -1,4 +1,4 @@
-package df.root;
+package cc.star0.weardirtyfrag;
 
 import android.app.Activity;
 import android.content.Context;
@@ -93,7 +93,7 @@ public class MainActivity extends Activity implements IReporter {
     private boolean moduleRefresh;
 
     /** Device-protected storage context: bootstrap.c reads its prefs from
-     *  /data/user_de/0/df.root/, so every pref the exploit depends on must live
+     *  /data/user_de/0/cc.star0.weardirtyfrag/, so every pref the exploit depends on must live
      *  there, not in credential-protected storage. */
     private Context mDeCtx;
     /** Package name of the SU manager whose libksud.so gets staged, or null. */
@@ -1869,7 +1869,7 @@ public class MainActivity extends Activity implements IReporter {
 
     // ---- what the recovery-mode submenu remembers ---------------------------------
     // Device-protected prefs, the same file bootstrap.c reads out of
-    // /data/user_de/0/df.root/.
+    // /data/user_de/0/cc.star0.weardirtyfrag/.
     //
     // Boot-scoped on purpose, because neither half of this survives a reboot. The byte is
     // cleared at the end of every boot by the vendor's own design, and DirtyFrag's root is a

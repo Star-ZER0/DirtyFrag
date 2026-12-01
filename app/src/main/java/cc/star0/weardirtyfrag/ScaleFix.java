@@ -1,4 +1,4 @@
-package df.root;
+package cc.star0.weardirtyfrag;
 
 import android.content.Context;
 import android.content.res.Configuration;

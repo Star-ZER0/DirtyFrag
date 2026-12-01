@@ -1,4 +1,4 @@
-package df.root;
+package cc.star0.weardirtyfrag;
 
 import android.view.LayoutInflater;
 import android.view.View;
