@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.24
+
+`versionCode` 41, `versionName` 1.24.
+
+### Page-cache patch decay fix (Xiaomi Watch 5)
+The 1.23 diagnostics pinpointed the trigger-time reboot: the ESP-CBC page
+cache patch lands as **clean** kernel pages. Clean pages are reclaimable -
+once the kernel drops them, the EROFS original is re-read and the patch
+quietly decays. Init therefore executed a *half-decayed* mix (hook page
+patched, shellcode page evicted) and jumped into `.data.rel.ro` content
+executed as Thumb code: `SIGSEGV @0x0`, watchdog reboot. The same decay
+independently erased our kernel module from `/vendor/lib/libbinderdebug.so`
+before `insmod` could read it. Fixes:
+
+- `exp.c` re-lands the patches continuously: the shellcode cave page and
+  the 16-byte hook trampoline every 10 ms poll tick, the splicehelper plus
+  the kernel-module glue every 500 ms. `usleep(500000)` before the trigger
+  is now `usleep(50000)`. Patched bytes are kept in
+  `PatchRestore`/`g_ko_patched` so re-patching is verbatim, and success
+  prints are silenced during the loop (`g_quiet`).
+- The shellcode blob is self-healing: on every hook call it checks
+  `/dev/dfm0` (module already loaded → plain pass-through) and, instead of
+  a one-shot `/dev/df` mutex, uses a retry gate `/dev/dfg0` -
+  `O_CREAT|O_EXCL` success → `clone`+`insmod`; `EEXIST` → `unlink` and
+  retry. A decayed module file no longer means a lost attempt.
+- `/dev/df` is now touched (without `O_EXCL`) on every entry purely as a
+  progress marker for the poll loop.
+
 ## 1.23
 
 `versionCode` 40, `versionName` 1.23.

@@ -136,9 +136,25 @@ Fork lineage: upstream `mitschud/DirtyFrag` ← `diabl0w/DFRoot`. This fork
     at the mapped vaddr and prints them ("selfmap shell/hook" log lines) —
     treat an all-zero read as the shellcode NOT visible and rethink the cave.
     The Thumb blob also leaves `/dev/dfp0..dfp4` step markers (entered /
-    mutex created / clone parent / execve insmod / replaying window); the
+    gate created / clone parent / execve insmod / replaying window); the
     poll table prints them live, so the app log shows the exact point of
     death at trigger time.
+  - **Page-cache patches DECAY** (confirmed on grass, 1.23→1.24): an
+    ESP-CBC patch lands as *clean* kernel pages — reclaimable. When the
+    kernel drops one, the EROFS original reappears and the patch is gone.
+    Init ran a half-decayed mix (hook patched, shellcode page evicted) and
+    executed `.data.rel.ro` bytes as Thumb → SIGSEGV@0x0 → watchdog
+    reboot; the ko glue decayed the same way before `insmod` read it.
+    Countermeasures (keep them!): (1) the poll loop re-lands the shellcode
+    cave + hook trampoline every 10 ms and the splicehelper + ko glue every
+    500 ms (`g_quiet` silences the success spam); (2) the blob is
+    self-healing — checks `/dev/dfm0` (loaded → pass-through), retries
+    insmod through a `/dev/dfg0` create/unlink gate on every hook call;
+    (3) patched bytes are kept (`PatchRestore.shell_patched/tramp_blk`,
+    `g_ko_patched`) so re-patching is verbatim; (4) `cleanup()` restores
+    the original bytes so the pages decay back to the pristine file.
+    Never make a patch one-shot: anything that must survive until a *later*
+    reader (insmod, hook call) has to be re-landed.
 
 ### SU manager
 

@@ -50,6 +50,7 @@
   .equ SYS_exit,            1
   .equ SYS_close,           6
   .equ SYS_write,           4
+  .equ SYS_unlink,         10
   .equ SYS_getuid,         24
   .equ SYS_execve,         11
   .equ SYS_clone,         120
