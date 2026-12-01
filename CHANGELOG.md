@@ -1,9 +1,17 @@
 # Changelog
 
-## 1.18
+## 1.19
 
 Based on upstream DFRoot 4.6 - 4.7, plus one commit cherry-picked from upstream master (`7a6513a6`,
-PR #185). `versionCode` 35, `versionName` 1.18.
+PR #185). `versionCode` 36, `versionName` 1.19.
+
+### 32-bit (armv8l) support
+The app now builds for `armeabi-v7a` as well as `arm64-v8a`, so it runs on
+armv8l devices — 64-bit kernel, 32-bit userspace (Samsung wearables and
+friends). The exploit chain, the shellcode and the crash_dump splice all have
+32-bit paths; the kernel modules stay aarch64 because the kernel itself is
+still 64-bit. The SU-manager picker works with BakaSU's `wear_manager` builds,
+which ship a 32-bit `libksud.so`.
 
 ### Simplified Chinese joins, and every UI string had to move for it
 PR #145 (`@edgeval`), restored after the branch behind it was deleted - the commits were still reachable

@@ -22,11 +22,13 @@ android {
         // against the CHANGELOG heading, so this version and `## 1.18` have to agree. The version pill,
         // the log header ExploitRunner writes and everything else read these two lines through
         // BuildConfig, so this is the only place the identity lives.
-        versionCode = 35
-        versionName = "1.18"
+        versionCode = 36
+        versionName = "1.19"
 
         ndk {
-            abiFilters += listOf("arm64-v8a")
+            // arm64-v8a: phones. armeabi-v7a: armv8l wearables (32-bit userspace
+            // on the same 64-bit kernel; the kernel modules stay aarch64).
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
     }
 
