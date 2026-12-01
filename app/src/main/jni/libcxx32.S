@@ -11,6 +11,10 @@
 
     .syntax unified
     .cpu cortex-a15          // anything ARMv7-A+ gives us movw/movt
+    // NDK clang assembles .S files in the state of -mthumb; the first blob
+    // must be ARM-state regardless, and the Thumb blob re-enters .thumb
+    // further down.
+    .arm
 
     .include "include32.inc"
 
