@@ -1,4 +1,8 @@
+/* bionic hides lseek64/off64_t without this; CMake may also pass it on the
+ * command line, hence the guard (-Werror makes a plain redefine an error). */
+#ifndef _LARGEFILE64_SOURCE
 #define _LARGEFILE64_SOURCE
+#endif
 #include <string.h>
 #include <errno.h>
 #include <unistd.h>
