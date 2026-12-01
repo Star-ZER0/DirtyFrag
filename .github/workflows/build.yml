@@ -78,18 +78,29 @@ jobs:
       - name: Validate signing config
         if: github.event_name != 'pull_request'
         run: |
-          if [ "${{ secrets.KEYSTORE }}" = "" ]; then
-            echo "::error::Signing secrets not configured. KEYSTORE secret is required for release builds."
+          # This fork's secrets: KEYSTORE_BASE64 + KEYSTORE_PASSWORD / KEY_ALIAS /
+          # KEY_PASSWORD. The legacy upstream name KEYSTORE is still accepted so an
+          # old fork setup keeps building.
+          if [ -z "${{ secrets.KEYSTORE_BASE64 }}" ] && [ -z "${{ secrets.KEYSTORE }}" ]; then
+            echo "::error::Signing secrets not configured. KEYSTORE_BASE64 (or legacy KEYSTORE), KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD are required for release builds."
             exit 1
           fi
 
       - name: Create keystore
         if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_LEGACY: ${{ secrets.KEYSTORE }}
         run: |
-          # app/build.gradle.kts signs with app/keystore.jks (gitignored; the README
-          # documents how to generate it), so the KEYSTORE secret has to be decoded
-          # into app/, not into the repo root the upstream workflow used.
-          echo ${{ secrets.KEYSTORE }} | base64 --decode > app/keystore.jks
+          # app/build.gradle.kts signs with app/keystore.jks (gitignored), so the
+          # keystore secret has to be decoded into app/, not into the repo root.
+          # Secrets are read through env instead of inline ${{ }} so a base64 body
+          # holding shell metacharacters cannot execute in this step.
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > app/keystore.jks
+          else
+            printf '%s' "$KEYSTORE_LEGACY" | base64 --decode > app/keystore.jks
+          fi
           ls -l app/keystore.jks
 
       - name: Download DF LKMs
@@ -107,6 +118,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Build DFRoot APK
+        env:
+          # The signing config in app/build.gradle.kts reads these from the
+          # environment; the fallbacks there are the upstream dev credentials.
+          KEYSTORE_FILE: app/keystore.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             ./gradlew :app:assembleDebug

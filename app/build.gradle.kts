@@ -32,16 +32,24 @@ android {
 
     signingConfigs {
         create("keystore") {
-            storeFile = file("keystore.jks")
-            storePassword = "dirtyfrag"
-            keyAlias = "dirtyfrag"
-            keyPassword = "dirtyfrag"
+            // CI (Build workflow) exports KEYSTORE_FILE / KEYSTORE_PASSWORD /
+            // KEY_ALIAS / KEY_PASSWORD decoded from the repo secrets
+            // KEYSTORE_BASE64 + friends. Locally nothing is set and the upstream
+            // dev credentials in keystore.jks (gitignored, README documents
+            // generating it) still apply.
+            storeFile = file(System.getenv("KEYSTORE_FILE") ?: "keystore.jks")
+            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "dirtyfrag"
+            keyAlias = System.getenv("KEY_ALIAS") ?: "dirtyfrag"
+            keyPassword = System.getenv("KEY_PASSWORD") ?: "dirtyfrag"
         }
     }
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("keystore")
+            // PR builds have no keystore secret and fall back to the default
+            // debug key instead of failing on a missing store file.
+            if (signingConfigs.getByName("keystore").storeFile?.exists() == true)
+                signingConfig = signingConfigs.getByName("keystore")
         }
         release {
             signingConfig = signingConfigs.getByName("keystore")
