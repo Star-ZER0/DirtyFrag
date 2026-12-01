@@ -66,6 +66,19 @@ Fork lineage: upstream `mitschud/DirtyFrag` ← `diabl0w/DFRoot`. This fork
   - `splicehelper.c` syscall trampolines take the syscall number in `r7` and
     save/restore it (callee-saved per AAPCS).
   - Code caves are aligned to 4 bytes before use (`find_code_cave`).
+  - `elf_parser.c` handles ELFCLASS32: the Thumb state of a hook symbol comes
+    from `st_value & 1` (`*is_thumb` out-parameter), A32 BTI paddings
+    (`0xE320F000/40/80/C0`) are skipped, and `_LARGEFILE64_SOURCE` is defined
+    at the top of the file (and in `CMakeLists.txt`) so `lseek64`/`off64_t`
+    resolve on bionic.
+  - `exp.c` keeps a `HookShell` table: one AArch64 blob on arm64, the
+    ARM-state and Thumb-state blobs from `libcxx32.S` on armeabi-v7a.
+    `patch_hook()` emits the branch per shell (AArch64 `B` imm26, ARM `B`
+    0xEA000000 with PC = insn+8, Thumb `B.W` T4 0xF0009000 with PC = insn+4),
+    all landing on `hook_off + 4`.
+  - `d2_launch.c` probes `app_process64`/`app_process32` (per ABI) then the
+    generic `/system/bin/app_process`; `bootstrap.c` adopts the environment
+    of `zygote64 zygote32 zygote` (whichever runs).
   - The kernel module must fit inside the chosen vendor file: `detect_ko_target()`
     checks `st_size >= ko size` before picking.
 
