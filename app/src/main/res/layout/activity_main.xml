@@ -196,7 +196,8 @@
     <FrameLayout
         android:id="@+id/scrollContent"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:paddingBottom="104dp">
 
     <cc.star0.weardirtyfrag.CardStackLayout
         android:id="@+id/cardStack"
