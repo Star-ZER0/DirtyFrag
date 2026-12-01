@@ -1,0 +1,304 @@
+/*
+ * Copyright (C) 2026 The DirtyFrag Contributors
+ * SPDX-License-Identifier: GPL-2.0-only
+ */
+package cc.star0.weardirtyfrag
+
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberOverscrollEffect
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.DeveloperMode
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
+import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.AppScaffold
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.EdgeButton
+import androidx.wear.compose.material3.EdgeButtonSize
+import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.ListHeaderDefaults
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.SurfaceTransformation
+import androidx.wear.compose.material3.SwitchButton
+import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.lazy.rememberTransformationSpec
+import androidx.wear.compose.material3.lazy.transformedHeight
+
+/**
+ * Root screen: the exploit card list.
+ *
+ * Mirrors the old card stack (SU manager / autorun / modules / log) with a
+ * Wear Material3 TransformingLazyColumn, and the run pill with an EdgeButton.
+ * The two-tap confirm is preserved: first tap arms, second tap runs.
+ */
+@Composable
+fun RootScreen(
+    state: UiState,
+    onRun: () -> Unit,
+    onPickSuManager: () -> Unit,
+    onOpenMenu: @Suppress("UNUSED_PARAMETER") () -> Unit,
+    onShowRecovery: () -> Unit,
+    onAutorunChange: (Boolean) -> Unit,
+    onAutoRebootChange: (Boolean) -> Unit,
+    onModulesChange: (Boolean) -> Unit,
+    onAdvancedLogChange: (Boolean) -> Unit,
+) {
+    val listState = rememberTransformingLazyColumnState()
+    val transformationSpec = rememberTransformationSpec()
+
+    AppScaffold {
+        ScreenScaffold(
+            scrollState = listState,
+            edgeButton = {
+                EdgeButton(
+                    onClick = onRun,
+                    buttonSize = EdgeButtonSize.Medium,
+                    enabled = state.runEnabled,
+                    colors = runEdgeButtonColors(state),
+                    // In case user starts scrolling from the EdgeButton.
+                    modifier = Modifier.scrollable(
+                        listState,
+                        orientation = Orientation.Vertical,
+                        reverseDirection = true,
+                        overscrollEffect = rememberOverscrollEffect(),
+                    ),
+                ) {
+                    Icon(
+                        imageVector = if (state.runArmed) Icons.Filled.Refresh else Icons.Filled.PlayArrow,
+                        contentDescription = stringResource(
+                            when {
+                                state.running -> R.string.running
+                                state.runArmed -> R.string.run_confirm
+                                else -> R.string.run_exploit
+                            }
+                        ),
+                        modifier = Modifier.size(ButtonDefaults.IconSize),
+                    )
+                }
+            },
+        ) { contentPadding ->
+            TransformingLazyColumn(
+                state = listState,
+                contentPadding = contentPadding,
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                item {
+                    ListHeader(
+                        modifier = Modifier
+                            .transformedHeight(this, transformationSpec)
+                            .minimumVerticalContentPadding(
+                                ListHeaderDefaults.minimumTopListContentPadding,
+                                ListHeaderDefaults.minimumBottomListContentPadding,
+                            ),
+                        transformation = SurfaceTransformation(transformationSpec),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                item {
+                    StatusChip(
+                        state = state,
+                        onClick = onShowRecovery,
+                        modifier = Modifier
+                            .transformedHeight(this, transformationSpec)
+                            .minimumVerticalContentPadding(
+                                ButtonDefaults.minimumVerticalListContentPadding,
+                            ),
+                    )
+                }
+                item {
+                    Button(
+                        onClick = onPickSuManager,
+                        icon = {
+                            Icon(
+                                Icons.Filled.Terminal,
+                                contentDescription = null,
+                                Modifier.size(ButtonDefaults.IconSize),
+                            )
+                        },
+                        label = {
+                            Text(
+                                text = suManagerTitle(state),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                        secondaryLabel = {
+                            Text(
+                                text = suManagerSubtitle(state),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                        transformation = SurfaceTransformation(transformationSpec),
+                        modifier = Modifier
+                            .transformedHeight(this, transformationSpec)
+                            .minimumVerticalContentPadding(
+                                ButtonDefaults.minimumVerticalListContentPadding,
+                            )
+                            .fillMaxWidth(),
+                    )
+                }
+                item {
+                    SwitchButton(
+                        checked = state.autorun,
+                        onCheckedChange = onAutorunChange,
+                        enabled = state.expertMode,
+                        icon = {
+                            Icon(
+                                Icons.Filled.DeveloperMode,
+                                contentDescription = null,
+                                Modifier.size(ButtonDefaults.IconSize),
+                            )
+                        },
+                        label = {
+                            Text(
+                                text = stringResource(
+                                    if (state.expertMode) R.string.autorun else R.string.autorun_expert
+                                ),
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                        secondaryLabel = { Text(stringResource(R.string.autorun_description)) },
+                        transformation = SurfaceTransformation(transformationSpec),
+                        modifier = Modifier
+                            .transformedHeight(this, transformationSpec)
+                            .minimumVerticalContentPadding(
+                                ButtonDefaults.minimumVerticalListContentPadding,
+                            )
+                            .fillMaxWidth(),
+                    )
+                }
+                item {
+                    SwitchButton(
+                        checked = state.autoReboot,
+                        onCheckedChange = onAutoRebootChange,
+                        enabled = state.expertMode && state.autorun,
+                        icon = {
+                            Icon(
+                                Icons.Filled.Refresh,
+                                contentDescription = null,
+                                Modifier.size(ButtonDefaults.IconSize),
+                            )
+                        },
+                        label = {
+                            Text(
+                                text = stringResource(
+                                    if (state.expertMode) R.string.auto_reboot else R.string.auto_reboot_expert
+                                ),
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                        secondaryLabel = { Text(stringResource(R.string.auto_reboot_description)) },
+                        transformation = SurfaceTransformation(transformationSpec),
+                        modifier = Modifier
+                            .transformedHeight(this, transformationSpec)
+                            .minimumVerticalContentPadding(
+                                ButtonDefaults.minimumVerticalListContentPadding,
+                            )
+                            .fillMaxWidth(),
+                    )
+                }
+                item {
+                    SwitchButton(
+                        checked = state.modulesEnabled,
+                        onCheckedChange = onModulesChange,
+                        icon = {
+                            Icon(
+                                Icons.Filled.Memory,
+                                contentDescription = null,
+                                Modifier.size(ButtonDefaults.IconSize),
+                            )
+                        },
+                        label = { Text(stringResource(R.string.ksu_modules)) },
+                        secondaryLabel = {
+                            Text(
+                                stringResource(
+                                    if (state.modulesEnabled) R.string.modules_enabled
+                                    else R.string.modules_disabled
+                                )
+                            )
+                        },
+                        transformation = SurfaceTransformation(transformationSpec),
+                        modifier = Modifier
+                            .transformedHeight(this, transformationSpec)
+                            .minimumVerticalContentPadding(
+                                ButtonDefaults.minimumVerticalListContentPadding,
+                            )
+                            .fillMaxWidth(),
+                    )
+                }
+                item {
+                    SwitchButton(
+                        checked = state.advancedLog,
+                        onCheckedChange = onAdvancedLogChange,
+                        icon = {
+                            Icon(
+                                Icons.Filled.BugReport,
+                                contentDescription = null,
+                                Modifier.size(ButtonDefaults.IconSize),
+                            )
+                        },
+                        label = { Text(stringResource(R.string.advanced_log)) },
+                        secondaryLabel = { Text(stringResource(R.string.advanced_log_description)) },
+                        transformation = SurfaceTransformation(transformationSpec),
+                        modifier = Modifier
+                            .transformedHeight(this, transformationSpec)
+                            .minimumVerticalContentPadding(
+                                ButtonDefaults.minimumVerticalListContentPadding,
+                            )
+                            .fillMaxWidth(),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun suManagerTitle(state: UiState): String = stringResource(R.string.su_manager)
+
+@Composable
+private fun suManagerSubtitle(state: UiState): String =
+    if (state.suManagerLabel != null) {
+        stringResource(R.string.su_manager_selected, state.suManagerLabel, state.suManagerPkg ?: "")
+    } else {
+        stringResource(R.string.su_manager_required)
+    }
+
+@Composable
+private fun runEdgeButtonColors(state: UiState) = when {
+    state.running -> ButtonDefaults.buttonColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    state.runArmed -> ButtonDefaults.buttonColors()
+    state.rooted || !state.runEnabled -> ButtonDefaults.buttonColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    else -> ButtonDefaults.buttonColors()
+}
