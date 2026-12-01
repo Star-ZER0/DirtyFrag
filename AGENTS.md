@@ -105,6 +105,29 @@ BakaSU `wear_manager` branch build (Hanhanawa/BakaSU, Actions run 46272753567)
 by `ExploitRunner` or the native code means checking `localizeLogLine()`
 matches it still.
 
+## CI build quirks (learned the hard way — do not regress)
+
+- **Workflow parse**: a literal `${{ }}` inside a `run: |` block is evaluated by
+  GitHub even though it sits in a shell comment; an empty expression fails the
+  whole workflow parse and push events silently never start a run. Never write
+  an expression template in a comment inside a block scalar.
+- **Keystore path**: gradle resolves the `KEYSTORE_FILE` env against the `app/`
+  module dir. The workflow decodes the keystore to `<repo>/app/keystore.jks`,
+  so it must export it as `${{ github.workspace }}/app/keystore.jks`
+  (absolute), otherwise `validateSigningRelease` looks for `app/app/`.
+- **clang .S default state**: the NDK assembles `.S` files in the state of
+  `-mthumb`. A file that must start in ARM state needs an explicit `.arm`
+  directive (`libcxx32.S`); GNU as defaults to ARM, which is why a binutils
+  check alone is not proof.
+- **clang mov immediates**: clang's integrated assembler cannot fold
+  `symA - symB` inside a `mov` immediate (GNU as can). Spell the constant out
+  as a `.equ` and guard each `.asciz` copy with an `.if`/`.error` length check
+  (`SELINUX_CTX_LEN` in `libcxx32.S`).
+- **32-bit largefile**: on armeabi-v7a `off_t` is 32 bits and `splice()` takes
+  an `off64_t *`; carry file offsets through the jni code as `off64_t`
+  (`_LARGEFILE64_SOURCE` is defined in `CMakeLists.txt` and guarded at the top
+  of `elf_parser.c`).
+
 ## Verification before reporting done
 
 1. `cc -std=gnu11 -Wall -Wextra -Werror -I app/src/main/jni tests/ko_select_test.c`
