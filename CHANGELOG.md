@@ -20,6 +20,25 @@ before `insmod` could read it. Fixes:
   is now `usleep(50000)`. Patched bytes are kept in
   `PatchRestore`/`g_ko_patched` so re-patching is verbatim, and success
   prints are silenced during the loop (`g_quiet`).
+
+### Check-then-patch refinement (1.24, second attempt)
+The first 1.24 build still rebooted the watch: the poll loop's *unconditional*
+ko re-land runs ~844 `vfork+execve` crash_dump32 spawns (~2 s). That
+single-threaded storm stalls the hook-page re-lands, and the storm's own
+memory pressure decays the hook pages within ~500 ms - `netd`, then
+`iptables-restore`, then `init` executed garbage (`SEGV_MAPERR @0x0`) and the
+watch rebooted. Re-landing is now **conditional**:
+
+- every poll tick preads the shellcode cave page, the hook trampoline and the
+  spliced crash_dump32 page (`page_differs`) and re-lands only what actually
+  decayed - a check is two preads, a re-land is one ESP write per block;
+- the ko is sampled at 4 page boundaries through the crash_dump bridge every
+  100 ms (from 500 ms on) and re-landed only when a sample differs;
+- while a ko re-land storm is running, a poke callback (`g_poke_fn`) re-lands
+  the hook pages every 64 blocks so they never stay decayed for long;
+- `cleanup()` now also restores the original vendor-lib and crash_dump bytes
+  (snapshot block-by-block during the first ko patch), so a failed attempt
+  no longer leaves a broken `crash_dump32` behind.
 - The shellcode blob is self-healing: on every hook call it checks
   `/dev/dfm0` (module already loaded → plain pass-through) and, instead of
   a one-shot `/dev/df` mutex, uses a retry gate `/dev/dfg0` -

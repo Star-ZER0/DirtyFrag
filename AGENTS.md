@@ -145,14 +145,23 @@ Fork lineage: upstream `mitschud/DirtyFrag` ← `diabl0w/DFRoot`. This fork
     Init ran a half-decayed mix (hook patched, shellcode page evicted) and
     executed `.data.rel.ro` bytes as Thumb → SIGSEGV@0x0 → watchdog
     reboot; the ko glue decayed the same way before `insmod` read it.
-    Countermeasures (keep them!): (1) the poll loop re-lands the shellcode
-    cave + hook trampoline every 10 ms and the splicehelper + ko glue every
-    500 ms (`g_quiet` silences the success spam); (2) the blob is
+    Countermeasures (keep them!): (1) the poll loop **check-then-patches**:
+    preads prove decay (`page_differs`) before anything is re-landed — the
+    shellcode cave + hook trampoline + spliced crash_dump32 page every
+    10 ms tick, the ko via 4 page samples through the crash_dump bridge
+    every 100 ms from 500 ms on. A check is preads; a re-land is one ESP
+    write per 16-byte block. **NEVER re-land the ko unconditionally**: its
+    ~844 helper spawns stall the loop ~2 s and the storm's own memory
+    pressure decays the hook pages within ~500 ms (run 5 rebooted the
+    watch exactly this way); while a ko re-land storm runs, `g_poke_fn`
+    re-lands the hook pages every 64 blocks; (2) the blob is
     self-healing — checks `/dev/dfm0` (loaded → pass-through), retries
     insmod through a `/dev/dfg0` create/unlink gate on every hook call;
     (3) patched bytes are kept (`PatchRestore.shell_patched/tramp_blk`,
     `g_ko_patched`) so re-patching is verbatim; (4) `cleanup()` restores
-    the original bytes so the pages decay back to the pristine file.
+    the original bytes (ko snapshot taken block-by-block during the first
+    patch, crash_dump original pread before splicing) so the pages decay
+    back to the pristine file.
     Never make a patch one-shot: anything that must survive until a *later*
     reader (insmod, hook call) has to be re-landed.
 
