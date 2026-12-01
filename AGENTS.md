@@ -40,6 +40,17 @@ Fork lineage: upstream `mitschud/DirtyFrag` ← `diabl0w/DFRoot`. This fork
 - **Version identity**: `versionCode`/`versionName` in `app/build.gradle.kts`
   and the `## <version>` heading in `CHANGELOG.md` must agree — the Build
   workflow scrapes release notes by matching the `v*` tag against that heading.
+- **UI scroll wrapper**: the card stack and the log window live inside
+  `<ScrollView android:id="@+id/mainScroll">` → `<FrameLayout
+  android:id="@+id/scrollContent">` in `activity_main.xml` (watch screens
+  overflow one page). `CardStackLayout.placeLogWindow()` measures the log
+  window's topMargin from the top of its parent — that parent is now
+  `scrollContent`, and the overlay-over-reserved-band geometry relies on the
+  content being a FrameLayout, not a LinearLayout. Card drag vs page scroll:
+  the stack claims DOWN on cards and only calls
+  `requestDisallowInterceptTouchEvent(true)` when the 400 ms hold lifts a
+  card; wobbling during the hold cancels the hold and the ScrollView takes
+  the vertical move.
 
 ## Architecture notes
 

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.21
+
+`versionCode` 38, `versionName` 1.21.
+
+### Scrollable UI on small (watch) screens
+The main screen had no scrolling anywhere: on a watch — square, ~384dp tall at
+the locked scale — the four cards plus the log window overflow the screen and
+everything below the fold was unreachable. The card stack and the log window
+now live in a `ScrollView` (`mainScroll` → `scrollContent` FrameLayout, which
+keeps `placeLogWindow()`'s topMargin overlay geometry intact). Phone layouts
+fit, so the scroll never engages there; on a watch, swipes in the gaps scroll
+the page, while a steady hold still lifts a card (the stack disallows parent
+interception on lift, and wobbling during the hold hands the gesture back to
+the scroll).
+
 ## 1.20
 
 `versionCode` 37, `versionName` 1.20.
