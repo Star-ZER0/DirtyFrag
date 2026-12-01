@@ -90,7 +90,15 @@ Fork lineage: upstream `mitschud/DirtyFrag` ← `diabl0w/DFRoot`. This fork
     branch clobbers (real bug found on Xiaomi Watch 5, where both hook
     symbols are 16-bit Thumb prologues).
   - `splicehelper.c` syscall trampolines take the syscall number in `r7` and
-    save/restore it (callee-saved per AAPCS).
+    save/restore it (callee-saved per AAPCS). On ARM32, AAPCS passes only
+    `r0`–`r3`: a 4-arg trampoline gets `nr` in `r3` (never on the stack), and
+    a 7-arg trampoline (like `mysyscall6`) finds `a4`/`a5`/`nr` at
+    `[sp,#0]/[sp,#4]/[sp,#8]` on entry, NOT deep in the caller's frame.
+    Reading them from wrong offsets issues a bogus syscall number and dies
+    with SIGSYS (signal 31) under any seccomp filter — found on grass, where
+    `read_vendor`'s first `openat` killed crash_dump32 instantly. AArch64 is
+    different: all args up to 8 fit in `x0`–`x7`, so `nr` arrives in a
+    register (`x3`/`x6`) there.
   - Code caves are aligned to 4 bytes before use (`find_code_cave`).
   - `elf_parser.c` handles ELFCLASS32: the Thumb state of a hook symbol comes
     from `st_value & 1` (`*is_thumb` out-parameter), A32 BTI paddings
