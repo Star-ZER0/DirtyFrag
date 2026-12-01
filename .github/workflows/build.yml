@@ -94,8 +94,8 @@ jobs:
         run: |
           # app/build.gradle.kts signs with app/keystore.jks (gitignored), so the
           # keystore secret has to be decoded into app/, not into the repo root.
-          # Secrets are read through env instead of inline ${{ }} so a base64 body
-          # holding shell metacharacters cannot execute in this step.
+          # Secrets are read through env instead of being interpolated inline so a
+          # base64 body holding shell metacharacters cannot execute in this step.
           if [ -n "$KEYSTORE_BASE64" ]; then
             printf '%s' "$KEYSTORE_BASE64" | base64 --decode > app/keystore.jks
           else
