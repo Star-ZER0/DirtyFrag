@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.25
+
+`versionCode` 42, `versionName` 1.25.
+
+### Thumb jmpback resumed two instructions late (Xiaomi Watch 5)
+Run 8 finally executed the full blob parent path inside init (dfp0/dfp1/
+dfp2/dfp4 all fired), but init died the moment the blob returned. Root
+cause: the Thumb B.W T4 jmpback computed its byte distance from the
+instruction address instead of **PC = insn + 4**, so execution resumed at
+`hook_off + 8` - two instructions past the replayed prologue window - and
+desynced into garbage. The distance is now measured from the branch's PC
+(`(hook_off + 4) - (shell_off + len)`); the forward hook branch already
+had it right. The arm64 formula never showed this because A64's imm26 is
+pre-shifted.
+
 ## 1.24
 
 `versionCode` 41, `versionName` 1.24.
