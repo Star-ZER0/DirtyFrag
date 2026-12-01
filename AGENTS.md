@@ -76,10 +76,7 @@ Fork lineage: upstream `mitschud/DirtyFrag` ← `diabl0w/DFRoot`. This fork
     land in `.text` and that write faults with SEGV_ACCERR (found on Xiaomi
     Watch 5: crash in `__strncpy_chk2` from `setup()` before the
     `=== setup ===` banner). `libcxx.S` already has `.data` — the arm64 side
-    was never affected. `exp.c` picks one at runtime from the symbol `st_value`
-    LSB reported by `elf_parser.c`. Branch encodings: ARM `B` (0xEA000000,
-    PC = insn+8) and Thumb `B.W` T4 (0xF0009000 scatter, PC = insn+4), both
-    computed in `exp.c`, both landing on `hook_off + 4`.
+    was never affected.
   - ARM32 is Thumb-2 by default in the NDK: first instructions can be 2 or 4
     bytes. `elf_parser.c` reads the full **4-byte window** at the hook site
     (the prologue plus the next halfword the 4-byte `B.W` branch destroys);
@@ -125,6 +122,17 @@ Fork lineage: upstream `mitschud/DirtyFrag` ← `diabl0w/DFRoot`. This fork
     of `zygote64 zygote32 zygote` (whichever runs).
   - The kernel module must fit inside the chosen vendor file: `detect_ko_target()`
     checks `st_size >= ko size` before picking.
+  - **Page-cache visibility is not guaranteed on 32-bit**: the bionic linker
+    zero-extends a segment's tail beyond `p_filesz` with a per-process
+    `memset` (on `MAP_PRIVATE`), so a patch written to the exec tail's file
+    bytes can be invisible in processes that loaded the lib before the patch.
+    `exp.c`'s `selfmap_check()` re-reads patched bytes via `/proc/self/mem`
+    at the mapped vaddr and prints them ("selfmap shell/hook" log lines) —
+    treat an all-zero read as the shellcode NOT visible and rethink the cave.
+    The Thumb blob also leaves `/dev/dfp0..dfp4` step markers (entered /
+    mutex created / clone parent / execve insmod / replaying window); the
+    poll table prints them live, so the app log shows the exact point of
+    death at trigger time.
 
 ### SU manager
 
