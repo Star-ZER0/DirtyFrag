@@ -536,6 +536,7 @@ static int patch_hook(const char *lib, const char *sym,
          * encodes a garbage (e.g. -2 instead of -0x20902) branch — found
          * live on grass: init jumped to PC-2, slid through the blob tail
          * into RELRO data and died at 0x0. */
+        int64_t off64 = (int64_t)to - (int64_t)(from + 4);
         uint32_t imm = (uint32_t)off64 & 0x01FFFFFFu;
         uint32_t S    = (imm >> 24) & 1;
         uint32_t I1   = (imm >> 23) & 1;
