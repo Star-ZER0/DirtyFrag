@@ -69,7 +69,13 @@ Fork lineage: upstream `mitschud/DirtyFrag` ← `diabl0w/DFRoot`. This fork
     Thumb-state blob; `exp.c` picks one at runtime from the symbol `st_value`
     LSB reported by `elf_parser.c`. Branch encodings: ARM `B` (0xEA000000,
     PC = insn+8) and Thumb `B.W` T4 (0xF0009000 scatter, PC = insn+4), both
-    computed in `exp.c`, both landing on `hook_off + 4`.
+    computed in `exp.c`, both landing on `hook_off + 4`. **T4 scatter: mask
+    the offset to its 25-bit field (`& 0x01FFFFFF`) before extracting
+    S/I1/I2/imm10H/imm11.** Extracting from the sign-extended offset leaks
+    sign-extension bits into the fields for negative distances — the jmpback
+    encoded as -2 instead of -0x20902, init jumped to PC-2, slid through the
+    blob tail into RELRO data and died with SEGV@0x0 ~1 s after the hook
+    fired (found on grass, 1.23 diagnostic run).
   - **Both blobs must be in `.data`** (`libcxx32.S` opens with a `.data`
     directive): `setup()` `strncpy()`s the ko_target path into a slot inside
     each blob at startup. Assembled without a section directive the blobs
