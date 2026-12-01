@@ -154,6 +154,15 @@ manager pref, so the picker refreshes after the request returns.
 by `ExploitRunner` or the native code means checking `localizeLogLine()`
 matches it still.
 
+### Log persistence
+
+Every `appendLog()` line is flushed to `last_run.log` (device-protected
+storage) immediately, and every raw line reaches logcat via `report()`'s
+`Log.i` — so `adb logcat` streams a run live. `last_run.log` must SURVIVE a
+reboot: the device can restart mid-run and the file is the only record of
+that run. `onCreate` marks it with a "preserved from a previous boot" line
+instead of deleting it (never re-add a boot-count delete).
+
 ## CI build quirks (learned the hard way — do not regress)
 
 - **Workflow parse**: a literal `${{ }}` inside a `run: |` block is evaluated by
