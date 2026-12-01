@@ -28,9 +28,9 @@ __attribute__((naked)) static long mysyscall3(
 #if defined(__aarch64__)
     asm volatile("mov x8, x3\nsvc 0\nret\n":::"x8");
 #else
-    /* nr in r3: swap it into r7 without disturbing r0-r2.
-       AAPCS puts a3..nr at [sp]: nr is at [sp, #12] on entry. */
-    asm volatile("push {r4, r7}\nldr r4, [sp, #20]\nmov r7, r4\nsvc 0\npop {r4, r7}\nbx lr\n":::"memory");
+    /* AAPCS: a0-a2 in r0-r2, nr (4th arg) in r3 — NOT on the stack.
+       r7 is callee-saved (AAPCS reserves it for the syscall number) — save it. */
+    asm volatile("push {r7}\nmov r7, r3\nsvc 0\npop {r7}\nbx lr\n":::"memory");
 #endif
 }
 
@@ -40,9 +40,11 @@ __attribute__((naked)) static long mysyscall6(
 #if defined(__aarch64__)
     asm volatile("mov x8, x6\nsvc 0\nret\n":::"x8");
 #else
-    /* a0-a5 in r0-r5, nr at [sp, #24] (entry sp + 24: 7th word on the stack,
-       below the saved r4/r7 pushed here). */
-    asm volatile("push {r4, r7}\nldr r4, [sp, #32]\nmov r7, r4\nsvc 0\npop {r4, r7}\nbx lr\n":::"memory");
+    /* AAPCS passes only r0-r3: a0-a3 in r0-r3, a4/a5/nr on the stack at
+       [sp,#0]/[sp,#4]/[sp,#8] on entry (unlike AArch64, where all six
+       syscall args fit in registers and nr arrives in x6). Load them into
+       r4/r5/r7 — all callee-saved, so push first: +12 bytes on sp. */
+    asm volatile("push {r4, r5, r7}\nldr r4, [sp, #12]\nldr r5, [sp, #16]\nldr r7, [sp, #20]\nsvc 0\npop {r4, r5, r7}\nbx lr\n":::"memory");
 #endif
 }
 
