@@ -175,11 +175,33 @@
          the stack's height depend on where the panel ended up, which is the answer
          the stack is still computing; unanchored, the stack measures itself in one
          pass and the panel lands in its own. -->
+    <!-- The card stack and the log window live in a scroll: on a phone the
+         cards add up to less than a screen, but on a watch (square, ~384dp
+         tall at the locked scale) they overflow it, and everything below the
+         fold used to be unreachable - the root layout had no scrolling at
+         all. The ScrollView's content is a FrameLayout, not a LinearLayout,
+         because CardStackLayout.placeLogWindow() still drops the log panel
+         into the band it reserves under the log card with a topMargin
+         measured from the top of this box - the same overlay semantics the
+         log had as a direct child of the root. On a phone where everything
+         fits, the scroll simply never engages and nothing else moves. -->
+    <ScrollView
+        android:id="@+id/mainScroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/appBarLayout"
+        android:scrollbars="none"
+        android:overScrollMode="never">
+
+    <FrameLayout
+        android:id="@+id/scrollContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
     <cc.star0.weardirtyfrag.CardStackLayout
         android:id="@+id/cardStack"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@id/appBarLayout"
         android:layout_marginStart="16dp"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="16dp"
@@ -483,8 +505,7 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/log_window_height"
         android:layout_marginStart="32dp"
-        android:layout_marginEnd="32dp"
-        android:layout_alignParentTop="true">
+        android:layout_marginEnd="32dp">
 
         <ScrollView
             android:id="@+id/outputScroll"
@@ -516,6 +537,10 @@
             android:focusable="false" />
 
     </FrameLayout>
+
+    </FrameLayout><!-- /scrollContent -->
+
+    </ScrollView>
 
     <!-- OneUI-update-style two-step progress bar -->
     <cc.star0.weardirtyfrag.TwoStepProgressView
