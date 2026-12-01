@@ -226,6 +226,22 @@ reboot leaves pstore empty and plain `reboot` reasons. The exploit's poll
 loop never sees the marker nodes because the reboot kills it first — the
 app-side failure line after a soft-reboot is cosmetic.
 
+### Bridging through crash_dump (splicehelper)
+
+- The helper is spliced into the crash_dump page cache and speaks only
+  raw syscalls. Both read and write modes move exactly 16 bytes via
+  `splice` on **fd 1** — the parent `dup2`s its pipe write end there
+  before exec. **Never use fd 0**: on every SELinux domain transition
+  the kernel's `flush_unauthorized_files` (security/selinux/hooks.c,
+  verified against v5.15) replaces inherited fds the new domain
+  (`crash_dump`) lacks open-file perms on — including stdio 0/1/2 —
+  with /dev/null, and whether fd 0 survives varies per boot (run 6
+  failed with helper exit 3 this way; fd 1 never failed).
+- Helper argv: `<offset decimal> <path> ["r"]` — "r" splices 16 bytes
+  of file content OUT to fd 1 (no SPLICE_F_MOVE), absent splices the
+  file page IN from fd 1 (write mode adds SPLICE_F_MOVE). Exit codes:
+  0 = 16 bytes moved, 1 = open failed or short move.
+
 ## CI build quirks (learned the hard way — do not regress)
 
 - **Workflow parse**: a literal `${{ }}` inside a `run: |` block is evaluated by
