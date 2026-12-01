@@ -14,18 +14,36 @@
 #define PIPE_FD 1
 
 __attribute__((naked)) static long mysyscall1(unsigned long arg0, unsigned long nr) {
+#if defined(__aarch64__)
     asm volatile("mov x8, x1\nsvc 0\nret\n":::"x8");
+#else
+    /* ARM32 EABI: syscall number in r7 (callee-saved — save/restore it).
+       7 args would spill to the stack; we only use up to 6 registers plus nr. */
+    asm volatile("push {r7}\nmov r7, r1\nsvc 0\npop {r7}\nbx lr\n":::"memory");
+#endif
 }
 
 __attribute__((naked)) static long mysyscall3(
     unsigned long a0, unsigned long a1, unsigned long a2, unsigned long nr) {
+#if defined(__aarch64__)
     asm volatile("mov x8, x3\nsvc 0\nret\n":::"x8");
+#else
+    /* nr in r3: swap it into r7 without disturbing r0-r2.
+       AAPCS puts a3..nr at [sp]: nr is at [sp, #12] on entry. */
+    asm volatile("push {r4, r7}\nldr r4, [sp, #20]\nmov r7, r4\nsvc 0\npop {r4, r7}\nbx lr\n":::"memory");
+#endif
 }
 
 __attribute__((naked)) static long mysyscall6(
     unsigned long a0, unsigned long a1, unsigned long a2,
     unsigned long a3, unsigned long a4, unsigned long a5, unsigned long nr) {
+#if defined(__aarch64__)
     asm volatile("mov x8, x6\nsvc 0\nret\n":::"x8");
+#else
+    /* a0-a5 in r0-r5, nr at [sp, #24] (entry sp + 24: 7th word on the stack,
+       below the saved r4/r7 pushed here). */
+    asm volatile("push {r4, r7}\nldr r4, [sp, #32]\nmov r7, r4\nsvc 0\npop {r4, r7}\nbx lr\n":::"memory");
+#endif
 }
 
 static unsigned long parse_int(char *s) {
@@ -85,5 +103,9 @@ void start_c(void *argblock) {
 }
 
 __attribute__((naked)) void _start() {
+#if defined(__aarch64__)
     asm(".extern start_c\nmov x0, sp\nb start_c\n");
+#else
+    asm(".extern start_c\nmov r0, sp\nb start_c\n");
+#endif
 }
