@@ -303,9 +303,11 @@ thumb_return:
     pop     {r4-r7}
     pop     {r0-r5, r7, lr}
 libcxx_thumb_first_inst_copy:
-    // The original prologue lands here. If it is a 16-bit Thumb encoding,
-    // exp.c copies only 2 bytes and pads the remaining 2 with 0xBF00 nops
-    // before writing the 4-byte B.W jmpback.
+    // The original prologue lands here. exp.c copies the full 4-byte
+    // window read at the hook site: a 16-bit prologue plus the next
+    // halfword the 4-byte B.W branch destroys, both replayed before the
+    // 4-byte B.W jmpback. Sites whose next halfword starts a 32-bit
+    // encoding are rejected by exp.c before patching.
     nop
     nop
     nop

@@ -216,12 +216,15 @@ int find_hook_target(const char *libcxx, const char *symname,
             printf("lseek64 hook_target failed: %s\n", strerror(errno));
             close(fd); return 1;
         }
-        uint16_t thumb_insn = 0;
-        if (read(fd, (char *)&thumb_insn, sizeof(thumb_insn)) < 0) {
+        /* Read the full 4-byte instruction window at the hook site: for a
+         * 16-bit Thumb prologue the upper halfword is the NEXT instruction,
+         * which the 4-byte B.W branch also overwrites (exp.c replays it). */
+        uint32_t thumb_window = 0;
+        if (read(fd, (char *)&thumb_window, sizeof(thumb_window)) < 0) {
             printf("read first instruction failed: %s\n", strerror(errno));
             close(fd); return 1;
         }
-        *first_instruction = thumb_insn;
+        *first_instruction = thumb_window;
 
         /* No PAC on ARM32. BTI (FEAT_BTI) uses A32 encodings 0xE320F000/40/80/C0
          * or their Thumb equivalents 0xF320F000/40/80/C0 — skip 4 bytes
@@ -229,14 +232,16 @@ int find_hook_target(const char *libcxx, const char *symname,
         for (int adv = 0; adv < 2; adv++) {
             uint32_t insn = *first_instruction;
             if (insn == 0xE320F000UL || insn == 0xE320F040UL ||
-                insn == 0xE320F080UL || insn == 0xE320F0C0UL) {
+                insn == 0xE320F080UL || insn == 0xE320F0C0UL ||
+                insn == 0xF320F000UL || insn == 0xF320F040UL ||
+                insn == 0xF320F080UL || insn == 0xF320F0C0UL) {
                 printf("BTI preamble at hook site, advancing +4\n");
                 *hook_target += 4UL;
-                if (read(fd, (char *)&thumb_insn, sizeof(thumb_insn)) < 0) {
+                if (read(fd, (char *)&thumb_window, sizeof(thumb_window)) < 0) {
                     printf("read preamble +%d failed: %s\n", (adv + 1) * 4, strerror(errno));
                     close(fd); return 1;
                 }
-                *first_instruction = thumb_insn;
+                *first_instruction = thumb_window;
                 continue;
             }
             break;
