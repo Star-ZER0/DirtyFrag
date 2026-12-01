@@ -470,7 +470,7 @@ static void selfmap_check(const char *tag, const char *lib, uint64_t file_off)
         int mfd = open("/proc/self/mem", O_RDONLY);
         if (mfd < 0) { printf("selfmap %s: open /proc/self/mem failed\n", tag); break; }
         uint8_t mem[16] = {0};
-        ssize_t n = pread(mfd, mem, sizeof(mem), (off_t)vaddr);
+        ssize_t n = pread64(mfd, mem, sizeof(mem), (off64_t)vaddr);
         close(mfd);
         printf("selfmap %s: file+%llx -> vaddr %llx read %zd:", tag,
                (unsigned long long)file_off, (unsigned long long)vaddr, n);
@@ -530,12 +530,18 @@ static int patch_hook(const char *lib, const char *sym,
     hook_insn = 0x14000000u | (((to - from) >> 2) & 0x3ffffffu);
 #else
     if (is_thumb) {
-        int64_t off64 = (int64_t)to - (int64_t)(from + 4);
-        uint32_t S    = (uint32_t)((off64 >> 24) & 1);
-        uint32_t I1   = (uint32_t)((off64 >> 23) & 1);
-        uint32_t I2   = (uint32_t)((off64 >> 22) & 1);
-        uint32_t imm10H = (uint32_t)((off64 >> 12) & 0x3ff);
-        uint32_t imm11  = (uint32_t)((off64 >> 1) & 0x7ff);
+        /* T4: imm32 = SignExtend(S:I1:I2:imm10H:imm11:'0'), a 25-bit field.
+         * Mask FIRST: extracting S/I1/I2 straight from the sign-extended
+         * offset picks up sign-extension bits for negative distances and
+         * encodes a garbage (e.g. -2 instead of -0x20902) branch — found
+         * live on grass: init jumped to PC-2, slid through the blob tail
+         * into RELRO data and died at 0x0. */
+        uint32_t imm = (uint32_t)off64 & 0x01FFFFFFu;
+        uint32_t S    = (imm >> 24) & 1;
+        uint32_t I1   = (imm >> 23) & 1;
+        uint32_t I2   = (imm >> 22) & 1;
+        uint32_t imm10H = (imm >> 12) & 0x3ff;
+        uint32_t imm11  = (imm >> 1) & 0x7ff;
         uint32_t J1 = (!I1) ^ S, J2 = (!I2) ^ S;
         uint32_t hw1 = 0xF000u | (S << 10) | imm10H;
         uint32_t hw2 = 0x9000u | (J1 << 13) | (J2 << 11) | imm11;
@@ -559,13 +565,18 @@ static int patch_hook(const char *lib, const char *sym,
         (((uint32_t)((hook_off + 4) - (shell_off + shell->len - 4)) >> 2) & 0x3ffffffu);
 #else
     if (is_thumb) {
+        /* Same T4 scatter as above — mask to the 25-bit field FIRST or the
+         * sign-extension bits of a negative distance leak into S/I1/I2 and
+         * the encoded branch points somewhere random (this was the init
+         * SEGV@0x0 on grass). */
         int64_t off64 = (int64_t)(hook_off + 4) -
                         (int64_t)(shell_off + shell->len - 4);
-        uint32_t S    = (uint32_t)((off64 >> 24) & 1);
-        uint32_t I1   = (uint32_t)((off64 >> 23) & 1);
-        uint32_t I2   = (uint32_t)((off64 >> 22) & 1);
-        uint32_t imm10H = (uint32_t)((off64 >> 12) & 0x3ff);
-        uint32_t imm11  = (uint32_t)((off64 >> 1) & 0x7ff);
+        uint32_t imm = (uint32_t)off64 & 0x01FFFFFFu;
+        uint32_t S    = (imm >> 24) & 1;
+        uint32_t I1   = (imm >> 23) & 1;
+        uint32_t I2   = (imm >> 22) & 1;
+        uint32_t imm10H = (imm >> 12) & 0x3ff;
+        uint32_t imm11  = (imm >> 1) & 0x7ff;
         uint32_t J1 = (!I1) ^ S, J2 = (!I2) ^ S;
         jmpback = (0xF000u | (S << 10) | imm10H) |
                   ((uint32_t)(0x9000u | (J1 << 13) | (J2 << 11) | imm11) << 16);

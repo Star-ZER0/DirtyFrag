@@ -92,8 +92,8 @@ libcxx_arm_start:
     mov     r3, #0
     movw32  r7, SYS_openat
     svc     0
-    cmn     r0, #1                      // -1..-4095 = error (return if exists)
-    bcc     arm_return
+    cmp     r0, #0                      // fd >= 0 = we created the mutex;
+    blt     arm_return                  // any negative fd (EEXIST etc.) = return
 
     sub     sp, sp, #16
 
@@ -265,8 +265,8 @@ libcxx_thumb_start:
     mov     r3, #0
     movw32  r7, SYS_openat
     svc     0
-    cmn     r0, #1
-    bcc     thumb_eexist                // already present: replay-and-return
+    cmp     r0, #0                      // fd >= 0 = created; negative = exists
+    blt     thumb_eexist                // already present: replay-and-return
 
     // dfp1: mutex created (first init entry)
     push    {r0-r3, r7}
