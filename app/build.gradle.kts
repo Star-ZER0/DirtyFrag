@@ -8,7 +8,15 @@ plugins {
 
 android {
     namespace = "cc.star0.weardirtyfrag"
-    compileSdk = 37
+    // 37.1, not 37.0: the Compose 1.13 artifacts the BOM resolves fail
+    // checkReleaseAarMetadata against android-37.0 ("requires ... version
+    // 37.1 or later of the Android APIs"). The block form (AGP 8.13+) is
+    // the supported way to express the minor API level.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "cc.star0.weardirtyfrag"
