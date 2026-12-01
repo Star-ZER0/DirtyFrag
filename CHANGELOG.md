@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.20
+
+`versionCode` 37, `versionName` 1.20.
+
+### Xiaomi Watch 5 (grass) adaptation
+Profiled against the full `OS3.0.202.0.VOFACNXM` OTA: Android 14, kernel
+`5.15.137-android14-11` (KMI `android14-5.15`, module already shipped), and a
+**pure 32-bit userspace** — no `/system/lib64` at all, zygote is
+`init.zygote32.rc` on `/system/bin/app_process`, and the hook targets live at
+`/system/lib/libc++.so` and `/system/lib/libbase.so`.
+
+### Thumb hook-site fixes (32-bit)
+Both hook symbols on grass are **Thumb functions with 16-bit prologues**
+(`push {r4,lr}; mov r4,r0` in libc++.so, `push {r4-r7,lr}; sub sp,#28` in
+libbase.so). The original 32-bit patcher copied only the first 2 bytes and
+jumped back past the second instruction, corrupting the callee. Now:
+
+- `elf_parser.c` reads the full 4-byte instruction window at the hook site
+  (prologue + the next halfword the 4-byte `B.W` branch destroys) and also
+  skips Thumb `BTI` encodings (`0xF320F0xx`).
+- `exp.c` replays the whole 4-byte window from the blob before the jmpback,
+  selects the ARM- or Thumb-state blob by the symbol's `st_value` bit 0, and
+  rejects sites whose next halfword starts a 32-bit encoding (they cannot fit
+  in the window) so the next hook candidate is tried.
+- The progress log now recognises `patch: crash_dump32` alongside
+  `patch: crash_dump64`.
+
 ## 1.19
 
 Based on upstream DFRoot 4.6 - 4.7, plus one commit cherry-picked from upstream master (`7a6513a6`,

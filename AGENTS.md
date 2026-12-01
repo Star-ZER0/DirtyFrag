@@ -60,15 +60,21 @@ Fork lineage: upstream `mitschud/DirtyFrag` ← `diabl0w/DFRoot`. This fork
     PC = insn+8) and Thumb `B.W` T4 (0xF0009000 scatter, PC = insn+4), both
     computed in `exp.c`, both landing on `hook_off + 4`.
   - ARM32 is Thumb-2 by default in the NDK: first instructions can be 2 or 4
-    bytes; the first-instruction slot in the shellcode pads with `0xBF00`
-    nops, and `exp.c` copies only 2 bytes when the original insn is a 16-bit
-    Thumb encoding.
+    bytes. `elf_parser.c` reads the full **4-byte window** at the hook site
+    (the prologue plus the next halfword the 4-byte `B.W` branch destroys);
+    `exp.c` replays the whole window from the blob before the jmpback, and
+    rejects a site whose next halfword starts a 32-bit encoding (it cannot
+    fit in the window) so the next hook candidate is tried. Never copy only
+    the first 2 bytes of a 16-bit prologue — that skips the instruction the
+    branch clobbers (real bug found on Xiaomi Watch 5, where both hook
+    symbols are 16-bit Thumb prologues).
   - `splicehelper.c` syscall trampolines take the syscall number in `r7` and
     save/restore it (callee-saved per AAPCS).
   - Code caves are aligned to 4 bytes before use (`find_code_cave`).
   - `elf_parser.c` handles ELFCLASS32: the Thumb state of a hook symbol comes
     from `st_value & 1` (`*is_thumb` out-parameter), A32 BTI paddings
-    (`0xE320F000/40/80/C0`) are skipped, and `_LARGEFILE64_SOURCE` is defined
+    (`0xE320F000/40/80/C0`) and Thumb BTI paddings (`0xF320F000/40/80/C0`)
+    are skipped, and `_LARGEFILE64_SOURCE` is defined
     at the top of the file (and in `CMakeLists.txt`) so `lseek64`/`off64_t`
     resolve on bionic.
   - `exp.c` keeps a `HookShell` table: one AArch64 blob on arm64, the
