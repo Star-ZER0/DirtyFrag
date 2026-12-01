@@ -658,9 +658,10 @@ static int setup(int argc, char **argv) {
 
     /* Mirror the path into the shellcode blob's own 64-byte slot — the blob
      * builds argv[] for execve /vendor/bin/insmod from it at runtime. */
+#if defined(__aarch64__)
     char *slot = libcxx_data + libcxx_ko_target_off;
     strncpy(slot, ko_target, 63); slot[63] = '\0';
-#if !defined(__aarch64__)
+#else
     slot = libcxx_arm_data + libcxx_arm_ko_target_off;
     strncpy(slot, ko_target, 63); slot[63] = '\0';
     slot = libcxx_thumb_data + libcxx_thumb_ko_target_off;

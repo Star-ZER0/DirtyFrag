@@ -40,11 +40,10 @@ set(KO_FILES
 # AGP only packages lib*.so, so the executable is named libdfroot.so and lands
 # in the APK's native lib dir. The app execs it from nativeLibraryDir, which is
 # executable (app data dir is not).
-# libcxx32.S carries the ARM-state and Thumb-state shellcode blobs; it only
-# assembles for 32-bit targets (it guards itself, but keep the build graph
-# honest by not compiling it at all on arm64).
+# libcxx.S is AArch64-only, libcxx32.S carries the ARM/Thumb blobs; neither
+# assembles with the other ABI's assembler.
 if(ANDROID_ABI STREQUAL "armeabi-v7a")
-    add_executable(dfroot exp.c libcxx.S libcxx32.S elf_parser.c)
+    add_executable(dfroot exp.c libcxx32.S elf_parser.c)
 else()
     add_executable(dfroot exp.c libcxx.S elf_parser.c)
 endif()
