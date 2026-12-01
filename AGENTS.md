@@ -70,6 +70,16 @@ Fork lineage: upstream `mitschud/DirtyFrag` ← `diabl0w/DFRoot`. This fork
     LSB reported by `elf_parser.c`. Branch encodings: ARM `B` (0xEA000000,
     PC = insn+8) and Thumb `B.W` T4 (0xF0009000 scatter, PC = insn+4), both
     computed in `exp.c`, both landing on `hook_off + 4`.
+  - **Both blobs must be in `.data`** (`libcxx32.S` opens with a `.data`
+    directive): `setup()` `strncpy()`s the ko_target path into a slot inside
+    each blob at startup. Assembled without a section directive the blobs
+    land in `.text` and that write faults with SEGV_ACCERR (found on Xiaomi
+    Watch 5: crash in `__strncpy_chk2` from `setup()` before the
+    `=== setup ===` banner). `libcxx.S` already has `.data` — the arm64 side
+    was never affected. `exp.c` picks one at runtime from the symbol `st_value`
+    LSB reported by `elf_parser.c`. Branch encodings: ARM `B` (0xEA000000,
+    PC = insn+8) and Thumb `B.W` T4 (0xF0009000 scatter, PC = insn+4), both
+    computed in `exp.c`, both landing on `hook_off + 4`.
   - ARM32 is Thumb-2 by default in the NDK: first instructions can be 2 or 4
     bytes. `elf_parser.c` reads the full **4-byte window** at the hook site
     (the prologue plus the next halfword the 4-byte `B.W` branch destroys);
