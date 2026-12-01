@@ -242,7 +242,8 @@ static int patch_file_cbc(const char *path, const char *payload, size_t len,
     close(pfd[0]); close(pfd[1]);
     if (!use_helper) close(file_fd);
     close(sk_send);
-    if (rc == 0) printf("patched %zu bytes to %s+0x%zx\n", len, path, foff);
+    if (rc == 0) printf("patched %zu bytes to %s+0x%llx\n", len, path,
+           (unsigned long long)foff);
     return rc;
 }
 

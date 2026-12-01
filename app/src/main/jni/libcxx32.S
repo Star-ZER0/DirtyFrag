@@ -18,6 +18,12 @@
 
     .include "include32.inc"
 
+// SELinux exec context length, kept in sync with the .asciz copies below via
+// the .if checks next to them. clang's integrated assembler cannot fold
+// symA - symB inside a mov immediate (GNU as can), so the length is spelled
+// out and verified at assembly time.
+.equ SELINUX_CTX_LEN, 23          // "u:r:vendor_modprobe:s0" incl. NUL
+
 // ─────────────────────────────── ARM state ───────────────────────────────
 
     .global libcxx_arm_start
@@ -34,6 +40,9 @@ arm_mutex_file:
 arm_selinux_ctx:
     .asciz "u:r:vendor_modprobe:s0"
 arm_selinux_ctx_end:
+.if (arm_selinux_ctx_end - arm_selinux_ctx) != SELINUX_CTX_LEN
+.error "arm selinux ctx length drift"
+.endif
 .balign 4
 arm_attr_exec:
     .asciz "/proc/self/attr/exec"
@@ -123,7 +132,7 @@ libcxx_arm_start:
     movw32  r7, SYS_openat
     svc     0
     adr     r1, arm_selinux_ctx
-    mov     r2, #(arm_selinux_ctx_end - arm_selinux_ctx)
+    mov     r2, #SELINUX_CTX_LEN
     mov     r7, #SYS_write
     svc     0
 
@@ -180,6 +189,9 @@ thumb_mutex_file:
 thumb_selinux_ctx:
     .asciz "u:r:vendor_modprobe:s0"
 thumb_selinux_ctx_end:
+.if (thumb_selinux_ctx_end - thumb_selinux_ctx) != SELINUX_CTX_LEN
+.error "thumb selinux ctx length drift"
+.endif
 .balign 4
 thumb_attr_exec:
     .asciz "/proc/self/attr/exec"
@@ -265,7 +277,7 @@ libcxx_thumb_start:
     movw32  r7, SYS_openat
     svc     0
     adr     r1, thumb_selinux_ctx
-    mov     r2, #(thumb_selinux_ctx_end - thumb_selinux_ctx)
+    mov     r2, #SELINUX_CTX_LEN
     mov     r7, #SYS_write
     svc     0
 
