@@ -370,10 +370,12 @@ static int patch_helper(void) {
     size_t len;
     char *buf = pad16(splice_helper_start,
                       (size_t)(splice_helper_end - splice_helper_start), &len);
-    if (!buf) { printf("patch: crash_dump64 - pad16 alloc failed\n"); return -1; }
-    printf("patch: crash_dump64 <- splicehelper (%zu bytes)\n", len);
+    const char *cd_base = strrchr(kCrashDump, '/');
+    cd_base = cd_base ? cd_base + 1 : kCrashDump;
+    if (!buf) { printf("patch: %s - pad16 alloc failed\n", cd_base); return -1; }
+    printf("patch: %s <- splicehelper (%zu bytes)\n", cd_base, len);
     int ret = patch_file_cbc(kCrashDump, buf, len, 0, 0);
-    if (ret) { free(buf); printf("patch: crash_dump64 patch failed: %d\n", ret); return ret; }
+    if (ret) { free(buf); printf("patch: %s patch failed: %d\n", cd_base, ret); return ret; }
 
     uint8_t verify[16];
     int vfd = open(kCrashDump, O_RDONLY);
