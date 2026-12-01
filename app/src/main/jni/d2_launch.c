@@ -13,8 +13,26 @@
  */
 #include <stdio.h>
 #include <unistd.h>
+#include <errno.h>
 
-#define APP_PROCESS "/system/bin/app_process64"
+/* 32-bit (armv8l) userspace has no app_process64; the ABI-specific binary
+ * comes first, the generic wrapper second (it exists on all Androids). */
+static const char *APP_PROCESS_CANDIDATES[] = {
+#if defined(__LP64__)
+    "/system/bin/app_process64",
+#else
+    "/system/bin/app_process32",
+#endif
+    "/system/bin/app_process",
+};
+
+static const char *find_app_process(void) {
+    for (size_t i = 0; i < sizeof(APP_PROCESS_CANDIDATES) / sizeof(APP_PROCESS_CANDIDATES[0]); i++) {
+        if (access(APP_PROCESS_CANDIDATES[i], X_OK) == 0)
+            return APP_PROCESS_CANDIDATES[i];
+    }
+    return APP_PROCESS_CANDIDATES[0];
+}
 
 int main(int argc, char **argv) {
     if (argc < 4) {
@@ -41,7 +59,8 @@ int main(int argc, char **argv) {
         NULL,
     };
 
-    execv(APP_PROCESS, args);
-    perror("execv " APP_PROCESS);
+    const char *app_process = find_app_process();
+    execv(app_process, args);
+    perror("execv app_process");
     return 1;
 }
