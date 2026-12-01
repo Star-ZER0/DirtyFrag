@@ -56,7 +56,9 @@ static int read_prefs(char *su_manager, size_t su_manager_size, int *soft_reboot
 
 static int adopt_zygote_env(void)
 {
-    FILE *f = popen("pidof zygote64 zygote", "r");
+    /* On armv8l the running zygote is zygote32 (the 64-bit one may not exist
+     * at all); on 64-bit devices try zygote64 first, then the generic name. */
+    FILE *f = popen("pidof zygote64 zygote32 zygote", "r");
     if (!f) return -1;
     int pid = 0;
     fscanf(f, "%d", &pid);
