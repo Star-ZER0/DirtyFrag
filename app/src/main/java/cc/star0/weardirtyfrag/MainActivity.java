@@ -646,13 +646,22 @@ public class MainActivity extends Activity implements IReporter {
         }
 
         // Show the log from the last run, if any. No run yet -> log hidden.
-        // A log saved before the current boot is stale: delete it so a reboot
-        // always starts with a clean screen (log + share icon hidden).
+        // A log saved before the current boot is NOT stale anymore: the device
+        // can reboot mid-run (ksud soft-reboot / kernel action), and the
+        // saved file is then the only record of that run. Keep it and mark it.
         lastLogFile = new File(createDeviceProtectedStorageContext().getFilesDir(), "last_run.log");
         int savedBoot = createDeviceProtectedStorageContext()
                 .getSharedPreferences("dfroot", MODE_PRIVATE).getInt("log_boot_count", -1);
-        if (lastLogFile.exists() && savedBoot != bootCount()) {
-            lastLogFile.delete();
+        boolean logFromOtherBoot = lastLogFile.exists() && savedBoot != bootCount();
+        if (logFromOtherBoot) {
+            String prev = readLastLog();
+            if (!prev.isEmpty()) {
+                try (FileOutputStream out = new FileOutputStream(lastLogFile, true)) {
+                    out.write("\n=== log preserved from a previous boot (device restarted mid-run) ===\n"
+                            .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                } catch (IOException ignored) {
+                }
+            }
             createDeviceProtectedStorageContext()
                     .getSharedPreferences("dfroot", MODE_PRIVATE)
                     .edit().putBoolean("last_run_success", false).apply();
