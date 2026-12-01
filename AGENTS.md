@@ -1,0 +1,100 @@
+# AGENTS.md
+
+Instructions for coding agents working on this repository. Task-specific
+maintainer instructions take precedence; when in doubt, make the smallest
+coherent change that satisfies the request and preserve the nearest existing
+implementation pattern.
+
+## What this project is
+
+DirtyFrag — an ephemeral Android root utility driven by CVE-2026-43284 (kernel
+page-cache write through AES-CBC ESP + splice). The app patches shellcode into
+`libc++.so`'s page cache, the shellcode execs `insmod` for `dfroot.ko`, and the
+kernel module launches `ksud` from the user's installed SU manager. Everything
+is gone after reboot.
+
+Fork lineage: upstream `mitschud/DirtyFrag` ← `diabl0w/DFRoot`. This fork
+(`Star-ZER0/DirtyFrag`) adds the zh-Hans UI, the Odin/D2 writer, and the
+**armv8l (32-bit userspace) support**.
+
+## Hard rules
+
+- **License**: GPL-2.0-only. GPL-3.0 code may NEVER be copied, translated or
+  linked into this tree — that includes the `novakin777/dfroot-xiaomi-watch-5`
+  fork and the BakaSU manager source. Their *behaviour* may be studied; their
+  code may not enter this repo. See README "License" and
+  `docs/d2-download-mode-writer.md`.
+- **All compilation happens on GitHub Actions** (`.github/workflows/build.yml`).
+  Do not build the APK or the NDK targets locally; the local machine has no
+  Android SDK/NDK. The only local compile allowed is the host test
+  (`tests/ko_select_test.c` with plain `cc`), which CI also runs.
+- **Signing**: the repo's Actions secrets are `KEYSTORE_BASE64`,
+  `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. The workflow decodes the
+  keystore into `app/keystore.jks`; `app/build.gradle.kts` reads the passwords
+  and alias from the environment (`KEYSTORE_FILE`, `KEYSTORE_PASSWORD`,
+  `KEY_ALIAS`, `KEY_PASSWORD`) with `dirtyfrag` fallbacks for local runs.
+  Never commit a keystore; `app/keystore.jks` is gitignored.
+- **Commit cadence**: one concern per commit, imperative subject line, update
+  this file in the same commit when the change alters a convention recorded
+  here.
+- **Version identity**: `versionCode`/`versionName` in `app/build.gradle.kts`
+  and the `## <version>` heading in `CHANGELOG.md` must agree — the Build
+  workflow scrapes release notes by matching the `v*` tag against that heading.
+
+## Architecture notes
+
+### ABIs
+
+- `arm64-v8a` — phones. Exploit chain: `/apex/com.android.runtime/bin/crash_dump64`,
+  `/system/lib64/libc++.so`, vendor candidates under `/vendor/lib64/`,
+  AArch64 shellcode in `app/src/main/jni/libcxx.S`.
+- `armeabi-v7a` — **armv8l devices** (64-bit kernel, 32-bit userspace, e.g.
+  Samsung wearables). The app and every staged native binary run 32-bit; the
+  kernel module stays aarch64 (`app/src/main/jni/ko/*.ko`, built `ARCH=arm64`
+  by the LKM jobs). 32-bit specifics:
+  - `crash_dump32`, `/system/lib/libc++.so`, `/system/lib/libbase.so`,
+    vendor candidates under `/vendor/lib/`.
+  - `libcxx.S` assembles **two** blobs for `__arm__`: an ARM-state blob and a
+    Thumb-state blob; `exp.c` picks one at runtime from the symbol `st_value`
+    LSB reported by `elf_parser.c`. Branch encodings: ARM `B` (0xEA000000,
+    PC = insn+8) and Thumb `B.W` T4 (0xF0009000 scatter, PC = insn+4), both
+    computed in `exp.c`, both landing on `hook_off + 4`.
+  - ARM32 is Thumb-2 by default in the NDK: first instructions can be 2 or 4
+    bytes; the first-instruction slot in the shellcode pads with `0xBF00`
+    nops, and `exp.c` copies only 2 bytes when the original insn is a 16-bit
+    Thumb encoding.
+  - `splicehelper.c` syscall trampolines take the syscall number in `r7` and
+    save/restore it (callee-saved per AAPCS).
+  - Code caves are aligned to 4 bytes before use (`find_code_cave`).
+  - The kernel module must fit inside the chosen vendor file: `detect_ko_target()`
+    checks `st_size >= ko size` before picking.
+
+### SU manager
+
+Any installed app that ships `libksud.so` in its `nativeLibraryDir` is offered
+in the picker (`MainActivity.scanSuManagers()`); the check is dynamic, so new
+KernelSU derivatives need no code change here. Verified target manager: the
+BakaSU `wear_manager` branch build (Hanhanawa/BakaSU, Actions run 46272753567)
+— its repacked APK carries `libksud.so` for `armeabi-v7a`, which is what a
+32-bit app stages.
+
+### Kernel modules
+
+`app/src/main/jni/ko/dfroot-<kmi>.ko` are committed prebuilts built from
+`lkm/dfroot.c`. If that file changes, run the Build workflow, download the
+`df-lkm-<kmi>` artifacts and drop them in that directory. Never edit the
+`.ko` files directly.
+
+### Log parsing
+
+`MainActivity` parses `ExploitRunner`'s English lines (`"app version: "`,
+`"ERROR - "` markers) to localise and colour the log. Changing a line written
+by `ExploitRunner` or the native code means checking `localizeLogLine()`
+matches it still.
+
+## Verification before reporting done
+
+1. `cc -std=gnu11 -Wall -Wextra -Werror -I app/src/main/jni tests/ko_select_test.c`
+   runs clean locally.
+2. The Build workflow is green on the pushed commit and produces the `DFRoot`
+   artifact containing a signed `dirtyfrag.apk` (both ABIs when relevant).
