@@ -18,6 +18,9 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.wear.compose.navigation.SwipeDismissableNavHost
+import androidx.wear.compose.navigation.composable
+import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,8 +57,6 @@ class MainActivity : ComponentActivity() {
     private var showSuManagerDialog by mutableStateOf(false)
     private var showMenuDialog by mutableStateOf(false)
     private var showRunConfirmDialog by mutableStateOf(false)
-    private var showLogScreen by mutableStateOf(false)
-    private var showLogMenu by mutableStateOf(false)
     private var showRunScreen by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,46 +84,20 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Main pages live in a SwipeDismissableNavHost so log and log-menu get
+     * the standard Wear Compose page transition, edge-swipe dismiss and
+     * system-back handling; the run screen and dialogs stay state-driven.
+     */
     @androidx.compose.runtime.Composable
     private fun RootNavHost() {
         when {
-            showLogMenu -> LogMenuScreen(
-                lines = if (state.logLines.size > 1) state.logLines else state.lastRunLines,
-                onSave = { saveLogToDownloads() },
-                onExport = { shareLogText() },
-                onBack = { showLogMenu = false },
-            )
-            showLogScreen -> LogScreen(
-                lines = if (state.logLines.size > 1) state.logLines else state.lastRunLines,
-                onOpenMenu = { showLogMenu = true },
-            )
             showRunScreen -> RunScreen(
                 state = state,
                 onBack = { showRunScreen = false },
                 onOpenManager = { openSuManager() },
             )
-            else -> RootScreen(
-                state = state,
-                onRun = { onRunClicked() },
-                onRunConfirmed = { startRun() },
-                onOpenManager = { openSuManager() },
-                onPickSuManager = { showSuManagerDialog = true },
-                onOpenMenu = { showMenuDialog = true },
-                onOpenLog = { showLogScreen = true },
-                onExpertModeChange = { checked ->
-                    state.expertMode = checked
-                    prefs().edit().putBoolean(PREF_EXPERT_MODE, checked).apply()
-                },
-                onAutorunChange = { checked ->
-                    state.autorun = checked
-                    prefs().edit().putBoolean(PREF_AUTORUN_EXPERT_HINT, checked).apply()
-                },
-                onAutoRebootChange = { checked ->
-                    state.autoReboot = checked
-                    prefs().edit().putBoolean(PREF_AUTO_SOFT_REBOOT, checked).apply()
-                },
-                onModulesChange = { checked -> applyModuleState(checked) },
-            )
+            else -> LogNavHost()
         }
 
         SuManagerDialog(
@@ -152,6 +127,60 @@ class MainActivity : ComponentActivity() {
             },
             onDismiss = { showRunConfirmDialog = false },
         )
+    }
+
+    /**
+     * Pages: root -> log -> log-menu, in a SwipeDismissableNavHost. Each
+     * destination is its own screen with the standard Wear page transition;
+     * the system back key and edge swipe pop one level (or dismiss the app
+     * on the root screen, per Wear conventions).
+     */
+    @androidx.compose.runtime.Composable
+    private fun LogNavHost() {
+        val navController = rememberSwipeDismissableNavController()
+        SwipeDismissableNavHost(
+            navController = navController,
+            startDestination = "root",
+        ) {
+            composable("root") {
+                RootScreen(
+                    state = state,
+                    onRun = { onRunClicked() },
+                    onRunConfirmed = { startRun() },
+                    onOpenManager = { openSuManager() },
+                    onPickSuManager = { showSuManagerDialog = true },
+                    onOpenMenu = { showMenuDialog = true },
+                    onOpenLog = { navController.navigate("log") },
+                    onExpertModeChange = { checked ->
+                        state.expertMode = checked
+                        prefs().edit().putBoolean(PREF_EXPERT_MODE, checked).apply()
+                    },
+                    onAutorunChange = { checked ->
+                        state.autorun = checked
+                        prefs().edit().putBoolean(PREF_AUTORUN_EXPERT_HINT, checked).apply()
+                    },
+                    onAutoRebootChange = { checked ->
+                        state.autoReboot = checked
+                        prefs().edit().putBoolean(PREF_AUTO_SOFT_REBOOT, checked).apply()
+                    },
+                    onModulesChange = { checked -> applyModuleState(checked) },
+                )
+            }
+            composable("log") {
+                LogScreen(
+                    lines = if (state.logLines.size > 1) state.logLines else state.lastRunLines,
+                    onOpenMenu = { navController.navigate("logMenu") },
+                )
+            }
+            composable("logMenu") {
+                LogMenuScreen(
+                    lines = if (state.logLines.size > 1) state.logLines else state.lastRunLines,
+                    onSave = { saveLogToDownloads() },
+                    onExport = { shareLogText() },
+                    onBack = { navController.navigateUp() },
+                )
+            }
+        }
     }
 
     /** Launch the selected SU-manager app (used by the run screen and the rooted status button). */

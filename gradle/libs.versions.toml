@@ -7,6 +7,7 @@ composeBom = "2026.11.01"
 wearComposeMaterial3 = "1.7.2"
 wearComposeFoundation = "1.7.2"
 wearComposeUiTooling = "1.7.2"
+wearComposeNavigation = "1.7.2"
 activityCompose = "1.13.0"
 
 [libraries]
@@ -23,6 +24,7 @@ androidx-compose-material-icons-extended = { group = "androidx.compose.material"
 androidx-wear-compose-material3 = { group = "androidx.wear.compose", name = "compose-material3", version.ref = "wearComposeMaterial3" }
 androidx-wear-compose-foundation = { group = "androidx.wear.compose", name = "compose-foundation", version.ref = "wearComposeFoundation" }
 androidx-wear-compose-ui-tooling = { group = "androidx.wear.compose", name = "compose-ui-tooling", version.ref = "wearComposeUiTooling" }
+androidx-wear-compose-navigation = { group = "androidx.wear.compose", name = "compose-navigation", version.ref = "wearComposeNavigation" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
