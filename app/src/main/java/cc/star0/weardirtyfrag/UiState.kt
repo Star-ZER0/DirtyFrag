@@ -75,8 +75,8 @@ class UiState {
  * button (StatusButton): the color scheme has no status slots, so success and
  * failure are fixed hues with hand-picked contrast.
  */
-internal val RunSuccessGreen = Color(0xFF2FBF71)
-internal val RunFailedRed = Color(0xFFD64545)
+internal val RunSuccessGreen = Color(0xFF81C995)
+internal val RunFailedRed = Color(0xFFFF8A80)
 
 /** The kernel major.minor pairs the shipped dfroot-*.ko prebuilts cover. */
 private val SupportedKernelPairs =

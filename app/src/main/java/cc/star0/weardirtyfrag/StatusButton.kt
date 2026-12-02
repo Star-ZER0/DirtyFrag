@@ -103,7 +103,7 @@ fun StatusButton(
         colors = when {
             state.rooted -> CardDefaults.cardColors(
                 containerColor = RunSuccessGreen,
-                contentColor = Color.White,
+                contentColor = Color(0xFF0B1D35),
             )
             red -> CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.error,
