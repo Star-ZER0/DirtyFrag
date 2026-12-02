@@ -173,7 +173,6 @@ class MainActivity : ComponentActivity() {
             composable("about") {
                 AboutScreen(
                     onOpenUrl = { url -> openUrl(url) },
-                    onBack = { navController.navigateUp() },
                 )
             }
         }

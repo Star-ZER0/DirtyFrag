@@ -12,13 +12,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.RocketLaunch
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
-import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
@@ -47,15 +46,14 @@ private const val ProjectUrl = "https://github.com/Star-ZER0/DirtyFrag"
 private const val AuthorUrl = "https://star0.cc"
 
 /**
- * About page (modeled after WearPomodoro's): the app icon and name, the
- * author block with their avatar, a link row for the author homepage and
- * the GitHub project, and a muted back button at the bottom. The links are
- * opened in the browser via [onOpenUrl]; the app itself stays offline.
+ * About page: the app icon and name, a GitHub project link, the author block
+ * with their avatar, and a link to the author's homepage. Links open in the
+ * browser via [onOpenUrl]; the app itself stays offline. System navigation
+ * provides the back action.
  */
 @Composable
 fun AboutScreen(
     onOpenUrl: (String) -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberTransformingLazyColumnState()
@@ -89,7 +87,14 @@ fun AboutScreen(
                 }
                 item(key = "app") {
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .transformedHeight(this, transformationSpec)
+                            .graphicsLayer {
+                                with(SurfaceTransformation(transformationSpec)) {
+                                    applyContentTransformation()
+                                }
+                            },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
@@ -108,9 +113,32 @@ fun AboutScreen(
                         )
                     }
                 }
+                item(key = "github") {
+                    FilledTonalButton(
+                        onClick = { onOpenUrl(ProjectUrl) },
+                        icon = {
+                            Icon(
+                                Icons.Filled.RocketLaunch,
+                                contentDescription = null,
+                                Modifier.size(InnerIconSize),
+                            )
+                        },
+                        modifier = listItem(transformationSpec, minListPadding = true),
+                        transformation = SurfaceTransformation(transformationSpec),
+                    ) {
+                        Text(stringResource(R.string.github_project), maxLines = 1)
+                    }
+                }
                 item(key = "author") {
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .transformedHeight(this, transformationSpec)
+                            .graphicsLayer {
+                                with(SurfaceTransformation(transformationSpec)) {
+                                    applyContentTransformation()
+                                }
+                            },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
@@ -136,7 +164,7 @@ fun AboutScreen(
                     }
                 }
                 item(key = "author_homepage") {
-                    Button(
+                    FilledTonalButton(
                         onClick = { onOpenUrl(AuthorUrl) },
                         icon = {
                             Icon(
@@ -151,57 +179,7 @@ fun AboutScreen(
                         Text(stringResource(R.string.author_homepage), maxLines = 1)
                     }
                 }
-                item(key = "github") {
-                    Button(
-                        onClick = { onOpenUrl(ProjectUrl) },
-                        icon = {
-                            Icon(
-                                Icons.Filled.RocketLaunch,
-                                contentDescription = null,
-                                Modifier.size(InnerIconSize),
-                            )
-                        },
-                        modifier = listItem(transformationSpec, minListPadding = true),
-                        transformation = SurfaceTransformation(transformationSpec),
-                    ) {
-                        Text(stringResource(R.string.github_project), maxLines = 1)
-                    }
-                }
-                item(key = "github_url") {
-                    Text(
-                        text = ProjectUrl,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .minimumVerticalContentPadding(
-                                ListHeaderDefaults.minimumTopListContentPadding,
-                                ListHeaderDefaults.minimumBottomListContentPadding,
-                            ),
-                        style = MaterialTheme.typography.bodyExtraSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                // Back at the bottom, muted rather than accent-colored.
-                item(key = "back") {
-                    FilledTonalButton(
-                        onClick = onBack,
-                        icon = {
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = null,
-                                Modifier.size(InnerIconSize),
-                            )
-                        },
-                        modifier = listItem(transformationSpec, minListPadding = true),
-                        transformation = SurfaceTransformation(transformationSpec),
-                    ) {
-                        Text(stringResource(R.string.back), maxLines = 1)
-                    }
-                }
             }
         }
     }
 }
-
