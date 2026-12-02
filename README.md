@@ -65,13 +65,6 @@ again after every reinstall.
 - **KernelSU Modules** on/off - works without root, applied by the kernel module before ksud starts
 - RO Partition Protection
 - Advanced log, with one tap to save it to Downloads
-- **Odin** pill in the toolbar: its dot says whether the device will answer a download-mode request on
-  this boot, and tapping it opens the three facts that decision is made from
-- **Odin access you can write** - since 1.17, behind Expert mode and needing root: the **Recovery Writer**
-  switch on that same pill authorises or clears download mode for the current boot by changing one
-  authorisation byte in Samsung's vault, then reading it back to confirm the write actually took. The
-  vendor clears that byte on its own schedule and a reboot drops DirtyFrag's root with it, so
-  **Autorun Writer** asks for the same write again at every reroot
 - When a newer release is published, the headline itself becomes a lime **Update** pill - one tap from the release
 - **Simplified Chinese UI** - since 1.18 the app follows the phone's language list and answers in Chinese
   when `Simplified Chinese` sits above English (Samsung: Settings > System > Languages, drag it up). One
@@ -183,7 +176,5 @@ the upstream maintainer asked for one. Upstream keeps its own copyright on its c
 fork adds on top of it is licensed under the same GPL-2.0-only, from the 1.17 merge onward.
 
 That single licence has one consequence worth stating before anyone ports code in: **GPL-2.0-only
-cannot absorb GPL-3.0-only code**. A GPL-3 reference - the Samsung download-mode (Odin) work, for
-example - may be read for behaviour, record formats and API naming, and none of its code may be
-copied, translated or linked into this tree. The same rule is written down in
-[docs/d2-download-mode-writer.md](docs/d2-download-mode-writer.md).
+cannot absorb GPL-3.0-only code**. A GPL-3 reference may be read for behaviour, record formats and
+API naming, and none of its code may be copied, translated or linked into this tree.

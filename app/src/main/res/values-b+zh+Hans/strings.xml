@@ -2,7 +2,6 @@
 <resources>
     <!-- 工具栏和菜单 -->
     <string name="menu">菜单</string>
-    <string name="reset_ui_layout">重置界面布局</string>
     <string name="expert_mode">专家模式</string>
 
     <!-- 管理器和设置卡片 -->
@@ -36,22 +35,6 @@
     <string name="progress_reboot">请重启</string>
     <string name="progress_percent">%1$d%%</string>
 
-    <!-- 三星下载模式菜单 -->
-    <string name="recovery">下载模式</string>
-    <string name="recovery_download">下载／恢复模式</string>
-    <string name="recovery_lockscreen">锁屏凭据</string>
-    <string name="recovery_maintenance">维护模式</string>
-    <string name="recovery_device">设备支持</string>
-    <string name="recovery_not_gated">此固件无此限制</string>
-    <string name="recovery_blocked">D2 已限制</string>
-    <string name="recovery_allowed">允许进入</string>
-    <string name="recovery_unknown">状态未知</string>
-    <string name="recovery_supported">支持</string>
-    <string name="recovery_unsupported">不支持</string>
-    <string name="recovery_yes">已设置</string>
-    <string name="recovery_no">未设置</string>
-    <string name="recovery_on">已开启</string>
-    <string name="recovery_off">已关闭</string>
 
     <!-- 屏幕上的日志标题和常见诊断提示 -->
     <string name="log_system">系统信息</string>

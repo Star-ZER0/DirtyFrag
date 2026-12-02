@@ -6,7 +6,6 @@ package cc.star0.weardirtyfrag
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -22,16 +21,13 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 
 /**
- * Overflow menu (old btnMenu popup): Reset UI Layout /
- * Expert Mode switch. "Reset UI Layout" is inert on the Wear UI (the card
- * drag layout is gone) and only clears the stored prefs.
+ * Overflow menu (old btnMenu popup): Expert Mode switch.
  */
 @Composable
 fun MenuDialog(
     visible: Boolean,
     expertMode: Boolean,
     onExpertModeChange: (Boolean) -> Unit,
-    onResetLayout: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     // The TransformingLazyColumn content overload of AlertDialog requires the
@@ -52,24 +48,6 @@ fun MenuDialog(
         title = { Text(stringResource(R.string.menu)) },
         confirmButton = { AlertDialogDefaults.ConfirmButton(onDismiss) },
     ) {
-        item {
-            androidx.wear.compose.material3.Button(
-                onClick = {
-                    onDismiss()
-                    onResetLayout()
-                },
-                icon = {
-                    Icon(
-                        Icons.Filled.RestartAlt,
-                        contentDescription = null,
-                        Modifier.size(24.dp),
-                    )
-                },
-                label = { Text(stringResource(R.string.reset_ui_layout)) },
-                transformation = SurfaceTransformation(spec),
-                modifier = listItem(spec),
-            )
-        }
         item {
             SwitchButton(
                 checked = expertMode,

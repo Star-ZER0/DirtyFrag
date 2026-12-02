@@ -4,13 +4,10 @@
  */
 package cc.star0.weardirtyfrag
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Usb
 import androidx.compose.runtime.Composable
@@ -25,31 +22,17 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 
 /**
- * Status card at the top of the root list: device state text plus the
- * recovery (D2) dot from the old odinPill.
- *
- * Dot colours, ported from MainActivity.applyRecoveryDot:
- *  - lime  #FFAEEA00  vault readable, download mode NOT gated
- *  - red   #FFE57373  vault readable AND gated (blocked)
- *  - amber #FFFFB300  armed (writer wants the byte on)
- *  - grey  #FF6E6E6E  unknown / no vault
+ * Status card at the top of the root list: device state text plus a Usb icon.
  */
 @Composable
 fun StatusChip(
     state: UiState,
-    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
-        onClick = onClick,
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .background(recoveryDotColor(state), CircleShape),
-            )
             Text(
                 text = statusLine(state),
                 modifier = Modifier

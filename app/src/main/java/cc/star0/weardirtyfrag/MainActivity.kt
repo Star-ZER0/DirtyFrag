@@ -21,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.lifecycleScope
 import java.io.File
 import java.util.concurrent.Executors
 import kotlinx.coroutines.launch
@@ -48,11 +47,9 @@ class MainActivity : ComponentActivity(), IReporter {
     private var lastFailReason: String? = null
 
     private var suManagers by mutableStateOf(listOf<SuManagerEntry>())
-    private var recoveryRows by mutableStateOf(listOf<RecoveryRow>())
 
     private var showSuManagerDialog by mutableStateOf(false)
     private var showMenuDialog by mutableStateOf(false)
-    private var showRecoveryDialog by mutableStateOf(false)
     private var showRunConfirmDialog by mutableStateOf(false)
     private var showLogScreen by mutableStateOf(false)
     private var showRunScreen by mutableStateOf(false)
@@ -71,10 +68,6 @@ class MainActivity : ComponentActivity(), IReporter {
         ensureQueryAllPackages()
         loadSuManagers()
         loadPrefs()
-
-        lifecycleScope.launch {
-            refreshRecovery()
-        }
 
         setContent {
             WearDirtyFragTheme {
@@ -105,7 +98,6 @@ class MainActivity : ComponentActivity(), IReporter {
                 onRun = { onRunClicked() },
                 onPickSuManager = { showSuManagerDialog = true },
                 onOpenMenu = { showMenuDialog = true },
-                onShowRecovery = { showRecoveryDialog = true },
                 onAutorunChange = { checked ->
                     state.autorun = checked
                     prefs().edit().putBoolean(PREF_AUTORUN_EXPERT_HINT, checked).apply()
@@ -139,24 +131,7 @@ class MainActivity : ComponentActivity(), IReporter {
                 state.expertMode = checked
                 prefs().edit().putBoolean(PREF_EXPERT_MODE, checked).apply()
             },
-            onResetLayout = { },
             onDismiss = { showMenuDialog = false },
-        )
-        RecoveryDialog(
-            visible = showRecoveryDialog,
-            rows = recoveryRows,
-            writerChecked = state.recoveryArmed,
-            writerEnabled = state.expertMode,
-            writerLabel = state.recoveryWriterLabel,
-            autoChecked = state.recoveryAuto,
-            autoEnabled = state.expertMode,
-            autoLabel = state.recoveryAutoLabel,
-            onWriterChange = { want -> writeDmcFlag(want) },
-            onAutoChange = { want ->
-                state.recoveryAuto = want
-                prefs().edit().putBoolean(PREF_D2_AUTO, want).apply()
-            },
-            onDismiss = { showRecoveryDialog = false },
         )
         RunConfirmDialog(
             visible = showRunConfirmDialog,
@@ -227,9 +202,6 @@ class MainActivity : ComponentActivity(), IReporter {
                 state.failed = !rooted && !RootState.hooked()
                 state.seg2Label = getString(R.string.progress_verified)
                 showRunScreen = false
-                if (rooted) {
-                    mainExecutor.execute { refreshRecovery() }
-                }
             }
         }
     }
@@ -547,76 +519,6 @@ class MainActivity : ComponentActivity(), IReporter {
         }
     }
 
-    // --------------------------------------------------------------- recovery
-
-    private fun refreshRecovery() {
-        val ctx = deCtx ?: return
-        val result = D2Status.read(ctx)
-        val sp = prefs()
-        val armed = sp.getBoolean(PREF_D2_ARMED, false)
-        val canAsk = D2Writer.suPresent() && result.supported
-        val vault = if (canAsk) D2Writer.status(ctx) else null
-        runOnUiThread {
-            state.recoverySupported = result.supported
-            state.recoveryDetail = result.detail
-            state.recoveryArmed = armed
-            state.recoveryVaultOk = vault?.ok == true
-            state.recoveryGated = vault?.gated() == true
-            recoveryRows = listOf(
-                RecoveryRow(R.string.recovery_download, dlRecoveryLabel(result, vault)),
-                RecoveryRow(R.string.recovery_lockscreen, yesNo(result.lockscreen)),
-                RecoveryRow(R.string.recovery_maintenance, onOff(result.maintenance)),
-                RecoveryRow(
-                    R.string.recovery_device,
-                    getString(
-                        if (result.supported) R.string.recovery_supported
-                        else R.string.recovery_unsupported
-                    ),
-                ),
-            )
-            Log.i(
-                TAG,
-                "recovery: ${result.detail} | vault: ${vault?.state ?: "none"}"
-            )
-        }
-    }
-
-    private fun writeDmcFlag(toOn: Boolean) {
-        val ctx = deCtx ?: return
-        prefs().edit().putBoolean(PREF_D2_ARMED, toOn).apply()
-        state.recoveryArmed = toOn
-        mainExecutor.execute {
-            val v = if (toOn) D2Writer.authorize(ctx) else D2Writer.clear(ctx)
-            runOnUiThread {
-                state.recoveryVaultOk = v.ok
-                state.recoveryGated = v.gated()
-                Log.i(TAG, "recovery: ${verdictLine(toOn, v)}")
-            }
-        }
-    }
-
-    private fun verdictLine(armed: Boolean, v: D2Writer.Vault): String =
-        if (!v.ok) {
-            (if (armed) "could not switch on: " else "could not clear: ") + v.state
-        } else if (armed) {
-            if (v.atCommand == 1) "recovery mode on - download mode authorised"
-            else "not authorised (${v.state})"
-        } else {
-            if (v.atCommand == 0) "recovery mode off - authorisation cleared"
-            else "still authorised (${v.state})"
-        }
-
-    private fun dlRecoveryLabel(est: D2Status.Result, v: D2Writer.Vault?): String =
-        when {
-            !est.supported -> getString(R.string.recovery_not_gated)
-            v != null && v.ok ->
-                getString(if (v.gated()) R.string.recovery_blocked else R.string.recovery_allowed)
-            else -> getString(R.string.recovery_unknown)
-        }
-
-    private fun yesNo(v: Boolean) = getString(if (v) R.string.recovery_yes else R.string.recovery_no)
-    private fun onOff(v: Boolean) = getString(if (v) R.string.recovery_on else R.string.recovery_off)
-
     // ------------------------------------------------------------------ misc
 
     companion object {
@@ -630,8 +532,6 @@ class MainActivity : ComponentActivity(), IReporter {
         private const val PREF_AUTORUN_EXPERT_HINT = "autorun_expert_hint"
         private const val PREF_LAST_RUN_SUCCESS = "last_run_success"
         private const val PREF_LOG_BOOT_COUNT = "log_boot_count"
-        private const val PREF_D2_ARMED = "d2_at_command"
-        private const val PREF_D2_AUTO = "d2_auto"
         private const val LOG_HEADER = "SYSTEM"
         private val DownloadManager_ACTION_VIEW_DOWNLOADS =
             "android.app.DownloadManager.ACTION_VIEW_DOWNLOADS"

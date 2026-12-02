@@ -4,6 +4,13 @@
 
 `versionCode` 43, `versionName` 1.26.
 
+### Removed the Samsung download-mode (Odin/D2) code
+The Samsung-specific surface is gone entirely: `D2Writer`/`D2Status` and the
+`df.d2` diagnostics classes, the native `d2_launch.c` launcher and its
+`libdf-d2-launch` CMake target, the boot-time vault re-arm, the Recovery
+dialog/status dot and its strings (English and Chinese), and
+`docs/d2-download-mode-writer.md`. `suPresent()` moved into `RootState`.
+
 ### Removed every non-Wear-Compose UI leftover
 `CardLayoutStore` (the old card-stack drag/hidden-order persistence, referenced
 by nothing since the Compose rebuild), the empty `values-night/themes.xml`, and

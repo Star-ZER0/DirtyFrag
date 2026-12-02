@@ -18,16 +18,16 @@ permission in the manifest exists solely because Android 10+ blocks INET
 socket creation without it.
 
 Fork lineage: upstream `mitschud/DirtyFrag` ← `diabl0w/DFRoot`. This fork
-(`Star-ZER0/DirtyFrag`) adds the zh-Hans UI, the Odin/D2 writer, and the
-**armv8l (32-bit userspace) support**.
+(`Star-ZER0/DirtyFrag`) adds the zh-Hans UI and the **armv8l (32-bit
+userspace) support**. The Samsung download-mode (Odin/D2) writer that older
+releases carried was removed in 1.26.
 
 ## Hard rules
 
 - **License**: GPL-2.0-only. GPL-3.0 code may NEVER be copied, translated or
   linked into this tree — that includes the `novakin777/dfroot-xiaomi-watch-5`
   fork and the BakaSU manager source. Their *behaviour* may be studied; their
-  code may not enter this repo. See README "License" and
-  `docs/d2-download-mode-writer.md`.
+  code may not enter this repo. See README "License".
 - **All compilation happens on GitHub Actions** (`.github/workflows/build.yml`).
   Do not build the APK or the NDK targets locally; the local machine has no
   Android SDK/NDK. The only local compile allowed is the host test
@@ -123,9 +123,8 @@ Fork lineage: upstream `mitschud/DirtyFrag` ← `diabl0w/DFRoot`. This fork
     `patch_hook()` emits the branch per shell (AArch64 `B` imm26, ARM `B`
     0xEA000000 with PC = insn+8, Thumb `B.W` T4 0xF0009000 with PC = insn+4),
     all landing on `hook_off + 4`.
-  - `d2_launch.c` probes `app_process64`/`app_process32` (per ABI) then the
-    generic `/system/bin/app_process`; `bootstrap.c` adopts the environment
-    of `zygote64 zygote32 zygote` (whichever runs).
+  - `bootstrap.c` adopts the environment of `zygote64 zygote32 zygote`
+    (whichever runs).
   - The kernel module must fit inside the chosen vendor file: `detect_ko_target()`
     checks `st_size >= ko size` before picking.
   - **Page-cache visibility is not guaranteed on 32-bit**: the bionic linker

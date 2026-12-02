@@ -52,7 +52,6 @@ fun RootScreen(
     onRun: () -> Unit,
     onPickSuManager: () -> Unit,
     onOpenMenu: @Suppress("UNUSED_PARAMETER") () -> Unit,
-    onShowRecovery: () -> Unit,
     onAutorunChange: (Boolean) -> Unit,
     onAutoRebootChange: (Boolean) -> Unit,
     onModulesChange: (Boolean) -> Unit,
@@ -118,7 +117,6 @@ fun RootScreen(
                 item {
                     StatusChip(
                         state = state,
-                        onClick = onShowRecovery,
                         modifier = listItem(transformationSpec, minListPadding = true),
                     )
                 }

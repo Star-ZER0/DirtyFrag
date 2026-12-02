@@ -38,14 +38,28 @@ final class RootState {
         /**
          * The payload ran and no su binary is present anywhere: the chain stopped somewhere after
          * the mutex and before the SU daemon. Deliberately not called "failed" - a manager that binds
-         * su outside {@code D2Writer.SU_PATHS} would look like this while being perfectly rooted, and
+         * su outside {@code SU_PATHS} would look like this while being perfectly rooted, and
          * the advice we give (reboot, do not retry) is correct in both readings, so the wording has
          * to claim nothing beyond "no su here".
          */
         HOOKED_NO_ROOT
     }
 
+    /** Where a su binary has been seen; KernelSU binds its own into /system/bin. */
+    private static final String[] SU_PATHS = {"/system/bin/su", "/system/xbin/su", "/sbin/su"};
+
     private RootState() {}
+
+    /**
+     * Whether some su binary is present. This does not mean DirtyFrag may use it - only the
+     * root manager knows, and it only says so by answering or refusing an actual call.
+     */
+    static boolean suPresent() {
+        for (String path : SU_PATHS) {
+            if (new File(path).canExecute()) return true;
+        }
+        return false;
+    }
 
     /** True from the moment the shellcode wins its mutex until the device reboots. */
     static boolean hooked() {
@@ -56,9 +70,9 @@ final class RootState {
     static State state() {
         if (!hooked()) return State.NOT_HOOKED;
         // The same probe startRootWatch already runs every tick, so "rooted" means one thing in
-        // this app rather than two. Presence is not permission - D2Writer is explicit that only the
-        // manager answers that by answering or refusing - but it is the only reading available to an
+        // this app rather than two. Presence is not permission - only the root manager answers
+        // that by answering or refusing - but it is the only reading available to an
         // unprivileged app, and it is the reading the root watch already acts on.
-        return D2Writer.suPresent() ? State.ROOTED : State.HOOKED_NO_ROOT;
+        return suPresent() ? State.ROOTED : State.HOOKED_NO_ROOT;
     }
 }

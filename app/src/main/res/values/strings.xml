@@ -4,7 +4,6 @@
 
     <!-- Toolbar and menu -->
     <string name="menu">Menu</string>
-    <string name="reset_ui_layout">Reset UI Layout</string>
     <string name="expert_mode">Expert Mode</string>
 
     <!-- Manager and settings cards -->
@@ -38,22 +37,6 @@
     <string name="progress_reboot">Reboot</string>
     <string name="progress_percent">%1$d%%</string>
 
-    <!-- Samsung download-mode submenu -->
-    <string name="recovery">Recovery</string>
-    <string name="recovery_download">DL/Recovery</string>
-    <string name="recovery_lockscreen">Lockscreen</string>
-    <string name="recovery_maintenance">Maintenance Mode</string>
-    <string name="recovery_device">Device</string>
-    <string name="recovery_not_gated">Not gated here</string>
-    <string name="recovery_blocked">D2 Blocked</string>
-    <string name="recovery_allowed">Allowed</string>
-    <string name="recovery_unknown">Unknown</string>
-    <string name="recovery_supported">Supported</string>
-    <string name="recovery_unsupported">Unsupported</string>
-    <string name="recovery_yes">Yes</string>
-    <string name="recovery_no">No</string>
-    <string name="recovery_on">On</string>
-    <string name="recovery_off">Off</string>
 
     <!-- On-screen log headings and common diagnostic messages -->
     <string name="log_system">SYSTEM</string>
