@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.29
+
+`versionCode` 46, `versionName` 1.29.
+
+### Status button
+The root status card became a button that states the boot's verdict with a
+circled glyph and a tint: green check = rooted (subtitle names the manager
+that owns root), accent info = kernel supported (long-press to escalate),
+red bang = unsupported kernel or a failed run, red restart glyph = the
+exploit entry is spent for this boot (subtitle explains why the reboot is
+needed). Long-press (or tap) runs the exploit through the same armed,
+confirm-then-run flow.
+
+### Back-to-top edge button
+The run edge button moved onto the status button's long-press, so the
+bottom edge button now scrolls the list back to the top (arrow-up icon).
+
 ## 1.28
 
 `versionCode` 45, `versionName` 1.28.

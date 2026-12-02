@@ -23,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
@@ -41,8 +40,8 @@ import androidx.wear.compose.material3.SegmentedCircularProgressIndicator
 import androidx.wear.compose.material3.Text
 
 /** Semantic status colors for the finished ring: the color scheme has no slots. */
-private val RunSuccessGreen = Color(0xFF2FBF71)
-private val RunFailedRed = Color(0xFFD64545)
+// Success/failure hues live in UiState.kt now - the status button tints with
+// the same colors as this run ring.
 
 /**
  * Run screen: full-screen segmented ring - one segment per escalation step

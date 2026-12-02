@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 
 /**
@@ -42,6 +43,14 @@ class UiState {
     /** Escalation steps completed so far (0..RUN_STEPS) - drives the run ring. */
     var runStep by mutableStateOf(0)
 
+    /**
+     * Whether this boot's kernel has a shipped dfroot module for it. This is
+     * ko_select.h's hard filter (the kernel major.minor pair), read once per
+     * construction from os.version - a supported kernel answers "yes" even
+     * when the GKI level has to be guessed between two modules.
+     */
+    val kernelSupported = kernelSupportedNow()
+
     companion object {
         /** Total escalation steps shown as ring segments (one per milestone). */
         const val RUN_STEPS = 20
@@ -63,16 +72,32 @@ class UiState {
 }
 
 /**
- * Status line under the app header (one card row).
+ * Status accent colors shared by the run ring (RunScreen) and the status
+ * button (StatusButton): the color scheme has no status slots, so success and
+ * failure are fixed hues with hand-picked contrast.
  */
-@Composable
-fun statusLine(state: UiState): String = when {
-    state.rooted -> stringResource(R.string.rooted)
-    state.hookedNoRoot -> stringResource(R.string.progress_reboot)
-    state.failed -> stringResource(R.string.progress_failure)
-    state.running -> stringResource(R.string.running)
-    state.runArmed -> stringResource(R.string.run_confirm)
-    else -> stringResource(R.string.progress_waiting)
+internal val RunSuccessGreen = Color(0xFF2FBF71)
+internal val RunFailedRed = Color(0xFFD64545)
+
+/** The kernel major.minor pairs the shipped dfroot-*.ko prebuilts cover. */
+private val SupportedKernelPairs =
+    setOf(5 to 10, 5 to 15, 6 to 1, 6 to 6, 6 to 12, 6 to 18)
+
+/**
+ * ko_select.h's hard filter as the UI sees it: the kernel pair decides
+ * whether a module exists at all (the GKI level only picks between two
+ * candidates that share a pair), so support means "this pair is in the
+ * shipped set".
+ */
+private fun kernelSupportedNow(): Boolean {
+    val rel = System.getProperty("os.version") ?: return false
+    val m = Regex("(\\d+)\\.(\\d+)").find(rel) ?: return false
+    val (major, minor) = m.destructured
+    return try {
+        (major.toInt() to minor.toInt()) in SupportedKernelPairs
+    } catch (_: NumberFormatException) {
+        false
+    }
 }
 
 /** Scan result row for the SU-manager picker (old SuManagerEntry). */

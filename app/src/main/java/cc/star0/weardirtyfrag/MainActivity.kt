@@ -449,7 +449,7 @@ class MainActivity : ComponentActivity() {
             }
             RootState.State.NOT_HOOKED -> {
                 // PREF_LAST_RUN_SUCCESS records a past successful run; the
-                // root screen reflects it via RootState/StatusChip only.
+                // root screen reflects it via RootState/StatusButton only.
             }
         }
     }

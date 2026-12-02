@@ -13,12 +13,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeveloperMode
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Power
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import kotlinx.coroutines.launch
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
@@ -66,16 +68,19 @@ fun RootScreen(
 ) {
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
+    val scope = rememberCoroutineScope()
 
     AppScaffold {
         ScreenScaffold(
             scrollState = listState,
             edgeButton = {
                 EdgeButton(
-                    onClick = onRun,
+                    onClick = {
+                        // The run moved onto the status button's long-press;
+                        // the bottom edge button now only scrolls home.
+                        scope.launch { listState.scrollToItem(0) }
+                    },
                     buttonSize = EdgeButtonSize.Medium,
-                    enabled = state.runEnabled,
-                    colors = runEdgeButtonColors(state),
                     // In case user starts scrolling from the EdgeButton.
                     modifier = Modifier.scrollable(
                         listState,
@@ -85,14 +90,8 @@ fun RootScreen(
                     ),
                 ) {
                     Icon(
-                        imageVector = if (state.runArmed) Icons.Filled.Refresh else Icons.Filled.PlayArrow,
-                        contentDescription = stringResource(
-                            when {
-                                state.running -> R.string.running
-                                state.runArmed -> R.string.run_confirm
-                                else -> R.string.run_exploit
-                            }
-                        ),
+                        imageVector = Icons.Filled.KeyboardArrowUp,
+                        contentDescription = stringResource(R.string.back_to_top),
                         modifier = Modifier.size(ButtonDefaults.IconSize),
                     )
                 }
@@ -122,8 +121,9 @@ fun RootScreen(
                     }
                 }
                 item {
-                    StatusChip(
+                    StatusButton(
                         state = state,
+                        onRun = onRun,
                         modifier = listItem(transformationSpec, minListPadding = true),
                     )
                 }
@@ -282,16 +282,4 @@ private fun suManagerSubtitle(state: UiState): String {
     } else {
         stringResource(R.string.su_manager_required)
     }
-}
-
-@Composable
-private fun runEdgeButtonColors(state: UiState) = if (
-    state.running || state.rooted || !state.runEnabled
-) {
-    ButtonDefaults.buttonColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-} else {
-    ButtonDefaults.buttonColors()
 }
