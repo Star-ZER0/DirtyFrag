@@ -167,5 +167,5 @@ data class LogLine(
     val header: Boolean,
 )
 
-private val InnerIconSize = 20.dp
+
 private val ScrollButtonSize = 48.dp
