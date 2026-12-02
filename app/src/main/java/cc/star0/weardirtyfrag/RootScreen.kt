@@ -124,6 +124,7 @@ fun RootScreen(
                     StatusButton(
                         state = state,
                         onRun = onRun,
+                        transformation = SurfaceTransformation(transformationSpec),
                         modifier = listItem(transformationSpec, minListPadding = true),
                     )
                 }

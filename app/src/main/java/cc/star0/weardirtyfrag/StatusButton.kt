@@ -4,9 +4,17 @@
  */
 package cc.star0.weardirtyfrag
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -15,10 +23,15 @@ import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -27,36 +40,58 @@ import androidx.wear.compose.material3.Card
 import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
+
+/** How long the hold-to-confirm sweep takes before the run fires. */
+private const val HoldToConfirmMillis = 1200
 
 /**
  * The root-status button at the top of the root list: a circled glyph plus a
  * tinted card say the boot's verdict at a glance.
  *
  * - green check - rooted; the subtitle names the manager that owns root.
- * - accent info - this kernel is supported; long-press to escalate.
+ * - accent info - this kernel is supported; hold to escalate.
  * - red bang - unsupported kernel, a failed run, or the spent exploit entry.
  * - red restart glyph - the hook mutex is one-shot per boot, so a reboot is
  *   the only way back to a runnable state (the subtitle says why).
  *
- * Long-press runs the exploit - the same armed, confirm-then-run flow the
- * run EdgeButton used to drive before it became the back-to-top button. A
- * tap goes through the same flow, so both gestures land on [onRun]. The
- * button is enabled only while a run is actually possible ([UiState.runEnabled]);
- * when it is not, the tint still reads the state.
+ * A tap runs through the same armed, confirm-then-run flow immediately; a
+ * hold fills a gray sweep across the button from left to right and fires
+ * [onRun] only when the sweep completes (with a haptic on completion) - so a
+ * long accidental press can't kick off a run. The button participates in the
+ * TransformingLazyColumn scaling via [transformation] (pass the list's
+ * transformationSpec) and is enabled only while a run is actually possible
+ * ([UiState.runEnabled]); when it is not, the tint still reads the state.
  */
 @Composable
 fun StatusButton(
     state: UiState,
     onRun: () -> Unit,
     modifier: Modifier = Modifier,
+    transformation: SurfaceTransformation? = null,
 ) {
     val red = !state.rooted && (state.hookedNoRoot || state.failed || !state.kernelSupported)
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val hold = remember { Animatable(0f) }
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(pressed) {
+        if (pressed && state.runEnabled) {
+            hold.snapTo(0f)
+            hold.animateTo(1f, tween(HoldToConfirmMillis, easing = LinearEasing))
+            if (hold.value >= 1f) {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                onRun()
+            }
+        } else {
+            hold.snapTo(0f)
+        }
+    }
     Card(
         onClick = onRun,
-        onLongClick = onRun,
-        onLongClickLabel = stringResource(R.string.run_exploit),
         enabled = state.runEnabled,
+        interactionSource = interactionSource,
         colors = when {
             state.rooted -> CardDefaults.cardColors(
                 containerColor = RunSuccessGreen,
@@ -71,30 +106,47 @@ fun StatusButton(
                 contentColor = MaterialTheme.colorScheme.onPrimary,
             )
         },
+        transformation = transformation,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = statusGlyph(state),
-                contentDescription = null,
-                modifier = Modifier.size(ButtonDefaults.IconSize),
-            )
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Text(
-                    text = statusTitle(state),
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+        Box(Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = statusGlyph(state),
+                    contentDescription = null,
+                    modifier = Modifier.size(ButtonDefaults.IconSize),
                 )
-                statusSubtitle(state)?.let { sub ->
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
                     Text(
-                        text = sub,
-                        style = MaterialTheme.typography.labelSmall,
-                        maxLines = 2,
+                        text = statusTitle(state),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                    )
+                    statusSubtitle(state)?.let { sub ->
+                        Text(
+                            text = sub,
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+            // Hold-to-confirm sweep: a gray scrim grows from the left edge
+            // while the press lasts; at full width the hold has confirmed.
+            Box(Modifier.matchParentSize()) {
+                if (hold.value > 0f) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth(hold.value)
+                            .fillMaxHeight()
+                            .background(
+                                MaterialTheme.colorScheme.scrim.copy(alpha = 0.35f),
+                            ),
                     )
                 }
             }

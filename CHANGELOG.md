@@ -7,11 +7,15 @@
 ### Status button
 The root status card became a button that states the boot's verdict with a
 circled glyph and a tint: green check = rooted (subtitle names the manager
-that owns root), accent info = kernel supported (long-press to escalate),
+that owns root), accent info = kernel supported (hold to escalate),
 red bang = unsupported kernel or a failed run, red restart glyph = the
 exploit entry is spent for this boot (subtitle explains why the reboot is
-needed). Long-press (or tap) runs the exploit through the same armed,
-confirm-then-run flow.
+needed). A tap runs the exploit through the same armed, confirm-then-run
+flow; a hold instead sweeps a gray scrim across the button from left to
+right and fires only when the sweep completes (with a haptic), so an
+accidental long press cannot start a run. The button now also receives the
+list's SurfaceTransformation, so it scales with the TransformingLazyColumn
+like every other card.
 
 ### Back-to-top edge button
 The run edge button moved onto the status button's long-press, so the
