@@ -70,20 +70,22 @@ fun RunScreen(
             .background(MaterialTheme.colorScheme.background)
             .padding(CircularProgressIndicatorDefaults.FullScreenPadding),
     ) {
-        // Keep the ring behind labels and controls so its lower arc cannot
-        // cover the outcome buttons.
+        // Inset the ring vertically to leave a clear gap from the pinned
+        // status above and controls below.
         SegmentedCircularProgressIndicator(
             segmentCount = UiState.RUN_STEPS,
             segmentValue = { it < state.runStep },
             colors = ringColors,
             enabled = true,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(vertical = 16.dp),
         )
         // Pin status to the top so incoming log lines cannot move it.
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 8.dp),
+                .padding(top = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -112,10 +114,16 @@ fun RunScreen(
         // Button slot at the bottom edge: spinner while running, outcome
         // buttons once the run ends.
         if (state.running) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.BottomCenter))
+            CircularProgressIndicator(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .offset(y = 4.dp),
+            )
         } else if (state.rooted) {
             Row(
-                modifier = Modifier.align(Alignment.BottomCenter),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .offset(y = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 FilledIconButton(
@@ -142,7 +150,9 @@ fun RunScreen(
         } else {
             FilledIconButton(
                 onClick = onBack,
-                modifier = Modifier.align(Alignment.BottomCenter),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .offset(y = 4.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.error,
                     contentColor = MaterialTheme.colorScheme.onError,
