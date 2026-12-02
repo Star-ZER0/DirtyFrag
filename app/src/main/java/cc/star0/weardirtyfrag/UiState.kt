@@ -24,7 +24,6 @@ class UiState {
     var autorun by mutableStateOf(false)
     var autoReboot by mutableStateOf(false)
     var modulesEnabled by mutableStateOf(true)
-    var advancedLog by mutableStateOf(false)
     var expertMode by mutableStateOf(false)
     var bootReceiverEnabled by mutableStateOf(false)
 
@@ -44,22 +43,23 @@ class UiState {
     var runStep by mutableStateOf(0)
 
     companion object {
-        /** Total escalation steps shown as ring segments (9 patch + 7 bootstrap). */
-        const val RUN_STEPS = 16
+        /** Total escalation steps shown as ring segments (one per milestone). */
+        const val RUN_STEPS = 20
     }
 
     /** EdgeButton enabled: su manager chosen, not failed, not already hooked. */
     val runEnabled: Boolean
         get() = suManagerPkg != null && !failed && !hookedNoRoot && !rooted && !running
 
-    // Two-segment progress (old TwoStepProgressView).
-    var seg1 by mutableStateOf(0f)
-    var seg2 by mutableStateOf(0f)
-    var seg2Failed by mutableStateOf(false)
+    // Fine-grained run progress: one ring segment per escalation step,
+    // advanced by driveProgress (see MainActivity).
     var exploitPhase by mutableStateOf("")
 
-    // Log window.
+    // Log window: logLines is the live run, lastRunLines is what was parsed
+    // out of last_run.log at startup (shown on the root screen and in the
+    // log screen when nothing is running).
     var logLines by mutableStateOf(listOf<LogLine>())
+    var lastRunLines by mutableStateOf(listOf<LogLine>())
 }
 
 /**

@@ -18,8 +18,7 @@
     <string name="ksu_modules">KernelSU Modules</string>
     <string name="modules_enabled">Enabled - Active at next reroot</string>
     <string name="modules_disabled">Disabled - No Modules on reroot</string>
-    <string name="advanced_log">Show advanced log</string>
-    <string name="advanced_log_description">Shows full scrollable log</string>
+    <string name="last_run_log">Last run log</string>
 
     <!-- Run controls and progress -->
     <string name="run_exploit">Run exploit</string>

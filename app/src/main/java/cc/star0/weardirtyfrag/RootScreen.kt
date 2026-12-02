@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.DeveloperMode
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Power
@@ -64,7 +63,6 @@ fun RootScreen(
     onAutorunChange: (Boolean) -> Unit,
     onAutoRebootChange: (Boolean) -> Unit,
     onModulesChange: (Boolean) -> Unit,
-    onAdvancedLogChange: (Boolean) -> Unit,
 ) {
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
@@ -189,37 +187,21 @@ fun RootScreen(
                     )
                 }
                 item {
-                    SwitchButton(
-                        checked = state.advancedLog,
-                        onCheckedChange = onAdvancedLogChange,
-                        icon = {
-                            Icon(
-                                Icons.Filled.BugReport,
-                                contentDescription = null,
-                                Modifier.size(ButtonDefaults.IconSize),
-                            )
-                        },
-                        label = { Text(stringResource(R.string.advanced_log)) },
-                        secondaryLabel = { Text(stringResource(R.string.advanced_log_description)) },
+                    Card(
+                        onClick = onOpenLog,
                         transformation = SurfaceTransformation(transformationSpec),
                         modifier = listItem(transformationSpec, minListPadding = true),
-                    )
-                }
-                if (state.advancedLog) {
-                    item {
-                        Card(
-                            onClick = onOpenLog,
-                            transformation = SurfaceTransformation(transformationSpec),
-                            modifier = listItem(transformationSpec, minListPadding = true),
-                        ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    text = stringResource(R.string.advanced_log),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                state.logLines.takeLast(5).forEach { line ->
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(R.string.last_run_log),
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            (if (state.logLines.size > 1) state.logLines else state.lastRunLines)
+                                .takeLast(5)
+                                .forEach { line ->
                                     Text(
                                         text = line.text,
                                         color = if (line.header) MaterialTheme.colorScheme.onSurface
@@ -230,7 +212,6 @@ fun RootScreen(
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                 }
-                            }
                         }
                     }
                 }

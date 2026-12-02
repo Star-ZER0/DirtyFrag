@@ -57,17 +57,12 @@ class MainActivity : ComponentActivity() {
     private var showLogScreen by mutableStateOf(false)
     private var showRunScreen by mutableStateOf(false)
 
-    override fun attachBaseContext(newBase: android.content.Context) {
-        // Keep the old zoom lock: it protects the wearer from a font-scale
-        // change mid-session on watch faces that multiply density.
-        super.attachBaseContext(ScaleFix.wrap(newBase))
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         deCtx = createDeviceProtectedStorageContext()
 
         lastLogFile = File(deCtx!!.filesDir, "last_run.log")
+        state.lastRunLines = parseLastRunLog()
         ensureQueryAllPackages()
         loadSuManagers()
         loadPrefs()
@@ -91,7 +86,7 @@ class MainActivity : ComponentActivity() {
     private fun RootNavHost() {
         when {
             showLogScreen -> LogScreen(
-                lines = state.logLines,
+                lines = if (state.logLines.size > 1) state.logLines else state.lastRunLines,
                 onSave = { saveLogToDownloads() },
                 onShare = { shareLogText() },
                 onBack = { showLogScreen = false },
@@ -128,10 +123,6 @@ class MainActivity : ComponentActivity() {
                     prefs().edit().putBoolean(PREF_AUTO_SOFT_REBOOT, checked).apply()
                 },
                 onModulesChange = { checked -> applyModuleState(checked) },
-                onAdvancedLogChange = { checked ->
-                    state.advancedLog = checked
-                    prefs().edit().putBoolean(PREF_ADVANCED_LOG, checked).apply()
-                },
             )
         }
 
@@ -180,8 +171,6 @@ class MainActivity : ComponentActivity() {
         state.runArmed = false
         state.failed = false
         state.runStep = 0
-        state.seg1 = 0f
-        state.seg2 = 0f
         state.logLines = listOf(LogLine(LOG_HEADER, true))
         logBuffer.setLength(0)
         lastLogFile?.delete()
@@ -249,96 +238,41 @@ class MainActivity : ComponentActivity() {
     private fun driveProgress(t: String) {
         if (t.isEmpty()) return
         when (t) {
-            "=== setup ===" -> {
-                state.exploitPhase = "setup"; state.runStep = 1; setSeg1(0.05f)
-            }
-            "=== exploit (patching files) ===" -> {
-                state.exploitPhase = "exploit"; setSeg1(0.15f)
-            }
-            "=== init  ===" -> {
-                state.exploitPhase = "init"; setSeg1(0.98f)
-            }
-            "=== cleanup ===" -> {
-                state.exploitPhase = "cleanup"
-            }
+            "=== setup ===" -> state.exploitPhase = "setup"
+            "=== exploit (patching files) ===" -> state.exploitPhase = "exploit"
+            "=== init  ===" -> state.exploitPhase = "init"
+            "=== cleanup ===" -> state.exploitPhase = "cleanup"
         }
-        when (state.exploitPhase) {
-            "setup" -> if (t.startsWith("found ko_target:")) {
-                state.runStep = 2
-                setSeg1(0.10f)
-            }
-            "exploit" -> when {
-                t.startsWith("patch: crash_dump64") || t.startsWith("patch: crash_dump32") -> {
-                    state.runStep = 3
-                    setSeg1(0.30f)
-                }
-                t.contains("<- dfroot.ko") -> {
-                    state.runStep = 4
-                    setSeg1(0.50f)
-                }
-                t.startsWith("Finding symbol offsets") -> {
-                    state.runStep = 5
-                    setSeg1(0.60f)
-                }
-                t.contains("<- shellcode") -> {
-                    state.runStep = 6
-                    setSeg1(0.75f)
-                }
-                t.contains("<- trampoline") -> {
-                    state.runStep = 7
-                    setSeg1(0.90f)
-                }
-                t.startsWith("Triggering hook") -> {
-                    state.runStep = 8
-                    setSeg1(0.95f)
-                }
-            }
-        }
-        if (t.startsWith("libc++: loading custom module")) {
-            state.runStep = 9
-            setSeg1(1f)
-        }
-        when {
-            t.startsWith("kernel module: launching bootstrap") -> {
-                state.runStep = 10
-                setSeg2(0.14f)
-            }
-            t.startsWith("bootstrap: loading app preferences file") -> {
-                state.runStep = 11
-                setSeg2(0.28f)
-            }
+        // One ring segment per step; only ever advance (lines arrive in
+        // order, but poll prints can lag the blob's own /dev/dfp markers).
+        val step = when {
+            t.startsWith("=== setup") -> 1
+            t.startsWith("found ko_target:") -> 2
+            t.startsWith("patch: crash_dump64") || t.startsWith("patch: crash_dump32") -> 3
+            t.contains("<- dfroot.ko") -> 4
+            t.startsWith("Finding symbol offsets") -> 5
+            t.contains("<- shellcode") -> 6
+            t.startsWith("selfmap shell") -> 7
+            t.contains("<- trampoline") -> 8
+            t.startsWith("selfmap hook") -> 9
+            t.startsWith("Triggering hook") -> 10
+            t.startsWith("libc++: loading custom module") -> 11
+            t.startsWith("blob: gate") -> 12
+            t.startsWith("blob: grandchild execve insmod") -> 13
+            t.startsWith("kernel module: launching bootstrap") -> 14
+            t.startsWith("bootstrap: loading app preferences file") -> 15
             t.startsWith("bootstrap: cloning zygote env") ||
-                t.startsWith("bootstrap: WARNING - clone zygote env failed") -> {
-                state.runStep = 12
-                setSeg2(0.42f)
-            }
+                t.startsWith("bootstrap: WARNING - clone zygote env failed") -> 16
             t.startsWith("bootstrap: setting partitions ro") ||
-                t.startsWith("bootstrap: WARNING - set partitions ro failed") -> {
-                state.runStep = 13
-                setSeg2(0.57f)
-            }
-            t.startsWith("bootstrap: disabling ksu modules") -> {
-                state.runStep = 14
-                setSeg2(0.71f)
-            }
-            t.startsWith("bootstrap: starting SU daemon") -> {
-                state.runStep = 15
-                setSeg2(0.85f)
-            }
-            t == "ksud start: SUCCESS" -> {
-                state.runStep = UiState.RUN_STEPS
-                setSeg1(1f); setSeg2(1f)
-            }
+                t.startsWith("bootstrap: WARNING - set partitions ro failed") -> 17
+            t.startsWith("bootstrap: disabling ksu modules") -> 18
+            t.startsWith("bootstrap: starting SU daemon") -> 19
+            t == "ksud start: SUCCESS" -> UiState.RUN_STEPS
+            else -> 0
         }
+        if (step > state.runStep) state.runStep = step
     }
 
-    private fun setSeg1(p: Float) {
-        state.seg1 = p.coerceIn(0f, 1f)
-    }
-
-    private fun setSeg2(p: Float) {
-        state.seg2 = p.coerceIn(0f, 1f)
-    }
     private fun appendLog(line: String) {
         val isHeader = isHeader(line)
         state.logLines = state.logLines + LogLine(line, isHeader)
@@ -413,6 +347,27 @@ class MainActivity : ComponentActivity() {
             .replace(raw) { m -> m.value.lowercase() }
     }
 
+    /**
+     * The persisted last_run.log parsed into display lines for the root
+     * screen card and the log screen (used when no run is live).
+     */
+    private fun parseLastRunLog(): List<LogLine> {
+        val f = lastLogFile ?: return emptyList()
+        if (!f.exists()) return emptyList()
+        return try {
+            readLastLog().split("\n").mapNotNull { line ->
+                val t = line.trim()
+                when {
+                    t.isEmpty() || t == "LAST RUN" || t == "EXPLOIT SUCCESS" -> null
+                    else -> LogLine(t, isHeader(t))
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "parse last log failed", e)
+            emptyList()
+        }
+    }
+
     private fun saveLogToDownloads() {
         val log = if (logBuffer.isNotEmpty()) logBuffer.toString() else readLastLog()
         if (log.isBlank()) return
@@ -459,7 +414,6 @@ class MainActivity : ComponentActivity() {
         state.autorun = sp.getBoolean(PREF_AUTORUN_EXPERT_HINT, false)
         state.modulesEnabled = !deCtx!!.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean("disable_modules", false)
-        state.advancedLog = sp.getBoolean(PREF_ADVANCED_LOG, false)
         state.runArmed = false
         state.running = false
         state.bootReceiverEnabled = isBootReceiverEnabled()
@@ -488,22 +442,14 @@ class MainActivity : ComponentActivity() {
         when (RootState.state()) {
             RootState.State.ROOTED -> {
                 state.rooted = true
-                state.seg1 = 1f
-                state.seg2 = 1f
-                    }
+            }
             RootState.State.HOOKED_NO_ROOT -> {
                 state.hookedNoRoot = true
                 state.failed = true
-                state.seg1 = 1f
-                state.seg2 = 1f
-                state.seg2Failed = true
             }
             RootState.State.NOT_HOOKED -> {
-                val lastSuccess = prefs().getBoolean(PREF_LAST_RUN_SUCCESS, false)
-                if (lastSuccess) {
-                    state.seg1 = 1f
-                    state.seg2 = 1f
-                            }
+                // PREF_LAST_RUN_SUCCESS records a past successful run; the
+                // root screen reflects it via RootState/StatusChip only.
             }
         }
     }
@@ -597,7 +543,6 @@ class MainActivity : ComponentActivity() {
         private const val PREFS = "dfroot"
         private const val PREF_SOFT_REBOOT = "soft_reboot"
         private const val PREF_SU_MANAGER = "su_manager"
-        private const val PREF_ADVANCED_LOG = "advanced_log"
         private const val PREF_EXPERT_MODE = "expert_mode"
         private const val PREF_AUTO_SOFT_REBOOT = "auto_soft_reboot"
         private const val PREF_AUTORUN_EXPERT_HINT = "autorun_expert_hint"

@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.28
+
+`versionCode` 45, `versionName` 1.28.
+
+### Run screen polish
+- The ring no longer disappears when the run ends: it turns green on
+  success and red on failure, with the outcome buttons under the log tape
+  (confirm + open SU manager, or a red back button).
+- The step counter now reads "Step x of 20" and the ring has one segment
+  per escalation step (20 milestones instead of 16).
+- The centered log tape anchors the newest line at the bottom (lines push
+  up as they arrive - an automatic scroll that cannot be driven by hand)
+  and fades out at its top and bottom edges.
+
+### Last-run log on the root screen
+The advanced-log toggle is gone. The root screen always shows a
+"Last run log" card with the five newest lines of the persisted
+`last_run.log` (the live run's lines once one starts); tapping it opens
+the full scrollable log screen with save and share.
+
+### Default Wear Compose sizing
+Removed `ScaleFix` (the density/font-scale lock that pinned the shorter
+side to 384dp): layouts now use Wear Compose defaults on every device.
+
 ## 1.27
 
 `versionCode` 44, `versionName` 1.27.
