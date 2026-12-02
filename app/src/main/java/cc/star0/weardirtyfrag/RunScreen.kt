@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.CircularProgressIndicator
@@ -163,7 +163,9 @@ fun RunScreen(
 @Composable
 private fun LogTape(lines: List<LogLine>) {
     Column(
-        modifier = Modifier.padding(horizontal = 10.dp),
+        modifier = Modifier
+            .fillMaxWidth(0.9f)
+            .padding(horizontal = 10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         lines.takeLast(5).forEach { line ->
@@ -173,8 +175,7 @@ private fun LogTape(lines: List<LogLine>) {
                 else MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyExtraSmall,
                 fontFamily = FontFamily.Monospace,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }
