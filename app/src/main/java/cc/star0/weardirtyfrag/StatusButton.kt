@@ -144,9 +144,7 @@ fun StatusButton(
                         Modifier
                             .fillMaxWidth(hold.value)
                             .fillMaxHeight()
-                            .background(
-                                MaterialTheme.colorScheme.scrim.copy(alpha = 0.35f),
-                            ),
+                            .background(Color.Black.copy(alpha = 0.35f)),
                     )
                 }
             }
