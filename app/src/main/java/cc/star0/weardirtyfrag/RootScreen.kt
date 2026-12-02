@@ -52,12 +52,11 @@ import androidx.wear.compose.material3.lazy.transformedHeight
  *
  * Mirrors the old card stack (SU manager / autorun / modules / log) with a
  * Wear Material3 TransformingLazyColumn, and the run pill with an EdgeButton.
- * The two-tap confirm is preserved: first tap arms, second tap runs.
+ * The exploit starts only from the status button's hold-to-confirm sweep.
  */
 @Composable
 fun RootScreen(
     state: UiState,
-    onRun: () -> Unit,
     onRunConfirmed: () -> Unit,
     onOpenManager: () -> Unit,
     onPickSuManager: () -> Unit,
@@ -125,7 +124,6 @@ fun RootScreen(
                 item {
                     StatusButton(
                         state = state,
-                        onRun = onRun,
                         onRunConfirmed = onRunConfirmed,
                         onOpenManager = onOpenManager,
                         transformation = SurfaceTransformation(transformationSpec),

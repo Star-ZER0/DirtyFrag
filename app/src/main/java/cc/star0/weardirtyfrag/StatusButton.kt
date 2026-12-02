@@ -59,21 +59,17 @@ private const val HoldToConfirmMillis = 1200
  * - red restart glyph - the hook mutex is one-shot per boot, so a reboot is
  *   the only way back to a runnable state (the subtitle says why).
  *
- * Otherwise a tap runs through the same armed, confirm-then-run flow
- * immediately; a hold fills a gray sweep across the button from left to
- * right and fires [onRunConfirmed] (a direct, unconfirmed run) only when the
- * sweep completes (with a haptic on completion) - so a long accidental press
- * can't kick off a run, and a half-held press changes nothing on release.
- * The button
- * participates in the TransformingLazyColumn scaling via [transformation]
- * (pass the list's transformationSpec) and is enabled only while a run is
- * actually possible ([UiState.runEnabled]); when it is not, the tint still
- * reads the state.
+ * A tap never runs the exploit: only a hold that fills a gray sweep across
+ * the button from left to right fires [onRunConfirmed] (a direct, unconfirmed
+ * run) when the sweep completes (with a haptic on completion) - a long
+ * accidental press can't kick off a run, a half-held press changes nothing
+ * on release, and a plain tap is a no-op (except when rooted, where a tap
+ * opens the manager app). The button participates in the TransformingLazyColumn
+ * scaling via [transformation] (pass the list's transformationSpec).
  */
 @Composable
 fun StatusButton(
     state: UiState,
-    onRun: () -> Unit,
     onRunConfirmed: () -> Unit,
     onOpenManager: () -> Unit,
     modifier: Modifier = Modifier,
@@ -97,9 +93,10 @@ fun StatusButton(
         }
     }
     Card(
-        onClick = if (state.rooted) onOpenManager else onRun,
-        // Rooted taps open the manager app; run taps stay gated on runEnabled.
-        enabled = state.runEnabled || state.rooted,
+        onClick = { if (state.rooted) onOpenManager() },
+        // Taps never run the exploit - only a completed hold does (rooted
+        // taps open the manager app). Enabled keeps the ripple alive.
+        enabled = true,
         // No built-in padding: the Row pads itself so the hold-to-confirm
         // sweep covers the whole button background, edge to edge.
         interactionSource = interactionSource,
@@ -180,7 +177,6 @@ private fun statusTitle(state: UiState): String = when {
     state.hookedNoRoot -> stringResource(R.string.progress_reboot)
     state.failed -> stringResource(R.string.progress_failure)
     state.running -> stringResource(R.string.running)
-    state.runArmed -> stringResource(R.string.run_confirm)
     state.kernelSupported -> stringResource(R.string.status_supported_title)
     else -> stringResource(R.string.status_unsupported_title)
 }

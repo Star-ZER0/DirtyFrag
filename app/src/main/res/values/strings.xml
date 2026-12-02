@@ -22,7 +22,6 @@
 
     <!-- Run controls and progress -->
     <string name="run_exploit">Run exploit</string>
-    <string name="run_confirm">Are you sure</string>
     <string name="running">Running</string>
     <string name="rooted">Rooted</string>
     <string name="save_log">Save log to Downloads</string>

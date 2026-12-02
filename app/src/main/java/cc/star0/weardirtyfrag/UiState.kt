@@ -34,7 +34,6 @@ class UiState {
     var suManagerIcon by mutableStateOf<android.graphics.drawable.Drawable?>(null)
 
     // Run button / status.
-    var runArmed by mutableStateOf(false)
     var running by mutableStateOf(false)
     var rooted by mutableStateOf(false)
     var hookedNoRoot by mutableStateOf(false)

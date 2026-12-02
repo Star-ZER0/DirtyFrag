@@ -56,7 +56,6 @@ class MainActivity : ComponentActivity() {
 
     private var showSuManagerDialog by mutableStateOf(false)
     private var showMenuDialog by mutableStateOf(false)
-    private var showRunConfirmDialog by mutableStateOf(false)
     private var showRunScreen by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -119,14 +118,6 @@ class MainActivity : ComponentActivity() {
             },
             onDismiss = { showMenuDialog = false },
         )
-        RunConfirmDialog(
-            visible = showRunConfirmDialog,
-            onConfirm = {
-                showRunConfirmDialog = false
-                startRun()
-            },
-            onDismiss = { showRunConfirmDialog = false },
-        )
     }
 
     /**
@@ -145,7 +136,6 @@ class MainActivity : ComponentActivity() {
             composable("root") {
                 RootScreen(
                     state = state,
-                    onRun = { onRunClicked() },
                     onRunConfirmed = { startRun() },
                     onOpenManager = { openSuManager() },
                     onPickSuManager = { showSuManagerDialog = true },
@@ -194,20 +184,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun onRunClicked() {
-        when {
-            state.running -> return
-            !state.runArmed -> {
-                state.runArmed = true
-                showRunConfirmDialog = true
-            }
-            else -> startRun()
-        }
-    }
-
     private fun startRun() {
         state.running = true
-        state.runArmed = false
         state.failed = false
         state.runStep = 0
         state.logLines = listOf(LogLine(LOG_HEADER, true))
@@ -455,7 +433,6 @@ class MainActivity : ComponentActivity() {
         state.autorun = sp.getBoolean(PREF_AUTORUN_EXPERT_HINT, false)
         state.modulesEnabled = !deCtx!!.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean("disable_modules", false)
-        state.runArmed = false
         state.running = false
         state.bootReceiverEnabled = isBootReceiverEnabled()
         restoreLastLog()

@@ -20,7 +20,6 @@
 
     <!-- 提权操作和进度 -->
     <string name="run_exploit">开始提权</string>
-    <string name="run_confirm">确认提权</string>
     <string name="running">提权中</string>
     <string name="rooted">已提权</string>
     <string name="save_log">将日志保存到下载目录</string>
