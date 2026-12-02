@@ -23,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,6 +39,7 @@ import androidx.wear.compose.material3.EdgeButtonSize
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ListHeaderDefaults
+import androidx.wear.compose.material3.ListSubHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
@@ -133,6 +133,19 @@ fun RootScreen(
                     )
                 }
                 item {
+                    ListSubHeader(
+                        modifier = Modifier
+                            .minimumVerticalContentPadding(
+                                ListHeaderDefaults.minimumTopListContentPadding,
+                                ListHeaderDefaults.minimumBottomListContentPadding,
+                            )
+                            .transformedHeight(this, transformationSpec),
+                        transformation = SurfaceTransformation(transformationSpec),
+                    ) {
+                        Text(stringResource(R.string.settings_section))
+                    }
+                }
+                item {
                     Button(
                         onClick = onPickSuManager,
                         icon = {
@@ -192,35 +205,6 @@ fun RootScreen(
                     )
                 }
                 item {
-                    Card(
-                        onClick = onOpenLog,
-                        transformation = SurfaceTransformation(transformationSpec),
-                        modifier = listItem(transformationSpec, minListPadding = true),
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = stringResource(R.string.last_run_log),
-                                style = MaterialTheme.typography.labelMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            (if (state.logLines.size > 1) state.logLines else state.lastRunLines)
-                                .takeLast(5)
-                                .forEach { line ->
-                                    Text(
-                                        text = line.text,
-                                        color = if (line.header) MaterialTheme.colorScheme.onSurface
-                                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.bodyExtraSmall,
-                                        fontFamily = FontFamily.Monospace,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                        }
-                    }
-                }
-                item {
                     SwitchButton(
                         checked = state.expertMode,
                         onCheckedChange = onExpertModeChange,
@@ -271,6 +255,48 @@ fun RootScreen(
                                 transformation = SurfaceTransformation(transformationSpec),
                                 modifier = listItem(transformationSpec, minListPadding = true),
                             )
+                        }
+                    }
+                }
+                item {
+                    ListSubHeader(
+                        modifier = Modifier
+                            .minimumVerticalContentPadding(
+                                ListHeaderDefaults.minimumTopListContentPadding,
+                                ListHeaderDefaults.minimumBottomListContentPadding,
+                            )
+                            .transformedHeight(this, transformationSpec),
+                        transformation = SurfaceTransformation(transformationSpec),
+                    ) {
+                        Text(stringResource(R.string.activity_section))
+                    }
+                }
+                item {
+                    Card(
+                        onClick = onOpenLog,
+                        transformation = SurfaceTransformation(transformationSpec),
+                        modifier = listItem(transformationSpec, minListPadding = true),
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(R.string.last_run_log),
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            (if (state.logLines.size > 1) state.logLines else state.lastRunLines)
+                                .takeLast(5)
+                                .forEach { line ->
+                                    Text(
+                                        text = line.text,
+                                        color = if (line.header) MaterialTheme.colorScheme.onSurface
+                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodyExtraSmall,
+                                        fontFamily = FontFamily.Monospace,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                         }
                     }
                 }

@@ -17,6 +17,8 @@
     <string name="modules_enabled">已启用，下次提权时加载模块</string>
     <string name="modules_disabled">已禁用，下次提权时跳过模块</string>
     <string name="last_run_log">上次运行日志</string>
+    <string name="settings_section">设置</string>
+    <string name="activity_section">最近活动</string>
 
     <!-- 提权操作和进度 -->
     <string name="run_exploit">开始提权</string>
