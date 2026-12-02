@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
@@ -81,7 +80,10 @@ fun LogScreen(
                     ) {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             FilledIconButton(
-                                onClick = { scope.launch { listState.scrollToItem(lines.size - 1) } },
+                                onClick = {
+                                    // Items are: top spacer, log lines, bottom spacer.
+                                    scope.launch { listState.scrollToItem(lines.size + 1) }
+                                },
                                 modifier = Modifier.size(ScrollButtonSize),
                             ) {
                                 Icon(
@@ -118,9 +120,9 @@ fun LogScreen(
                             MaterialTheme.typography.bodyExtraSmall
                         },
                         fontFamily = FontFamily.Monospace,
-                        maxLines = if (line.header) 2 else 4,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp),
                     )
                 }
                 // Bottom half-screen spacer with a circular scroll-to-top
