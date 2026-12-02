@@ -544,7 +544,7 @@ class MainActivity : ComponentActivity(), IReporter {
 
     override fun onRequestPermissionsResult(
         requestCode: Int,
-        permissions: Array<out String>,
+        permissions: Array<String>,
         grantResults: IntArray,
     ) {
         if (requestCode == 1 && !hasPackageVisibility()) {
