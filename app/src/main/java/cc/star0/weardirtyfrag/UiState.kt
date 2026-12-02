@@ -55,8 +55,6 @@ class UiState {
     // Two-segment progress (old TwoStepProgressView).
     var seg1 by mutableStateOf(0f)
     var seg2 by mutableStateOf(0f)
-    var seg1Label by mutableStateOf("")
-    var seg2Label by mutableStateOf("")
     var seg2Failed by mutableStateOf(false)
     var exploitPhase by mutableStateOf("")
 

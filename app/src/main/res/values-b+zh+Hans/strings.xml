@@ -33,7 +33,7 @@
     <string name="progress_failure">提权失败</string>
     <string name="open_su_manager">打开 SU 管理器</string>
     <string name="progress_reboot">请重启</string>
-    <string name="progress_percent">%1$d%%</string>
+    <string name="run_step_counter">第 %1$d 步 / 共 %2$d 步</string>
 
 
     <!-- 屏幕上的日志标题和常见诊断提示 -->

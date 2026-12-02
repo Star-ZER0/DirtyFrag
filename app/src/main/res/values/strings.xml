@@ -35,7 +35,7 @@
     <string name="progress_failure">Failure</string>
     <string name="open_su_manager">Open SU manager</string>
     <string name="progress_reboot">Reboot</string>
-    <string name="progress_percent">%1$d%%</string>
+    <string name="run_step_counter">Step %1$d of %2$d</string>
 
 
     <!-- On-screen log headings and common diagnostic messages -->

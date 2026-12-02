@@ -182,8 +182,6 @@ class MainActivity : ComponentActivity() {
         state.runStep = 0
         state.seg1 = 0f
         state.seg2 = 0f
-        state.seg1Label = ""
-        state.seg2Label = ""
         state.logLines = listOf(LogLine(LOG_HEADER, true))
         logBuffer.setLength(0)
         lastLogFile?.delete()
@@ -218,7 +216,6 @@ class MainActivity : ComponentActivity() {
         state.rooted = rooted
         state.hookedNoRoot = !rooted && RootState.hooked()
         state.failed = !rooted && !RootState.hooked()
-        state.seg2Label = getString(R.string.progress_verified)
         // The run screen stays open (its own back/confirm buttons close it).
     }
 
@@ -330,19 +327,17 @@ class MainActivity : ComponentActivity() {
             }
             t == "ksud start: SUCCESS" -> {
                 state.runStep = UiState.RUN_STEPS
-                setSeg1(1f); setSeg2(1f, R.string.progress_verified)
+                setSeg1(1f); setSeg2(1f)
             }
         }
     }
 
     private fun setSeg1(p: Float) {
         state.seg1 = p.coerceIn(0f, 1f)
-        state.seg1Label = getString(R.string.progress_percent, Math.round(state.seg1 * 100))
     }
 
-    private fun setSeg2(p: Float, labelRes: Int = R.string.progress_verification) {
+    private fun setSeg2(p: Float) {
         state.seg2 = p.coerceIn(0f, 1f)
-        state.seg2Label = getString(labelRes)
     }
     private fun appendLog(line: String) {
         val isHeader = isHeader(line)
@@ -494,27 +489,21 @@ class MainActivity : ComponentActivity() {
             RootState.State.ROOTED -> {
                 state.rooted = true
                 state.seg1 = 1f
-                state.seg1Label = getString(R.string.progress_percent, 100)
                 state.seg2 = 1f
-                state.seg2Label = getString(R.string.progress_verified)
-            }
+                    }
             RootState.State.HOOKED_NO_ROOT -> {
                 state.hookedNoRoot = true
                 state.failed = true
                 state.seg1 = 1f
-                state.seg1Label = getString(R.string.progress_percent, 100)
                 state.seg2 = 1f
-                state.seg2Label = getString(R.string.progress_no_su)
                 state.seg2Failed = true
             }
             RootState.State.NOT_HOOKED -> {
                 val lastSuccess = prefs().getBoolean(PREF_LAST_RUN_SUCCESS, false)
                 if (lastSuccess) {
                     state.seg1 = 1f
-                    state.seg1Label = getString(R.string.progress_percent, 100)
                     state.seg2 = 1f
-                    state.seg2Label = getString(R.string.progress_verified)
-                }
+                            }
             }
         }
     }

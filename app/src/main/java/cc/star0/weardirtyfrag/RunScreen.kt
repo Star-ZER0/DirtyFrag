@@ -71,13 +71,15 @@ fun RunScreen(
                 )
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     state.logLines.takeLast(5).forEach { line -> RunLogLine(line) }
-                    if (state.seg1Label.isNotEmpty()) {
-                        Text(
-                            text = state.seg1Label,
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
+                    Text(
+                        text = stringResource(
+                            R.string.run_step_counter,
+                            state.runStep,
+                            UiState.RUN_STEPS,
+                        ),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
                 }
             }
         } else {
