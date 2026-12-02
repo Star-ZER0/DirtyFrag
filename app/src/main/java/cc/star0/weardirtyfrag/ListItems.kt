@@ -5,6 +5,7 @@
 package cc.star0.weardirtyfrag
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScope
 import androidx.wear.compose.material3.ButtonDefaults
@@ -20,6 +21,7 @@ import androidx.wear.compose.material3.lazy.transformedHeight
  * [minListPadding] is the standard ButtonDefaults row padding used by the
  * root screen's buttons and switches; dialogs pass rows without it.
  */
+@Composable
 internal fun TransformingLazyColumnItemScope.listItem(
     spec: TransformationSpec,
     minListPadding: Boolean = false,
