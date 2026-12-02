@@ -6,14 +6,12 @@
     <string name="menu">Menu</string>
     <string name="reset_ui_layout">Reset UI Layout</string>
     <string name="expert_mode">Expert Mode</string>
-    <string name="hide_card">Hide card</string>
 
     <!-- Manager and settings cards -->
     <string name="su_manager">SU Manager</string>
     <string name="su_manager_required">Not selected - required</string>
     <string name="su_manager_selected">"%1$s  (%2$s)"</string>
     <string name="su_manager_not_found">No app with libksud.so found</string>
-    <string name="select">Select</string>
     <string name="autorun">Autorun</string>
     <string name="autorun_expert">Autorun (Expert)</string>
     <string name="autorun_description">Runs the exploit after boot</string>
@@ -31,9 +29,6 @@
     <string name="run_confirm">Are you sure</string>
     <string name="running">Running</string>
     <string name="rooted">Rooted</string>
-    <string name="manager">Manager</string>
-    <string name="open_su_manager">Open SU manager</string>
-    <string name="open">Open</string>
     <string name="save_log">Save log to Downloads</string>
     <string name="progress_waiting">Waiting</string>
     <string name="progress_verification">Verification</string>
@@ -45,18 +40,10 @@
 
     <!-- Samsung download-mode submenu -->
     <string name="recovery">Recovery</string>
-    <string name="recovery_description">Recovery mode: toggle download-mode authorisation</string>
     <string name="recovery_download">DL/Recovery</string>
     <string name="recovery_lockscreen">Lockscreen</string>
     <string name="recovery_maintenance">Maintenance Mode</string>
     <string name="recovery_device">Device</string>
-    <string name="recovery_writer">Recovery Writer</string>
-    <string name="recovery_autorun_writer">Autorun Writer</string>
-    <string name="recovery_at_reroot">%1$s (at reroot)</string>
-    <string name="recovery_no_gate">%1$s (no gate)</string>
-    <string name="recovery_expert">%1$s (Expert)</string>
-    <string name="recovery_writing">Writing flag ...</string>
-    <string name="recovery_clearing">Clearing flag ...</string>
     <string name="recovery_not_gated">Not gated here</string>
     <string name="recovery_blocked">D2 Blocked</string>
     <string name="recovery_allowed">Allowed</string>

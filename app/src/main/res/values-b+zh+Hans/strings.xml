@@ -4,14 +4,12 @@
     <string name="menu">菜单</string>
     <string name="reset_ui_layout">重置界面布局</string>
     <string name="expert_mode">专家模式</string>
-    <string name="hide_card">隐藏卡片</string>
 
     <!-- 管理器和设置卡片 -->
     <string name="su_manager">Root 管理器</string>
     <string name="su_manager_required">请选择管理器</string>
     <string name="su_manager_selected">%1$s（%2$s）</string>
     <string name="su_manager_not_found">未找到包含 libksud.so 的应用</string>
-    <string name="select">选择</string>
     <string name="autorun">开机自动提权</string>
     <string name="autorun_expert">开机自动提权（需专家模式）</string>
     <string name="autorun_description">设备开机后自动尝试获取 Root</string>
@@ -29,9 +27,6 @@
     <string name="run_confirm">确认提权</string>
     <string name="running">提权中</string>
     <string name="rooted">已提权</string>
-    <string name="manager">管理器</string>
-    <string name="open_su_manager">打开 Root 管理器</string>
-    <string name="open">打开</string>
     <string name="save_log">将日志保存到下载目录</string>
     <string name="progress_waiting">等待开始</string>
     <string name="progress_verification">验证</string>
@@ -43,18 +38,10 @@
 
     <!-- 三星下载模式菜单 -->
     <string name="recovery">下载模式</string>
-    <string name="recovery_description">打开下载模式授权菜单</string>
     <string name="recovery_download">下载／恢复模式</string>
     <string name="recovery_lockscreen">锁屏凭据</string>
     <string name="recovery_maintenance">维护模式</string>
     <string name="recovery_device">设备支持</string>
-    <string name="recovery_writer">写入下载授权</string>
-    <string name="recovery_autorun_writer">自动写入授权</string>
-    <string name="recovery_at_reroot">%1$s（再次提权时）</string>
-    <string name="recovery_no_gate">%1$s（此固件不适用）</string>
-    <string name="recovery_expert">%1$s（需专家模式）</string>
-    <string name="recovery_writing">正在写入授权…</string>
-    <string name="recovery_clearing">正在清除授权…</string>
     <string name="recovery_not_gated">此固件无此限制</string>
     <string name="recovery_blocked">D2 已限制</string>
     <string name="recovery_allowed">允许进入</string>
