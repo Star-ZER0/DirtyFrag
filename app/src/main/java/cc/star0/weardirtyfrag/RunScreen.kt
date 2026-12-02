@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -41,13 +40,14 @@ import androidx.wear.compose.material3.Text
 // the same colors as this run ring.
 
 /**
- * Run screen. The segmented ring fills the whole screen (one segment per
- * escalation step, see [UiState.RUN_STEPS]); the state title (escalating /
- * escalated / escalation failed), the step counter and the live log tape sit
- * in the ring's center, layered UNDER the indicator. The bottom slot holds an
- * indeterminate spinner while the run lasts, and the outcome buttons (confirm
- * + open SU manager, or a red close) once it ends. The ring stays visible and
- * turns green on success, red on failure.
+ * Run screen. The segmented ring (one segment per escalation step, see
+ * [UiState.RUN_STEPS]) covers the whole screen; the title (escalating /
+ * escalated / escalation failed), the step counter and the live log tape are
+ * a layer UNDER it, centered in the ring's hollow middle, and the button
+ * slot (an indeterminate spinner while the run lasts, the outcome buttons
+ * confirm + open SU manager, or a red close, once it ends) sits at the
+ * bottom edge - all overlaid, never stacked below the ring. The ring stays
+ * visible and turns green on success, red on failure.
  */
 @Composable
 fun RunScreen(
@@ -56,17 +56,27 @@ fun RunScreen(
     onOpenManager: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val ringColors = when {
+        state.running -> ProgressIndicatorDefaults.colors()
+        state.rooted -> ProgressIndicatorDefaults.colors(
+            indicatorColor = RunSuccessGreen,
+            trackColor = RunSuccessGreen.copy(alpha = 0.25f),
+        )
+        else -> ProgressIndicatorDefaults.colors(
+            indicatorColor = RunFailedRed,
+            trackColor = RunFailedRed.copy(alpha = 0.25f),
+        )
+    }
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .padding(CircularProgressIndicatorDefaults.FullScreenPadding),
     ) {
-        // Layer 1: centered title/subtitle/log, under the ring layer.
+        // Layer under the ring: title, step counter and log tape, centered.
         Column(
             modifier = Modifier.align(Alignment.Center),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = stringResource(
@@ -85,18 +95,48 @@ fun RunScreen(
             )
             LogTape(lines = state.logLines)
         }
-        // Layer 2: the full-screen segmented ring, over the log.
-        val ringColors = when {
-            state.running -> ProgressIndicatorDefaults.colors()
-            state.rooted -> ProgressIndicatorDefaults.colors(
-                indicatorColor = RunSuccessGreen,
-                trackColor = RunSuccessGreen.copy(alpha = 0.25f),
-            )
-            else -> ProgressIndicatorDefaults.colors(
-                indicatorColor = RunFailedRed,
-                trackColor = RunFailedRed.copy(alpha = 0.25f),
-            )
+        // Button slot at the bottom edge: spinner while running, outcome
+        // buttons once the run ends.
+        if (state.running) {
+            CircularProgressIndicator(modifier = Modifier.align(Alignment.BottomCenter))
+        } else if (state.rooted) {
+            Row(
+                modifier = Modifier.align(Alignment.BottomCenter),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        Icons.Filled.Check,
+                        contentDescription = stringResource(R.string.progress_verified),
+                        Modifier.size(ButtonDefaults.IconSize),
+                    )
+                }
+                FilledIconButton(onClick = onOpenManager) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = stringResource(R.string.open_su_manager),
+                        Modifier.size(ButtonDefaults.IconSize),
+                    )
+                }
+            }
+        } else {
+            FilledIconButton(
+                onClick = onBack,
+                modifier = Modifier.align(Alignment.BottomCenter),
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError,
+                ),
+            ) {
+                Icon(
+                    Icons.Filled.Close,
+                    contentDescription = stringResource(android.R.string.cancel),
+                    Modifier.size(ButtonDefaults.IconSize),
+                )
+            }
         }
+        // The ring draws LAST, so it sits on top of both layers and covers
+        // the full screen.
         SegmentedCircularProgressIndicator(
             segmentCount = UiState.RUN_STEPS,
             segmentValue = { it < state.runStep },
@@ -104,48 +144,6 @@ fun RunScreen(
             enabled = true,
             modifier = Modifier.fillMaxSize(),
         )
-        // Layer 3: the bottom button slot.
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 4.dp),
-        ) {
-            if (state.running) {
-                // Spinner occupies the outcome-button slot until the run ends.
-                CircularProgressIndicator()
-            } else if (state.rooted) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.Filled.Check,
-                            contentDescription = stringResource(R.string.progress_verified),
-                            Modifier.size(ButtonDefaults.IconSize),
-                        )
-                    }
-                    FilledIconButton(onClick = onOpenManager) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = stringResource(R.string.open_su_manager),
-                            Modifier.size(ButtonDefaults.IconSize),
-                        )
-                    }
-                }
-            } else {
-                FilledIconButton(
-                    onClick = onBack,
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError,
-                    ),
-                ) {
-                    Icon(
-                        Icons.Filled.Close,
-                        contentDescription = stringResource(android.R.string.cancel),
-                        Modifier.size(ButtonDefaults.IconSize),
-                    )
-                }
-            }
-        }
     }
 }
 
