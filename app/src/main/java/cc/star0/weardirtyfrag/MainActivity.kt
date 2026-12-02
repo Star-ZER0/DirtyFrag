@@ -55,6 +55,7 @@ class MainActivity : ComponentActivity() {
     private var showMenuDialog by mutableStateOf(false)
     private var showRunConfirmDialog by mutableStateOf(false)
     private var showLogScreen by mutableStateOf(false)
+    private var showLogMenu by mutableStateOf(false)
     private var showRunScreen by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,8 +86,14 @@ class MainActivity : ComponentActivity() {
     @androidx.compose.runtime.Composable
     private fun RootNavHost() {
         when {
+            showLogMenu -> LogMenuScreen(
+                lines = if (state.logLines.size > 1) state.logLines else state.lastRunLines,
+                onSave = { saveLogToDownloads() },
+                onExport = { shareLogText() },
+            )
             showLogScreen -> LogScreen(
                 lines = if (state.logLines.size > 1) state.logLines else state.lastRunLines,
+                onOpenMenu = { showLogMenu = true },
                 onSave = { saveLogToDownloads() },
                 onShare = { shareLogText() },
                 onBack = { showLogScreen = false },

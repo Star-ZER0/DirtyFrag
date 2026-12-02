@@ -5,13 +5,8 @@
 package cc.star0.weardirtyfrag
 
 import androidx.compose.foundation.background
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,37 +14,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.FilledIconButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButton
@@ -60,8 +42,9 @@ import kotlinx.coroutines.launch
 
 /**
  * Log screen (old logWindow + btnShareLog): monospace log lines on a
- * scrollable column, save + share buttons pinned at top, back button at the
- * edge.
+ * scrollable column, save + share buttons pinned at top. The top spacer
+ * carries the scroll-to-bottom button and the menu button that opens
+ * [LogMenuScreen]; the bottom spacer carries scroll-to-top.
  *
  * Headers (=== lines) render bold in onSurface; body lines in onSurfaceVariant.
  * The fade is a bottom brush overlay (old BottomFadeView).
@@ -69,17 +52,13 @@ import kotlinx.coroutines.launch
 @Composable
 fun LogScreen(
     lines: List<LogLine>,
+    onOpenMenu: () -> Unit,
     onSave: () -> Unit,
     onShare: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberTransformingLazyColumnState()
-    // Swipe right-to-left opens the translucent fullscreen secondary menu
-    // (copy / save / share) per the UI spec.
-    var menuOpen by remember { mutableStateOf(false) }
-    val clipboard = LocalClipboardManager.current
-    val minSwipePx = with(LocalDensity.current) { MIN_SWIPE_DP.dp.toPx() }
 
     ScreenScaffold(
         scrollState = listState,
@@ -87,20 +66,7 @@ fun LogScreen(
         Box(
             modifier = modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                // A leftward swipe (finger moves right -> left) opens the menu.
-                .pointerInput(Unit) {
-                    var dragX = 0f
-                    detectHorizontalDragGestures(
-                        onDragStart = { dragX = 0f },
-                        onDragEnd = {
-                            if (dragX < -minSwipePx) menuOpen = true
-                        },
-                    ) { change, _ ->
-                        dragX += change.positionChange().x
-                        change.consume()
-                    }
-                },
+                .background(MaterialTheme.colorScheme.background),
         ) {
             val halfScreen = (LocalConfiguration.current.screenHeightDp / 2).dp
             val scope = rememberCoroutineScope()
@@ -110,8 +76,9 @@ fun LogScreen(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                // Top half-screen spacer with a circular scroll-to-bottom
-                // button centered in it (user request).
+                // Top half-screen spacer with the circular scroll-to-bottom
+                // button and the circular menu button beside it, both centered
+                // (user request).
                 item(key = "top-spacer") {
                     Box(
                         modifier = Modifier
@@ -119,15 +86,27 @@ fun LogScreen(
                             .height(halfScreen),
                         contentAlignment = Alignment.Center,
                     ) {
-                        FilledIconButton(
-                            onClick = { scope.launch { listState.scrollToItem(lines.size - 1) } },
-                            modifier = Modifier.size(ScrollButtonSize),
-                        ) {
-                            Icon(
-                                Icons.Filled.ArrowDownward,
-                                contentDescription = stringResource(R.string.scroll_to_bottom),
-                                Modifier.size(InnerIconSize),
-                            )
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            FilledIconButton(
+                                onClick = { scope.launch { listState.scrollToItem(lines.size - 1) } },
+                                modifier = Modifier.size(ScrollButtonSize),
+                            ) {
+                                Icon(
+                                    Icons.Filled.ArrowDownward,
+                                    contentDescription = stringResource(R.string.scroll_to_bottom),
+                                    Modifier.size(InnerIconSize),
+                                )
+                            }
+                            FilledIconButton(
+                                onClick = onOpenMenu,
+                                modifier = Modifier.size(ScrollButtonSize),
+                            ) {
+                                Icon(
+                                    Icons.Filled.MoreVert,
+                                    contentDescription = stringResource(R.string.log_menu),
+                                    Modifier.size(InnerIconSize),
+                                )
+                            }
                         }
                     }
                 }
@@ -212,79 +191,6 @@ fun LogScreen(
                     )
                 }
             }
-            // Ready-made library transition (no hand-written animation):
-            // AnimatedVisibility with the stock fadeIn/fadeOut specs.
-            AnimatedVisibility(
-                visible = menuOpen,
-                enter = fadeIn(),
-                exit = fadeOut(),
-            ) {
-                // Translucent fullscreen secondary menu: copy / save / share
-                // stacked top to bottom; tapping the scrim dismisses it.
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .pointerInput(Unit) {
-                            // any tap on the scrim closes the menu
-                            awaitEachGesture {
-                                awaitFirstDown()
-                                waitForUpOrCancellation()
-                                menuOpen = false
-                            }
-                        }
-                        .background(Color.Black.copy(alpha = 0.55f)),
-                ) {
-                    Column(
-                        modifier = Modifier.align(Alignment.Center),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        val raw = lines.joinToString("\n") { it.text }
-                        Button(
-                            onClick = {
-                                clipboard.setText(AnnotatedString(raw))
-                                menuOpen = false
-                            },
-                            modifier = Modifier.fillMaxWidth(LogMenuWidthFraction),
-                        ) {
-                            Icon(
-                                Icons.Filled.ContentCopy,
-                                contentDescription = null,
-                                Modifier.size(InnerIconSize),
-                            )
-                            Text(stringResource(R.string.copy_log))
-                        }
-                        Button(
-                            onClick = {
-                                onSave()
-                                menuOpen = false
-                            },
-                            modifier = Modifier.fillMaxWidth(LogMenuWidthFraction),
-                        ) {
-                            Icon(
-                                Icons.Filled.Save,
-                                contentDescription = null,
-                                Modifier.size(InnerIconSize),
-                            )
-                            Text(stringResource(R.string.save_log))
-                        }
-                        Button(
-                            onClick = {
-                                onShare()
-                                menuOpen = false
-                            },
-                            modifier = Modifier.fillMaxWidth(LogMenuWidthFraction),
-                        ) {
-                            Icon(
-                                Icons.Filled.Share,
-                                contentDescription = null,
-                                Modifier.size(InnerIconSize),
-                            )
-                            Text(stringResource(R.string.share_log))
-                        }
-                    }
-                }
-            }
         }
     }
 }
@@ -298,6 +204,3 @@ data class LogLine(
 private val IconSize = 36.dp
 private val InnerIconSize = 20.dp
 private val ScrollButtonSize = 48.dp
-// A leftward drag longer than this (in px) counts as an open-menu swipe.
-private const val MIN_SWIPE_DP = 96
-private val LogMenuWidthFraction = 0.82f

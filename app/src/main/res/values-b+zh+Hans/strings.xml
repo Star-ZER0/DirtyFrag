@@ -26,6 +26,8 @@
     <string name="save_log">将日志保存到下载目录</string>
     <string name="share_log">分享日志</string>
     <string name="copy_log">复制日志</string>
+    <string name="log_menu">日志菜单</string>
+    <string name="export_log">导出日志</string>
     <string name="scroll_to_bottom">滚动到底部</string>
     <string name="scroll_to_top">滚动到顶部</string>
     <string name="progress_verification">验证</string>
