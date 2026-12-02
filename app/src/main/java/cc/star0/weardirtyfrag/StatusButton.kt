@@ -13,6 +13,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,8 +60,10 @@ private const val HoldToConfirmMillis = 1200
  *
  * Otherwise a tap runs through the same armed, confirm-then-run flow
  * immediately; a hold fills a gray sweep across the button from left to
- * right and fires [onRun] only when the sweep completes (with a haptic on
- * completion) - so a long accidental press can't kick off a run. The button
+ * right and fires [onRunConfirmed] (a direct, unconfirmed run) only when the
+ * sweep completes (with a haptic on completion) - so a long accidental press
+ * can't kick off a run, and a half-held press changes nothing on release.
+ * The button
  * participates in the TransformingLazyColumn scaling via [transformation]
  * (pass the list's transformationSpec) and is enabled only while a run is
  * actually possible ([UiState.runEnabled]); when it is not, the tint still
@@ -70,6 +73,7 @@ private const val HoldToConfirmMillis = 1200
 fun StatusButton(
     state: UiState,
     onRun: () -> Unit,
+    onRunConfirmed: () -> Unit,
     onOpenManager: () -> Unit,
     modifier: Modifier = Modifier,
     transformation: SurfaceTransformation? = null,
@@ -85,7 +89,7 @@ fun StatusButton(
             hold.animateTo(1f, tween(HoldToConfirmMillis, easing = LinearEasing))
             if (hold.value >= 1f) {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                onRun()
+                onRunConfirmed()
             }
         } else {
             hold.snapTo(0f)
@@ -95,6 +99,8 @@ fun StatusButton(
         onClick = if (state.rooted) onOpenManager else onRun,
         // Rooted taps open the manager app; run taps stay gated on runEnabled.
         enabled = state.runEnabled || state.rooted,
+        // No built-in padding: the Row pads itself so the hold-to-confirm
+        // sweep covers the whole button background, edge to edge.
         interactionSource = interactionSource,
         colors = when {
             state.rooted -> CardDefaults.cardColors(
@@ -110,11 +116,15 @@ fun StatusButton(
                 contentColor = MaterialTheme.colorScheme.onPrimary,
             )
         },
+        contentPadding = PaddingValues(0.dp),
         transformation = transformation,
         modifier = modifier.fillMaxWidth(),
     ) {
         Box(Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(CardDefaults.ContentPadding),
+            ) {
                 Icon(
                     imageVector = statusGlyph(state),
                     contentDescription = null,
@@ -130,14 +140,12 @@ fun StatusButton(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    statusSubtitle(state)?.let { sub ->
-                        Text(
-                            text = sub,
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                    Text(
+                        text = statusSubtitle(state),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             // Hold-to-confirm sweep: a gray scrim grows from the left edge
@@ -176,15 +184,14 @@ private fun statusTitle(state: UiState): String = when {
     else -> stringResource(R.string.status_unsupported_title)
 }
 
-/** The explainer line; null where the title alone says everything. */
+/** The explainer line under the title; every state gets one. */
 @Composable
-private fun statusSubtitle(state: UiState): String? = when {
+private fun statusSubtitle(state: UiState): String = when {
     state.rooted -> stringResource(
         R.string.status_rooted_manager,
         state.suManagerLabel ?: state.suManagerPkg ?: stringResource(R.string.status_manager_unknown),
     )
     state.hookedNoRoot -> stringResource(R.string.status_reboot_reason)
-    state.failed || state.running || state.runArmed -> null
     state.kernelSupported -> stringResource(R.string.status_supported_sub)
     else -> stringResource(R.string.status_unsupported_sub)
 }

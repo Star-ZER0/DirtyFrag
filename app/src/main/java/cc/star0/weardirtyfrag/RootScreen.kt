@@ -58,6 +58,7 @@ import androidx.wear.compose.material3.lazy.transformedHeight
 fun RootScreen(
     state: UiState,
     onRun: () -> Unit,
+    onRunConfirmed: () -> Unit,
     onOpenManager: () -> Unit,
     onPickSuManager: () -> Unit,
     onOpenMenu: @Suppress("UNUSED_PARAMETER") () -> Unit,
@@ -125,6 +126,7 @@ fun RootScreen(
                     StatusButton(
                         state = state,
                         onRun = onRun,
+                        onRunConfirmed = onRunConfirmed,
                         onOpenManager = onOpenManager,
                         transformation = SurfaceTransformation(transformationSpec),
                         modifier = listItem(transformationSpec, minListPadding = true),

@@ -99,6 +99,7 @@ class MainActivity : ComponentActivity() {
             else -> RootScreen(
                 state = state,
                 onRun = { onRunClicked() },
+                onRunConfirmed = { startRun() },
                 onOpenManager = { openSuManager() },
                 onPickSuManager = { showSuManagerDialog = true },
                 onOpenMenu = { showMenuDialog = true },
