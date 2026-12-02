@@ -58,7 +58,6 @@ fun AboutScreen(
 ) {
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
-    val transformation = SurfaceTransformation(transformationSpec)
     AppScaffold {
         ScreenScaffold(
             scrollState = listState,
@@ -92,7 +91,9 @@ fun AboutScreen(
                             .fillMaxWidth()
                             .transformedHeight(this, transformationSpec)
                             .graphicsLayer {
-                                with(transformation) { applyContainerTransformation() }
+                                with(transformationSpec) {
+                                    applyContainerTransformation(scrollProgress)
+                                }
                             },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -105,7 +106,9 @@ fun AboutScreen(
                                 .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.surfaceContainer)
                                 .graphicsLayer {
-                                    with(transformation) { applyContentTransformation() }
+                                    with(transformationSpec) {
+                                        applyContentTransformation(scrollProgress)
+                                    }
                                 },
                         )
                         Text(
@@ -113,7 +116,9 @@ fun AboutScreen(
                             style = MaterialTheme.typography.titleMedium,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.graphicsLayer {
-                                with(transformation) { applyContentTransformation() }
+                                with(transformationSpec) {
+                                    applyContentTransformation(scrollProgress)
+                                }
                             },
                         )
                     }
@@ -140,7 +145,9 @@ fun AboutScreen(
                             .fillMaxWidth()
                             .transformedHeight(this, transformationSpec)
                             .graphicsLayer {
-                                with(transformation) { applyContainerTransformation() }
+                                with(transformationSpec) {
+                                    applyContainerTransformation(scrollProgress)
+                                }
                             },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -151,7 +158,9 @@ fun AboutScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.graphicsLayer {
-                                with(transformation) { applyContentTransformation() }
+                                with(transformationSpec) {
+                                    applyContentTransformation(scrollProgress)
+                                }
                             },
                         )
                         Text(
@@ -159,7 +168,9 @@ fun AboutScreen(
                             style = MaterialTheme.typography.titleMedium,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.graphicsLayer {
-                                with(transformation) { applyContentTransformation() }
+                                with(transformationSpec) {
+                                    applyContentTransformation(scrollProgress)
+                                }
                             },
                         )
                         Image(
@@ -170,7 +181,9 @@ fun AboutScreen(
                                 .size(88.dp)
                                 .clip(CircleShape)
                                 .graphicsLayer {
-                                    with(transformation) { applyContentTransformation() }
+                                    with(transformationSpec) {
+                                        applyContentTransformation(scrollProgress)
+                                    }
                                 },
                         )
                     }
