@@ -8,7 +8,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
@@ -23,7 +22,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
-import androidx.core.net.toUri
 import java.io.File
 import java.util.concurrent.Executors
 import kotlinx.coroutines.launch
@@ -75,7 +73,6 @@ class MainActivity : ComponentActivity(), IReporter {
         loadPrefs()
 
         lifecycleScope.launch {
-            checkForAppUpdate()
             refreshRecovery()
         }
 
@@ -142,7 +139,6 @@ class MainActivity : ComponentActivity(), IReporter {
                 state.expertMode = checked
                 prefs().edit().putBoolean(PREF_EXPERT_MODE, checked).apply()
             },
-            onOpenGitHub = { openUrl("https://github.com/mitschud/DirtyFrag") },
             onResetLayout = { },
             onDismiss = { showMenuDialog = false },
         )
@@ -425,7 +421,6 @@ class MainActivity : ComponentActivity(), IReporter {
         state.advancedLog = sp.getBoolean(PREF_ADVANCED_LOG, false)
         state.runArmed = false
         state.running = false
-        state.updateAvailable = false
         state.bootReceiverEnabled = isBootReceiverEnabled()
         restoreLastLog()
         restoreStatus()
@@ -622,45 +617,7 @@ class MainActivity : ComponentActivity(), IReporter {
     private fun yesNo(v: Boolean) = getString(if (v) R.string.recovery_yes else R.string.recovery_no)
     private fun onOff(v: Boolean) = getString(if (v) R.string.recovery_on else R.string.recovery_off)
 
-    // ---------------------------------------------------------------- updates
-
-    private suspend fun checkForAppUpdate() {
-        try {
-            val url = "https://api.github.com/repos/mitschud/DirtyFrag/releases/latest"
-                .toUri()
-                .buildUpon()
-                .build()
-                .toString()
-            val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-            conn.connectTimeout = 8000
-            conn.readTimeout = 8000
-            conn.setRequestProperty("Accept", "application/vnd.github+json")
-            conn.setRequestProperty("User-Agent", "DirtyFrag")
-            if (conn.responseCode != 200) return
-            val body = conn.inputStream.bufferedReader().use { it.readText() }
-            val tag = org.json.JSONObject(body).optString("tag_name")
-            if (tag.isEmpty()) return
-            val latest = tag.replaceFirst("^[vV]".toRegex(), "").trim()
-            val mine = packageManager
-                .getPackageInfo(packageName, 0)
-                .versionName
-            if (!latest.equals(mine, ignoreCase = true)) {
-                runOnUiThread { state.updateAvailable = true }
-            }
-        } catch (e: Exception) {
-            Log.i(TAG, "update check failed", e)
-        }
-    }
-
     // ------------------------------------------------------------------ misc
-
-    private fun openUrl(url: String) {
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-        } catch (e: Exception) {
-            Log.i(TAG, "no browser for $url")
-        }
-    }
 
     companion object {
         private const val TAG = "dfroot"

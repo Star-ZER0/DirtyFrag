@@ -35,7 +35,6 @@ class UiState {
     // Run button / status.
     var runArmed by mutableStateOf(false)
     var running by mutableStateOf(false)
-    var updateAvailable by mutableStateOf(false)
     var rooted by mutableStateOf(false)
     var hookedNoRoot by mutableStateOf(false)
     var failed by mutableStateOf(false)

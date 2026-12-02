@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Usb
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -61,11 +60,7 @@ fun StatusChip(
                 overflow = TextOverflow.Ellipsis,
             )
             Icon(
-                imageVector = if (state.updateAvailable) {
-                    Icons.Filled.Refresh
-                } else {
-                    Icons.Filled.Usb
-                },
+                imageVector = Icons.Filled.Usb,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,

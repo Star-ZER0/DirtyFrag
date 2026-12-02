@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.26
+
+`versionCode` 43, `versionName` 1.26.
+
+### Removed all online features
+The GitHub release update check (`api.github.com`, INTERNET-gated) and the
+"Open GitHub Page" menu entry are gone. The app now performs no internet
+connections at all; the INTERNET permission stays in the manifest purely
+because Android 10+'s eBPF socket gate refuses INET socket creation
+without it - the exploit's loopback UDP mechanism (ESP-CBC on 127.0.0.1)
+still needs it.
+
 ## 1.25
 
 `versionCode` 42, `versionName` 1.25.

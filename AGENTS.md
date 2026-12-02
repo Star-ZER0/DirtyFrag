@@ -11,7 +11,11 @@ WearDirtyFrag — the DirtyFrag fork, an ephemeral Android root utility driven b
 page-cache write through AES-CBC ESP + splice). The app patches shellcode into
 `libc++.so`'s page cache, the shellcode execs `insmod` for `dfroot.ko`, and the
 kernel module launches `ksud` from the user's installed SU manager. Everything
-is gone after reboot.
+is gone after reboot. The app is fully offline: it makes no internet
+connections, and the only networking it performs is loopback UDP between
+its own two sockets (the ESP-CBC kernel-bug mechanism) — the INTERNET
+permission in the manifest exists solely because Android 10+ blocks INET
+socket creation without it.
 
 Fork lineage: upstream `mitschud/DirtyFrag` ← `diabl0w/DFRoot`. This fork
 (`Star-ZER0/DirtyFrag`) adds the zh-Hans UI, the Odin/D2 writer, and the
@@ -225,6 +229,18 @@ exist, `su` runs in `u:r:ksu:s0`. Diagnostics: a real panic boots with
 reboot leaves pstore empty and plain `reboot` reasons. The exploit's poll
 loop never sees the marker nodes because the reboot kills it first — the
 app-side failure line after a soft-reboot is cosmetic.
+
+### Thumb B.W T4: PC = insn + 4 (jmpback lesson)
+
+Both Thumb branch encodings are scatter encodings where the byte distance is
+measured from **PC = insn + 4**. The forward hook branch adds `from + 4`;
+the jmpback (blob tail → `hook_off + 4`) sits at `shell_off + len - 4`, so
+its distance must be `(hook_off + 4) - (shell_off + len)` — without the
+`+4` the branch resumes at `hook_off + 8`, two instructions past the
+replayed window, and init dies exactly when the blob returns (found live
+on grass after 8 runs; the arm64 formula happens to work because A64's
+imm26 is pre-shifted). Mask the 25-bit field (`& 0x01FFFFFF`) BEFORE
+extracting S/I1/I2 — sign-extended negatives poison the fields.
 
 ### Bridging through crash_dump (splicehelper)
 

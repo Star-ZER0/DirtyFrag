@@ -4,9 +4,6 @@
 
     <!-- Toolbar and menu -->
     <string name="menu">Menu</string>
-    <string name="update">Update</string>
-    <string name="update_available_description">Update available, open the release page</string>
-    <string name="open_github">Open GitHub Page</string>
     <string name="reset_ui_layout">Reset UI Layout</string>
     <string name="expert_mode">Expert Mode</string>
     <string name="hide_card">Hide card</string>

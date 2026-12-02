@@ -2,8 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Loopback only: the ESP-CBC exploit mechanism moves its 40-byte UDP
+         packets between two sockets on 127.0.0.1. Android 10+ blocks INET
+         socket creation (eBPF cgroup hook) for apps without INTERNET, so
+         the permission is still required even though nothing ever leaves
+         the device. The app makes no internet connections. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Package visibility (Android 11+): the SU-manager picker enumerates every
          installed app and keeps only the ones that actually ship libksud.so, so a
