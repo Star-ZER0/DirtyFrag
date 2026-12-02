@@ -547,7 +547,6 @@ class MainActivity : ComponentActivity(), IReporter {
         permissions: Array<out String>,
         grantResults: IntArray,
     ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 1 && !hasPackageVisibility()) {
             Toast.makeText(this, R.string.query_all_packages_denied, Toast.LENGTH_LONG).show()
         }
