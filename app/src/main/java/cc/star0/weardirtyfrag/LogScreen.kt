@@ -11,14 +11,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -34,7 +31,6 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.FilledIconButton
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.IconButton
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
@@ -42,9 +38,9 @@ import kotlinx.coroutines.launch
 
 /**
  * Log screen (old logWindow + btnShareLog): monospace log lines on a
- * scrollable column, save + share buttons pinned at top. The top spacer
- * carries the scroll-to-bottom button and the menu button that opens
- * [LogMenuScreen]; the bottom spacer carries scroll-to-top.
+ * scrollable column, openable from the root screen's last-run log card. The
+ * top spacer carries the scroll-to-bottom button and the menu button that
+ * opens [LogMenuScreen]; the bottom spacer carries scroll-to-top.
  *
  * Headers (=== lines) render bold in onSurface; body lines in onSurfaceVariant.
  * The fade is a bottom brush overlay (old BottomFadeView).
@@ -53,9 +49,6 @@ import kotlinx.coroutines.launch
 fun LogScreen(
     lines: List<LogLine>,
     onOpenMenu: () -> Unit,
-    onSave: () -> Unit,
-    onShare: () -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberTransformingLazyColumnState()
@@ -157,7 +150,6 @@ fun LogScreen(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .padding(bottom = 0.dp)
                     .background(
                         Brush.verticalGradient(
                             0f to Color.Transparent,
@@ -165,32 +157,6 @@ fun LogScreen(
                         )
                     ),
             ) {}
-            Row(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(6.dp),
-            ) {
-                IconButton(
-                    onClick = onSave,
-                    modifier = Modifier.size(IconSize),
-                ) {
-                    Icon(
-                        Icons.Filled.Save,
-                        contentDescription = stringResource(R.string.save_log),
-                        Modifier.size(InnerIconSize),
-                    )
-                }
-                IconButton(
-                    onClick = onShare,
-                    modifier = Modifier.size(IconSize),
-                ) {
-                    Icon(
-                        Icons.Filled.Share,
-                        contentDescription = stringResource(R.string.share_log),
-                        Modifier.size(InnerIconSize),
-                    )
-                }
-            }
         }
     }
 }
@@ -201,6 +167,5 @@ data class LogLine(
     val header: Boolean,
 )
 
-private val IconSize = 36.dp
 private val InnerIconSize = 20.dp
 private val ScrollButtonSize = 48.dp

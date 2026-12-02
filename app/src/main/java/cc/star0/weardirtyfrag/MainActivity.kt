@@ -90,13 +90,11 @@ class MainActivity : ComponentActivity() {
                 lines = if (state.logLines.size > 1) state.logLines else state.lastRunLines,
                 onSave = { saveLogToDownloads() },
                 onExport = { shareLogText() },
+                onBack = { showLogMenu = false },
             )
             showLogScreen -> LogScreen(
                 lines = if (state.logLines.size > 1) state.logLines else state.lastRunLines,
                 onOpenMenu = { showLogMenu = true },
-                onSave = { saveLogToDownloads() },
-                onShare = { shareLogText() },
-                onBack = { showLogScreen = false },
             )
             showRunScreen -> RunScreen(
                 state = state,

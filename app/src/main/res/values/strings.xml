@@ -29,6 +29,7 @@
     <string name="share_log">Share log</string>
     <string name="copy_log">Copy log</string>
     <string name="log_menu">Log menu</string>
+    <string name="back">Back</string>
     <string name="export_log">Export log</string>
     <string name="scroll_to_bottom">Scroll to bottom</string>
     <string name="scroll_to_top">Scroll to top</string>
