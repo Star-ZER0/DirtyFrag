@@ -19,12 +19,11 @@ import androidx.wear.compose.material3.MotionScheme
  * library's dark defaults so the watch face neighbourhood stays familiar.
  */
 private val ExploitBlue = androidx.compose.ui.graphics.Color(0xFF4E8AE8)
-private val FailureRed = androidx.compose.ui.graphics.Color(0xFFE57373)
 
 private val DirtyFragColors: ColorScheme = ColorScheme(
     primary = ExploitBlue,
     onPrimary = androidx.compose.ui.graphics.Color(0xFF101418),
-    error = FailureRed,
+    error = androidx.compose.ui.graphics.Color(0xFFE57373),
 )
 
 @Composable

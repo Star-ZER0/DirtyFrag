@@ -282,12 +282,14 @@ fun RootScreen(
 private fun suManagerTitle(state: UiState): String = stringResource(R.string.su_manager)
 
 @Composable
-private fun suManagerSubtitle(state: UiState): String =
-    if (state.suManagerLabel != null) {
-        stringResource(R.string.su_manager_selected, state.suManagerLabel, state.suManagerPkg ?: "")
+private fun suManagerSubtitle(state: UiState): String {
+    val label = state.suManagerLabel
+    return if (label != null) {
+        stringResource(R.string.su_manager_selected, label, state.suManagerPkg ?: "")
     } else {
         stringResource(R.string.su_manager_required)
     }
+}
 
 @Composable
 private fun runEdgeButtonColors(state: UiState) = when {
