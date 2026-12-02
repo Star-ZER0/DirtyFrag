@@ -62,7 +62,7 @@
     <string name="log_kernel_version">kernel version: %1$s</string>
     <string name="log_already_hooked">already hooked, skipping</string>
     <string name="log_buffer_off">ERROR: Developer Options log buffer size is Off</string>
-    <string name="log_buffer_retry">Pick another value and retry</string>
+    <string name="log_buffer_retry">Pick a log buffer size and retry</string>
     <string name="log_no_manager">no SU manager selected</string>
     <string name="log_manager_removed">%1$s is no longer installed</string>
     <string name="log_ksud_not_found">libksud.so not found in %1$s</string>
@@ -75,5 +75,5 @@
     <string name="log_reason_patch">FAILED TO PATCH FILES</string>
 
     <!-- Package visibility (QUERY_ALL_PACKAGES) check at startup -->
-    <string name="query_all_packages_denied">Package visibility denied - the SU manager list may be empty. Grant QUERY_ALL_PACKAGES in system settings.</string>
+    <string name="query_all_packages_denied">Could not list apps</string>
 </resources>
