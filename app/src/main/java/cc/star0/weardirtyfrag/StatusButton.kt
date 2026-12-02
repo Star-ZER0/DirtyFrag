@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -76,6 +77,12 @@ fun StatusButton(
     transformation: SurfaceTransformation? = null,
 ) {
     val red = !state.rooted && (state.hookedNoRoot || state.failed || !state.kernelSupported)
+    val statusBackground = when {
+        state.rooted -> RunSuccessGreen
+        red -> MaterialTheme.colorScheme.error
+        else -> MaterialTheme.colorScheme.primary
+    }
+    val statusContent = if (statusBackground.luminance() > 0.179f) Color.Black else Color.White
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val hold = remember { Animatable(0f) }
@@ -100,20 +107,10 @@ fun StatusButton(
         // No built-in padding: the Row pads itself so the hold-to-confirm
         // sweep covers the whole button background, edge to edge.
         interactionSource = interactionSource,
-        colors = when {
-            state.rooted -> CardDefaults.cardColors(
-                containerColor = RunSuccessGreen,
-                contentColor = Color(0xFF0B1D35),
-            )
-            red -> CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.error,
-                contentColor = MaterialTheme.colorScheme.onError,
-            )
-            else -> CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            )
-        },
+        colors = CardDefaults.cardColors(
+            containerColor = statusBackground,
+            contentColor = statusContent,
+        ),
         contentPadding = PaddingValues(0.dp),
         transformation = transformation,
         modifier = modifier.fillMaxWidth(),
