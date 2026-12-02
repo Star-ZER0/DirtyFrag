@@ -8,7 +8,7 @@
 
     <!-- Manager and settings cards -->
     <string name="su_manager">SU Manager</string>
-    <string name="su_manager_required">Not selected - required</string>
+    <string name="su_manager_required">Select a manager</string>
     <string name="su_manager_selected">"%1$s  (%2$s)"</string>
     <string name="su_manager_not_found">No app with libksud.so found</string>
     <string name="autorun">Autorun</string>
@@ -16,8 +16,8 @@
     <string name="auto_reboot">Auto reboot</string>
     <string name="auto_reboot_description">Soft reboots after root</string>
     <string name="ksu_modules">KernelSU Modules</string>
-    <string name="modules_enabled">Enabled - Active at next reroot</string>
-    <string name="modules_disabled">Disabled - No Modules on reroot</string>
+    <string name="modules_enabled">Enabled - modules on next reroot</string>
+    <string name="modules_disabled">Disabled - no modules on reroot</string>
     <string name="last_run_log">Last run log</string>
 
     <!-- Run controls and progress -->
@@ -41,9 +41,9 @@
     <string name="status_unsupported_title">Unsupported</string>
     <string name="status_manager_unknown">Unknown</string>
     <string name="status_rooted_manager">Current manager: %1$s</string>
-    <string name="status_supported_sub">This kernel is supported - long-press to escalate</string>
-    <string name="status_unsupported_sub">This kernel is not supported - long-press to try anyway</string>
-    <string name="status_reboot_reason">The exploit entry is spent for this boot - reboot to run again</string>
+    <string name="status_supported_sub">Supported kernel - long-press to escalate</string>
+    <string name="status_unsupported_sub">Unsupported kernel - long-press to try anyway</string>
+    <string name="status_reboot_reason">Entry spent for this boot - reboot to run again</string>
 
 
     <!-- On-screen log headings and common diagnostic messages -->
@@ -61,8 +61,8 @@
     <string name="log_security_patch">security patch: %1$s</string>
     <string name="log_kernel_version">kernel version: %1$s</string>
     <string name="log_already_hooked">already hooked, skipping</string>
-    <string name="log_buffer_off">ERROR: Developer Options → \'Log buffer size\' is set to Off.</string>
-    <string name="log_buffer_retry">Change it to any other value and retry.</string>
+    <string name="log_buffer_off">ERROR: Developer Options log buffer size is Off</string>
+    <string name="log_buffer_retry">Pick another value and retry</string>
     <string name="log_no_manager">no SU manager selected</string>
     <string name="log_manager_removed">%1$s is no longer installed</string>
     <string name="log_ksud_not_found">libksud.so not found in %1$s</string>
