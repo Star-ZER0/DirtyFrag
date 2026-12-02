@@ -19,6 +19,7 @@ import androidx.wear.compose.material3.AlertDialog
 import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
@@ -36,9 +37,13 @@ fun SuManagerDialog(
     onSelect: (SuManagerEntry) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // The TransformingLazyColumn content overload of AlertDialog requires the
+    // spec to be hoisted outside the dialog; it selects the overload itself.
+    val spec = rememberTransformationSpec()
     AlertDialog(
         visible = visible,
         onDismissRequest = onDismiss,
+        transformationSpec = spec,
         icon = {
             Icon(
                 Icons.Filled.Terminal,
@@ -55,7 +60,7 @@ fun SuManagerDialog(
                 Text(
                     text = stringResource(R.string.su_manager_not_found),
                     modifier = Modifier
-                        .transformedHeight(this, rememberTransformationSpec())
+                        .transformedHeight(this, spec)
                         .fillMaxWidth(),
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 3,
@@ -98,8 +103,9 @@ fun SuManagerDialog(
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
+                transformation = SurfaceTransformation(spec),
                 modifier = Modifier
-                    .transformedHeight(this, rememberTransformationSpec())
+                    .transformedHeight(this, spec)
                     .fillMaxWidth(),
             )
         }

@@ -15,8 +15,9 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -79,9 +80,12 @@ class MainActivity : ComponentActivity(), IReporter {
 
         setContent {
             WearDirtyFragTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = androidx.wear.compose.material3.MaterialTheme.colorScheme.background,
+                // Wear M3 has no Surface composable; the themed background box
+                // is what Surface would have provided.
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(androidx.wear.compose.material3.MaterialTheme.colorScheme.background),
                 ) {
                     RootNavHost()
                 }

@@ -17,6 +17,7 @@ import androidx.wear.compose.material3.AlertDialog
 import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -43,9 +44,13 @@ fun RecoveryDialog(
     onAutoChange: (Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // The TransformingLazyColumn content overload of AlertDialog requires the
+    // spec to be hoisted outside the dialog; it selects the overload itself.
+    val spec = rememberTransformationSpec()
     AlertDialog(
         visible = visible,
         onDismissRequest = onDismiss,
+        transformationSpec = spec,
         icon = {
             Icon(
                 Icons.Filled.Security,
@@ -57,7 +62,6 @@ fun RecoveryDialog(
         title = { Text(stringResource(R.string.recovery)) },
         confirmButton = { AlertDialogDefaults.ConfirmButton(onDismiss) },
     ) {
-        val spec = rememberTransformationSpec()
         items(rows.size) { index ->
             val row = rows[index]
             Text(
@@ -78,6 +82,7 @@ fun RecoveryDialog(
                 label = {
                     Text(writerLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 },
+                transformation = SurfaceTransformation(spec),
                 modifier = Modifier
                     .transformedHeight(this, spec)
                     .fillMaxWidth(),
@@ -91,6 +96,7 @@ fun RecoveryDialog(
                 label = {
                     Text(autoLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 },
+                transformation = SurfaceTransformation(spec),
                 modifier = Modifier
                     .transformedHeight(this, spec)
                     .fillMaxWidth(),

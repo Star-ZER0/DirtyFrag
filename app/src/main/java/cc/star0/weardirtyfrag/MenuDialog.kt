@@ -13,12 +13,12 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.AlertDialog
 import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -38,9 +38,13 @@ fun MenuDialog(
     onResetLayout: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // The TransformingLazyColumn content overload of AlertDialog requires the
+    // spec to be hoisted outside the dialog; it selects the overload itself.
+    val spec = rememberTransformationSpec()
     AlertDialog(
         visible = visible,
         onDismissRequest = onDismiss,
+        transformationSpec = spec,
         icon = {
             Icon(
                 Icons.Filled.Settings,
@@ -52,7 +56,6 @@ fun MenuDialog(
         title = { Text(stringResource(R.string.menu)) },
         confirmButton = { AlertDialogDefaults.ConfirmButton(onDismiss) },
     ) {
-        val spec = rememberTransformationSpec()
         item {
             androidx.wear.compose.material3.Button(
                 onClick = {
@@ -67,6 +70,7 @@ fun MenuDialog(
                     )
                 },
                 label = { Text(stringResource(R.string.open_github)) },
+                transformation = SurfaceTransformation(spec),
                 modifier = Modifier
                     .transformedHeight(this, spec)
                     .fillMaxWidth(),
@@ -86,6 +90,7 @@ fun MenuDialog(
                     )
                 },
                 label = { Text(stringResource(R.string.reset_ui_layout)) },
+                transformation = SurfaceTransformation(spec),
                 modifier = Modifier
                     .transformedHeight(this, spec)
                     .fillMaxWidth(),
@@ -96,6 +101,7 @@ fun MenuDialog(
                 checked = expertMode,
                 onCheckedChange = onExpertModeChange,
                 label = { Text(stringResource(R.string.expert_mode)) },
+                transformation = SurfaceTransformation(spec),
                 modifier = Modifier
                     .transformedHeight(this, spec)
                     .fillMaxWidth(),
