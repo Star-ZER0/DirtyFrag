@@ -4,7 +4,6 @@
  */
 package cc.star0.weardirtyfrag
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
@@ -22,7 +21,6 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
-import androidx.wear.compose.material3.lazy.transformedHeight
 
 /**
  * SU manager picker (old showSuManagerPopup). Lists every installed app that
@@ -59,9 +57,7 @@ fun SuManagerDialog(
             item {
                 Text(
                     text = stringResource(R.string.su_manager_not_found),
-                    modifier = Modifier
-                        .transformedHeight(this, spec)
-                        .fillMaxWidth(),
+                    modifier = listItem(spec),
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
@@ -104,9 +100,7 @@ fun SuManagerDialog(
                     )
                 },
                 transformation = SurfaceTransformation(spec),
-                modifier = Modifier
-                    .transformedHeight(this, spec)
-                    .fillMaxWidth(),
+                modifier = listItem(spec),
             )
         }
     }

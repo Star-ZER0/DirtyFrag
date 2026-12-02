@@ -7,7 +7,6 @@ package cc.star0.weardirtyfrag
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.material.icons.Icons
@@ -38,7 +37,6 @@ import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
-import androidx.wear.compose.material3.lazy.transformedHeight
 
 /**
  * Root screen: the exploit card list.
@@ -120,11 +118,7 @@ fun RootScreen(
                     StatusChip(
                         state = state,
                         onClick = onShowRecovery,
-                        modifier = Modifier
-                            .transformedHeight(this, transformationSpec)
-                            .minimumVerticalContentPadding(
-                                ButtonDefaults.minimumVerticalListContentPadding,
-                            ),
+                        modifier = listItem(transformationSpec, minListPadding = true),
                     )
                 }
                 item {
@@ -139,7 +133,7 @@ fun RootScreen(
                         },
                         label = {
                             Text(
-                                text = suManagerTitle(state),
+                                text = stringResource(R.string.su_manager),
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -152,12 +146,7 @@ fun RootScreen(
                             )
                         },
                         transformation = SurfaceTransformation(transformationSpec),
-                        modifier = Modifier
-                            .transformedHeight(this, transformationSpec)
-                            .minimumVerticalContentPadding(
-                                ButtonDefaults.minimumVerticalListContentPadding,
-                            )
-                            .fillMaxWidth(),
+                        modifier = listItem(transformationSpec, minListPadding = true),
                     )
                 }
                 item {
@@ -183,12 +172,7 @@ fun RootScreen(
                         },
                         secondaryLabel = { Text(stringResource(R.string.autorun_description)) },
                         transformation = SurfaceTransformation(transformationSpec),
-                        modifier = Modifier
-                            .transformedHeight(this, transformationSpec)
-                            .minimumVerticalContentPadding(
-                                ButtonDefaults.minimumVerticalListContentPadding,
-                            )
-                            .fillMaxWidth(),
+                        modifier = listItem(transformationSpec, minListPadding = true),
                     )
                 }
                 item {
@@ -214,12 +198,7 @@ fun RootScreen(
                         },
                         secondaryLabel = { Text(stringResource(R.string.auto_reboot_description)) },
                         transformation = SurfaceTransformation(transformationSpec),
-                        modifier = Modifier
-                            .transformedHeight(this, transformationSpec)
-                            .minimumVerticalContentPadding(
-                                ButtonDefaults.minimumVerticalListContentPadding,
-                            )
-                            .fillMaxWidth(),
+                        modifier = listItem(transformationSpec, minListPadding = true),
                     )
                 }
                 item {
@@ -243,12 +222,7 @@ fun RootScreen(
                             )
                         },
                         transformation = SurfaceTransformation(transformationSpec),
-                        modifier = Modifier
-                            .transformedHeight(this, transformationSpec)
-                            .minimumVerticalContentPadding(
-                                ButtonDefaults.minimumVerticalListContentPadding,
-                            )
-                            .fillMaxWidth(),
+                        modifier = listItem(transformationSpec, minListPadding = true),
                     )
                 }
                 item {
@@ -265,21 +239,13 @@ fun RootScreen(
                         label = { Text(stringResource(R.string.advanced_log)) },
                         secondaryLabel = { Text(stringResource(R.string.advanced_log_description)) },
                         transformation = SurfaceTransformation(transformationSpec),
-                        modifier = Modifier
-                            .transformedHeight(this, transformationSpec)
-                            .minimumVerticalContentPadding(
-                                ButtonDefaults.minimumVerticalListContentPadding,
-                            )
-                            .fillMaxWidth(),
+                        modifier = listItem(transformationSpec, minListPadding = true),
                     )
                 }
             }
         }
     }
 }
-
-@Composable
-private fun suManagerTitle(state: UiState): String = stringResource(R.string.su_manager)
 
 @Composable
 private fun suManagerSubtitle(state: UiState): String {
@@ -292,15 +258,13 @@ private fun suManagerSubtitle(state: UiState): String {
 }
 
 @Composable
-private fun runEdgeButtonColors(state: UiState) = when {
-    state.running -> ButtonDefaults.buttonColors(
+private fun runEdgeButtonColors(state: UiState) = if (
+    state.running || state.rooted || !state.runEnabled
+) {
+    ButtonDefaults.buttonColors(
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    state.runArmed -> ButtonDefaults.buttonColors()
-    state.rooted || !state.runEnabled -> ButtonDefaults.buttonColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    else -> ButtonDefaults.buttonColors()
+} else {
+    ButtonDefaults.buttonColors()
 }

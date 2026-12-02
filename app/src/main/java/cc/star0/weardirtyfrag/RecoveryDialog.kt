@@ -4,7 +4,6 @@
  */
 package cc.star0.weardirtyfrag
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Security
@@ -21,7 +20,6 @@ import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
-import androidx.wear.compose.material3.lazy.transformedHeight
 
 /**
  * Recovery (D2) card (old showRecoveryPopup): the firmware verdict rows plus
@@ -66,9 +64,7 @@ fun RecoveryDialog(
             val row = rows[index]
             Text(
                 text = stringResource(row.labelRes) + "  " + row.value,
-                modifier = Modifier
-                    .transformedHeight(this, spec)
-                    .fillMaxWidth(),
+                modifier = listItem(spec),
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -83,9 +79,7 @@ fun RecoveryDialog(
                     Text(writerLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 },
                 transformation = SurfaceTransformation(spec),
-                modifier = Modifier
-                    .transformedHeight(this, spec)
-                    .fillMaxWidth(),
+                modifier = listItem(spec),
             )
         }
         item {
@@ -97,9 +91,7 @@ fun RecoveryDialog(
                     Text(autoLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 },
                 transformation = SurfaceTransformation(spec),
-                modifier = Modifier
-                    .transformedHeight(this, spec)
-                    .fillMaxWidth(),
+                modifier = listItem(spec),
             )
         }
     }

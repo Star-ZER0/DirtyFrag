@@ -4,7 +4,6 @@
  */
 package cc.star0.weardirtyfrag
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Link
@@ -22,7 +21,6 @@ import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
-import androidx.wear.compose.material3.lazy.transformedHeight
 
 /**
  * Overflow menu (old btnMenu popup): Open GitHub Page / Reset UI Layout /
@@ -71,9 +69,7 @@ fun MenuDialog(
                 },
                 label = { Text(stringResource(R.string.open_github)) },
                 transformation = SurfaceTransformation(spec),
-                modifier = Modifier
-                    .transformedHeight(this, spec)
-                    .fillMaxWidth(),
+                modifier = listItem(spec),
             )
         }
         item {
@@ -91,9 +87,7 @@ fun MenuDialog(
                 },
                 label = { Text(stringResource(R.string.reset_ui_layout)) },
                 transformation = SurfaceTransformation(spec),
-                modifier = Modifier
-                    .transformedHeight(this, spec)
-                    .fillMaxWidth(),
+                modifier = listItem(spec),
             )
         }
         item {
@@ -102,9 +96,7 @@ fun MenuDialog(
                 onCheckedChange = onExpertModeChange,
                 label = { Text(stringResource(R.string.expert_mode)) },
                 transformation = SurfaceTransformation(spec),
-                modifier = Modifier
-                    .transformedHeight(this, spec)
-                    .fillMaxWidth(),
+                modifier = listItem(spec),
             )
         }
     }
