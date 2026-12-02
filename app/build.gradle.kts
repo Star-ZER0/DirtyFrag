@@ -4,6 +4,13 @@ plugins {
     // kotlin-android plugin is incompatible with the new DSL. The compose
     // compiler plugin below is a plain KGP subplugin and stays.
     id("org.jetbrains.kotlin.plugin.compose")
+    // Crown-haptics shim for Xiaomi/OPPO/Huawei watches (Maven Central:
+    // cc.star0.wear.lib:cnwearoverlay). The plugin rewrites Wear Compose +
+    // View.performHapticFeedback call sites at build time, injects the
+    // runtime JAR and the WearHapticFeedbackConstants stub, and carries its
+    // own consumer R8 rules. All options default to on, so no cnWearOverlay
+    // block is needed.
+    id("cc.star0.wear.lib.cnwearoverlay") version "1.2.4"
 }
 
 android {
