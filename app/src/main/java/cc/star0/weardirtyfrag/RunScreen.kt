@@ -5,35 +5,49 @@
 package cc.star0.weardirtyfrag
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Error
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
-import androidx.wear.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.CircularProgressIndicatorDefaults
+import androidx.wear.compose.material3.FilledIconButton
 import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.IconButton
+import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.SegmentedCircularProgressIndicator
 import androidx.wear.compose.material3.Text
 
 /**
- * Run screen: full-screen indeterminate progress while the exploit drives,
- * with the current phase label centered under the ring.
+ * Run screen: full-screen segmented ring while the exploit drives - one
+ * segment per escalation step (patching + bootstrap milestones, see
+ * [UiState.runStep]) - with the latest log lines centered inside the ring.
  *
- * The old UI showed two linear bars (exploit / verification); on the round
- * watch display one ring + phase text is the M3-expressive equivalent. The
- * two-segment numbers still live in [UiState.seg1]/[seg2] for the log screen.
+ * The screen stays open once the run ends (MainActivity no longer closes it):
+ * a successful run offers a confirm button (back to root) plus an accent
+ * "open SU manager" button; a failed run offers a red back button.
  */
 @Composable
 fun RunScreen(
     state: UiState,
+    onBack: () -> Unit,
+    onOpenManager: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -44,20 +58,66 @@ fun RunScreen(
         contentAlignment = Alignment.Center,
     ) {
         Box(contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(
+            SegmentedCircularProgressIndicator(
+                segmentCount = UiState.RUN_STEPS,
+                segmentValue = { it < state.runStep },
+                enabled = state.running,
                 modifier = Modifier.fillMaxSize(),
             )
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(
-                    imageVector = if (state.failed) Icons.Filled.Error else Icons.Filled.Check,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-                Text(
-                    text = state.seg1Label.ifEmpty { stringResource(R.string.progress_waiting) },
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.labelMedium,
-                )
+            if (state.running) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    state.logLines.takeLast(5).forEach { line ->
+                        Text(
+                            text = line.text,
+                            color = if (line.header) MaterialTheme.colorScheme.onSurface
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyExtraSmall,
+                            fontFamily = FontFamily.Monospace,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    if (state.seg1Label.isNotEmpty()) {
+                        Text(
+                            text = state.seg1Label,
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
+            } else if (state.rooted) {
+                // Success: confirm (back to root) + accent "open the manager".
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            Icons.Filled.Check,
+                            contentDescription = stringResource(R.string.progress_verified),
+                            Modifier.size(ButtonDefaults.IconSize),
+                        )
+                    }
+                    FilledIconButton(onClick = onOpenManager) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = stringResource(R.string.open_su_manager),
+                            Modifier.size(ButtonDefaults.IconSize),
+                        )
+                    }
+                }
+            } else {
+                // Failure: red back button.
+                FilledIconButton(
+                    onClick = onBack,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.progress_failure),
+                        Modifier.size(ButtonDefaults.IconSize),
+                    )
+                }
             }
         }
     }

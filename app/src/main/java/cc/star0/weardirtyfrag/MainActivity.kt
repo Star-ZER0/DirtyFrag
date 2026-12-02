@@ -9,6 +9,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.Message
+import android.os.Messenger
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
@@ -32,7 +36,7 @@ import kotlinx.coroutines.launch
  * plumbing, the same report() line filtering and localization — only the
  * presentation moved to Wear Compose Material 3 (screens in *.kt siblings).
  */
-class MainActivity : ComponentActivity(), IReporter {
+class MainActivity : ComponentActivity() {
 
     private val mainExecutor by lazy { Executors.newSingleThreadExecutor() }
 
@@ -44,7 +48,6 @@ class MainActivity : ComponentActivity(), IReporter {
 
     private var lastLogFile: File? = null
 
-    private var lastFailReason: String? = null
 
     private var suManagers by mutableStateOf(listOf<SuManagerEntry>())
 
@@ -93,7 +96,19 @@ class MainActivity : ComponentActivity(), IReporter {
                 onShare = { shareLogText() },
                 onBack = { showLogScreen = false },
             )
-            showRunScreen -> RunScreen(state)
+            showRunScreen -> RunScreen(
+                state = state,
+                onBack = { showRunScreen = false },
+                onOpenManager = {
+                    val pkg = state.suManagerPkg
+                    if (pkg != null) {
+                        packageManager.getLaunchIntentForPackage(pkg)?.let { intent ->
+                            intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                            startActivity(intent)
+                        }
+                    }
+                },
+            )
             else -> RootScreen(
                 state = state,
                 onRun = { onRunClicked() },
@@ -164,6 +179,7 @@ class MainActivity : ComponentActivity(), IReporter {
         state.running = true
         state.runArmed = false
         state.failed = false
+        state.runStep = 0
         state.seg1 = 0f
         state.seg2 = 0f
         state.seg1Label = ""
@@ -173,77 +189,71 @@ class MainActivity : ComponentActivity(), IReporter {
         lastLogFile?.delete()
         prefs().edit().putBoolean(PREF_LAST_RUN_SUCCESS, false).apply()
         showRunScreen = true
-        mainExecutor.execute { runExploit() }
+        // The exploit runs in the separate ":jailbreak" process (JailbreakService):
+        // ExploitRunner blocks for the whole run, and keeping it out of the UI
+        // process means a stalled or dying run can never freeze the watch UI.
+        // Progress and log lines come back through the reply Messenger below.
+        val intent = Intent(this, JailbreakService::class.java)
+            .putExtra(JailbreakService.EXTRA_AUTO_REBOOT, state.autoReboot)
+            .putExtra(
+                JailbreakService.EXTRA_REPLY,
+                Messenger(object : Handler(Looper.getMainLooper()) {
+                    override fun handleMessage(m: Message) {
+                        when (m.what) {
+                            JailbreakService.MSG_LOG -> onReportText(m.obj as String)
+                            JailbreakService.MSG_DONE -> finishRun(m.arg1)
+                        }
+                    }
+                }),
+            )
+        startService(intent)
     }
 
     // ---------------------------------------------------------------- exploit
 
-    private fun runExploit() {
-        val sp = prefs()
-        sp.edit().putBoolean(PREF_SOFT_REBOOT, state.autoReboot).apply()
-        lastFailReason = null
-        var rc = 2
-        try {
-            rc = ExploitRunner.run(deCtx!!, this)
-            if (rc != 0) {
-                val why = lastFailReason
-                    ?: when (rc) {
-                        1 -> "ksud nonzero exit"
-                        2 -> "check logcat & dmesg"
-                        else -> "failed to patch files"
-                    }
-                report("\n=== exploit failed: $why ===\n")
-            }
-            sp.edit().putBoolean(PREF_LAST_RUN_SUCCESS, rc == 0).apply()
-        } catch (e: Exception) {
-            Log.e(TAG, "exploit exception", e)
-            report("\nexception: $e\n")
-        } finally {
-            val runRc = rc
-            runOnUiThread {
-                state.running = false
-                val rooted = runRc == 0 || RootState.state() == RootState.State.ROOTED
-                state.rooted = rooted
-                state.hookedNoRoot = !rooted && RootState.hooked()
-                state.failed = !rooted && !RootState.hooked()
-                state.seg2Label = getString(R.string.progress_verified)
-                showRunScreen = false
-            }
-        }
+    /** Run result arrived from the :jailbreak process - settle the UI state. */
+    private fun finishRun(rc: Int) {
+        state.running = false
+        val rooted = rc == 0 || RootState.state() == RootState.State.ROOTED
+        state.rooted = rooted
+        state.hookedNoRoot = !rooted && RootState.hooked()
+        state.failed = !rooted && !RootState.hooked()
+        state.seg2Label = getString(R.string.progress_verified)
+        // The run screen stays open (its own back/confirm buttons close it).
     }
 
     // ------------------------------------------------------------------ log
 
-    override fun report(msg: String) {
-        Log.i(TAG, msg.trim())
-        runOnUiThread {
-            msg.split("\n").forEach { line -> driveProgress(line.trim()) }
-            msg.split("\n")
-                .map { it.trim() }
-                .filter { t ->
-                    when {
-                        t.isEmpty() -> false
-                        t.matches(Regex("\\d+\\s*([\u2026]|\\.{3})?")) -> false
-                        t.contains("hook=") -> false
-                        t == "ksud start: SUCCESS" -> false
-                        t.contains("ERROR - ") -> false
-                        else -> true
-                    }
+    /**
+     * One report chunk arrived from the :jailbreak process (main-looper handler,
+     * no runOnUiThread needed). Splits into lines, drives the progress steps and
+     * appends the display-worthy lines to the log window.
+     */
+    private fun onReportText(msg: String) {
+        msg.split("\n").forEach { line -> driveProgress(line.trim()) }
+        msg.split("\n")
+            .map { it.trim() }
+            .filter { t ->
+                when {
+                    t.isEmpty() -> false
+                    t.matches(Regex("\\d+\\s*([\u2026]|\\.{3})?")) -> false
+                    t.contains("hook=") -> false
+                    t == "ksud start: SUCCESS" -> false
+                    t.contains("ERROR - ") -> false
+                    else -> true
                 }
-                .forEach { t ->
-                    val stripped = t.replace(Regex("\\+0x[0-9a-fA-F]+$"), "")
-                    appendLog(stripHeader(stripped))
-                }
-        }
+            }
+            .forEach { t ->
+                val stripped = t.replace(Regex("\\+0x[0-9a-fA-F]+$"), "")
+                appendLog(stripHeader(stripped))
+            }
     }
 
     private fun driveProgress(t: String) {
         if (t.isEmpty()) return
-        val err = t.indexOf("ERROR - ")
-        if (err >= 0) lastFailReason = t.substring(err + 8).trim()
         when (t) {
             "=== setup ===" -> {
-                state.exploitPhase = "setup"; setSeg1(0.05f)
+                state.exploitPhase = "setup"; state.runStep = 1; setSeg1(0.05f)
             }
             "=== exploit (patching files) ===" -> {
                 state.exploitPhase = "exploit"; setSeg1(0.15f)
@@ -256,27 +266,70 @@ class MainActivity : ComponentActivity(), IReporter {
             }
         }
         when (state.exploitPhase) {
-            "setup" -> if (t.startsWith("found ko_target:")) setSeg1(0.10f)
+            "setup" -> if (t.startsWith("found ko_target:")) {
+                state.runStep = 2
+                setSeg1(0.10f)
+            }
             "exploit" -> when {
-                t.startsWith("patch: crash_dump64") || t.startsWith("patch: crash_dump32") -> setSeg1(0.30f)
-                t.contains("<- dfroot.ko") -> setSeg1(0.50f)
-                t.startsWith("Finding symbol offsets") -> setSeg1(0.60f)
-                t.contains("<- shellcode") -> setSeg1(0.75f)
-                t.contains("<- trampoline") -> setSeg1(0.90f)
-                t.startsWith("Triggering hook") -> setSeg1(0.95f)
+                t.startsWith("patch: crash_dump64") || t.startsWith("patch: crash_dump32") -> {
+                    state.runStep = 3
+                    setSeg1(0.30f)
+                }
+                t.contains("<- dfroot.ko") -> {
+                    state.runStep = 4
+                    setSeg1(0.50f)
+                }
+                t.startsWith("Finding symbol offsets") -> {
+                    state.runStep = 5
+                    setSeg1(0.60f)
+                }
+                t.contains("<- shellcode") -> {
+                    state.runStep = 6
+                    setSeg1(0.75f)
+                }
+                t.contains("<- trampoline") -> {
+                    state.runStep = 7
+                    setSeg1(0.90f)
+                }
+                t.startsWith("Triggering hook") -> {
+                    state.runStep = 8
+                    setSeg1(0.95f)
+                }
             }
         }
-        if (t.startsWith("libc++: loading custom module")) setSeg1(1f)
+        if (t.startsWith("libc++: loading custom module")) {
+            state.runStep = 9
+            setSeg1(1f)
+        }
         when {
-            t.startsWith("kernel module: launching bootstrap") -> setSeg2(0.14f)
-            t.startsWith("bootstrap: loading app preferences file") -> setSeg2(0.28f)
+            t.startsWith("kernel module: launching bootstrap") -> {
+                state.runStep = 10
+                setSeg2(0.14f)
+            }
+            t.startsWith("bootstrap: loading app preferences file") -> {
+                state.runStep = 11
+                setSeg2(0.28f)
+            }
             t.startsWith("bootstrap: cloning zygote env") ||
-                t.startsWith("bootstrap: WARNING - clone zygote env failed") -> setSeg2(0.42f)
+                t.startsWith("bootstrap: WARNING - clone zygote env failed") -> {
+                state.runStep = 12
+                setSeg2(0.42f)
+            }
             t.startsWith("bootstrap: setting partitions ro") ||
-                t.startsWith("bootstrap: WARNING - set partitions ro failed") -> setSeg2(0.57f)
-            t.startsWith("bootstrap: disabling ksu modules") -> setSeg2(0.71f)
-            t.startsWith("bootstrap: starting SU daemon") -> setSeg2(0.85f)
+                t.startsWith("bootstrap: WARNING - set partitions ro failed") -> {
+                state.runStep = 13
+                setSeg2(0.57f)
+            }
+            t.startsWith("bootstrap: disabling ksu modules") -> {
+                state.runStep = 14
+                setSeg2(0.71f)
+            }
+            t.startsWith("bootstrap: starting SU daemon") -> {
+                state.runStep = 15
+                setSeg2(0.85f)
+            }
             t == "ksud start: SUCCESS" -> {
+                state.runStep = UiState.RUN_STEPS
                 setSeg1(1f); setSeg2(1f, R.string.progress_verified)
             }
         }

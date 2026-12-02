@@ -44,5 +44,13 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+
+        <!-- The exploit itself runs in a separate process: ExploitRunner blocks
+             for the whole run and churns memory (staging, crash_dump spawns),
+             and a stalled or dying run must never take the UI down with it. -->
+        <service
+            android:name=".JailbreakService"
+            android:exported="false"
+            android:process=":jailbreak" />
     </application>
 </manifest>

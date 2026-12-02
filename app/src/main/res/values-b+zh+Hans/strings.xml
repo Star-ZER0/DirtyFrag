@@ -31,6 +31,7 @@
     <string name="progress_verified">已验证</string>
     <string name="progress_no_su">未获取 su</string>
     <string name="progress_failure">提权失败</string>
+    <string name="open_su_manager">打开 SU 管理器</string>
     <string name="progress_reboot">请重启</string>
     <string name="progress_percent">%1$d%%</string>
 

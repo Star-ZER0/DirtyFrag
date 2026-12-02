@@ -40,6 +40,14 @@ class UiState {
     var hookedNoRoot by mutableStateOf(false)
     var failed by mutableStateOf(false)
 
+    /** Escalation steps completed so far (0..RUN_STEPS) - drives the run ring. */
+    var runStep by mutableStateOf(0)
+
+    companion object {
+        /** Total escalation steps shown as ring segments (9 patch + 7 bootstrap). */
+        const val RUN_STEPS = 16
+    }
+
     /** EdgeButton enabled: su manager chosen, not failed, not already hooked. */
     val runEnabled: Boolean
         get() = suManagerPkg != null && !failed && !hookedNoRoot && !rooted && !running
