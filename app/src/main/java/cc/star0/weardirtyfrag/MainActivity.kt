@@ -94,19 +94,12 @@ class MainActivity : ComponentActivity() {
             showRunScreen -> RunScreen(
                 state = state,
                 onBack = { showRunScreen = false },
-                onOpenManager = {
-                    val pkg = state.suManagerPkg
-                    if (pkg != null) {
-                        packageManager.getLaunchIntentForPackage(pkg)?.let { intent ->
-                            intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                            startActivity(intent)
-                        }
-                    }
-                },
+                onOpenManager = { openSuManager() },
             )
             else -> RootScreen(
                 state = state,
                 onRun = { onRunClicked() },
+                onOpenManager = { openSuManager() },
                 onPickSuManager = { showSuManagerDialog = true },
                 onOpenMenu = { showMenuDialog = true },
                 onOpenLog = { showLogScreen = true },
@@ -153,6 +146,17 @@ class MainActivity : ComponentActivity() {
             },
             onDismiss = { showRunConfirmDialog = false },
         )
+    }
+
+    /** Launch the selected SU-manager app (used by the run screen and the rooted status button). */
+    private fun openSuManager() {
+        val pkg = state.suManagerPkg
+        if (pkg != null) {
+            packageManager.getLaunchIntentForPackage(pkg)?.let { intent ->
+                intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(intent)
+            }
+        }
     }
 
     private fun onRunClicked() {

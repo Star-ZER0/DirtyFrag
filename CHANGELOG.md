@@ -13,9 +13,10 @@ exploit entry is spent for this boot (subtitle explains why the reboot is
 needed). A tap runs the exploit through the same armed, confirm-then-run
 flow; a hold instead sweeps a gray scrim across the button from left to
 right and fires only when the sweep completes (with a haptic), so an
-accidental long press cannot start a run. The button now also receives the
-list's SurfaceTransformation, so it scales with the TransformingLazyColumn
-like every other card.
+accidental long press cannot start a run. Once rooted, a tap opens the SU
+manager app instead of re-running. The button now also receives the list's
+SurfaceTransformation, so it scales with the TransformingLazyColumn like
+every other card.
 
 ### Back-to-top edge button
 The run edge button moved onto the status button's long-press, so the
@@ -28,7 +29,7 @@ bottom edge button now scrolls the list back to the top (arrow-up icon).
 ### Run screen polish
 - The ring no longer disappears when the run ends: it turns green on
   success and red on failure, with the outcome buttons under the log tape
-  (confirm + open SU manager, or a red back button).
+  (confirm + open SU manager, or a red close button).
 - The step counter now reads "Step x of 20" and the ring has one segment
   per escalation step (20 milestones instead of 16).
 - The centered log tape anchors the newest line at the bottom (lines push

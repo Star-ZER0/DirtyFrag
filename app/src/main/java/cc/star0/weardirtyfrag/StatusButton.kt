@@ -21,8 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.filled.RestartAltimport androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -50,24 +49,27 @@ private const val HoldToConfirmMillis = 1200
  * The root-status button at the top of the root list: a circled glyph plus a
  * tinted card say the boot's verdict at a glance.
  *
- * - green check - rooted; the subtitle names the manager that owns root.
+ * - green check - rooted; the subtitle names the manager that owns root and
+ *   a tap opens that manager app instead of running the exploit.
  * - accent info - this kernel is supported; hold to escalate.
  * - red bang - unsupported kernel, a failed run, or the spent exploit entry.
  * - red restart glyph - the hook mutex is one-shot per boot, so a reboot is
  *   the only way back to a runnable state (the subtitle says why).
  *
- * A tap runs through the same armed, confirm-then-run flow immediately; a
- * hold fills a gray sweep across the button from left to right and fires
- * [onRun] only when the sweep completes (with a haptic on completion) - so a
- * long accidental press can't kick off a run. The button participates in the
- * TransformingLazyColumn scaling via [transformation] (pass the list's
- * transformationSpec) and is enabled only while a run is actually possible
- * ([UiState.runEnabled]); when it is not, the tint still reads the state.
+ * Otherwise a tap runs through the same armed, confirm-then-run flow
+ * immediately; a hold fills a gray sweep across the button from left to
+ * right and fires [onRun] only when the sweep completes (with a haptic on
+ * completion) - so a long accidental press can't kick off a run. The button
+ * participates in the TransformingLazyColumn scaling via [transformation]
+ * (pass the list's transformationSpec) and is enabled only while a run is
+ * actually possible ([UiState.runEnabled]); when it is not, the tint still
+ * reads the state.
  */
 @Composable
 fun StatusButton(
     state: UiState,
     onRun: () -> Unit,
+    onOpenManager: () -> Unit,
     modifier: Modifier = Modifier,
     transformation: SurfaceTransformation? = null,
 ) {
@@ -89,8 +91,9 @@ fun StatusButton(
         }
     }
     Card(
-        onClick = onRun,
-        enabled = state.runEnabled,
+        onClick = if (state.rooted) onOpenManager else onRun,
+        // Rooted taps open the manager app; run taps stay gated on runEnabled.
+        enabled = state.runEnabled || state.rooted,
         interactionSource = interactionSource,
         colors = when {
             state.rooted -> CardDefaults.cardColors(
