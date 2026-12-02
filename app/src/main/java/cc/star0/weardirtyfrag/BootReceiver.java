@@ -60,6 +60,14 @@ public class BootReceiver extends BroadcastReceiver implements IReporter {
         // fresh Zygote with the module loaded) become active in the same power
         // session. With it off, the exploit still roots the device but nothing
         // reboots. bootstrap reads this from the pref, not from argv.
+        // The bootstrap reads su_manager (string) from the device-protected
+        // prefs XML; the UI stores the choice in the credential-protected file,
+        // so mirror it before handing the DE context to ExploitRunner.
+        deCtx.getSharedPreferences("dfroot", Context.MODE_PRIVATE)
+                .edit()
+                .putString("su_manager", context.getSharedPreferences("dfroot", Context.MODE_PRIVATE)
+                        .getString("su_manager", ""))
+                .apply();
         deCtx.getSharedPreferences("dfroot", Context.MODE_PRIVATE)
                 .edit().putBoolean("soft_reboot", autoSoftReboot).apply();
 

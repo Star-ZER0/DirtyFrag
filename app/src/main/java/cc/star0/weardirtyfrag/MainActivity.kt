@@ -200,7 +200,7 @@ class MainActivity : ComponentActivity() {
                 Messenger(object : Handler(Looper.getMainLooper()) {
                     override fun handleMessage(m: Message) {
                         when (m.what) {
-                            JailbreakService.MSG_LOG -> onReportText(m.obj as String)
+                            JailbreakService.MSG_LOG -> onReportText(m.data.getString("log") ?: "")
                             JailbreakService.MSG_DONE -> finishRun(m.arg1)
                         }
                     }

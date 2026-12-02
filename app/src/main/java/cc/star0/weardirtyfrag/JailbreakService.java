@@ -38,6 +38,7 @@ public class JailbreakService extends Service implements IReporter {
     private Messenger reply;
     private PowerManager.WakeLock wakeLock;
     private String lastFailReason = null;
+    private Context deCtx;
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -48,14 +49,19 @@ public class JailbreakService extends Service implements IReporter {
     public int onStartCommand(Intent intent, int flags, int startId) {
         reply = intent.getParcelableExtra(EXTRA_REPLY, Messenger.class);
         boolean autoReboot = intent.getBooleanExtra(EXTRA_AUTO_REBOOT, false);
-        // soft_reboot must land in the DEVICE-PROTECTED prefs file: both
-        // ExploitRunner (the ctx it is handed) and the native bootstrap
-        // (KSUD_STAGE prefs path) read it from /data/user_de. getSharedPreferences
-        // on this service resolves to the credential-protected file, which the
-        // run never sees - so mirror it explicitly.
-        createDeviceProtectedStorageContext()
-                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit()
+        // The native bootstrap (running as root, out of our reach) parses the
+        // DEVICE-PROTECTED prefs XML for the su_manager STRING plus the
+        // soft_reboot/disable_modules booleans. The UI stores su_manager in
+        // the credential-protected file, so mirror it (and soft_reboot, which
+        // the run and the bootstrap also read from /data/user_de) explicitly.
+        // getSharedPreferences on this service resolves to the credential-
+        // protected file; createDeviceProtectedStorageContext() reaches DE.
+        String suManager = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString("su_manager", null);
+        deCtx = createDeviceProtectedStorageContext();
+        android.content.SharedPreferences.Editor de =
+                deCtx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
+        de.putString("su_manager", suManager == null ? "" : suManager)
                 .putBoolean(PREF_SOFT_REBOOT, autoReboot)
                 .apply();
         getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -75,7 +81,6 @@ public class JailbreakService extends Service implements IReporter {
     private void run() {
         int rc = 2;
         try {
-            Context deCtx = createDeviceProtectedStorageContext();
             rc = ExploitRunner.run(deCtx, this);
             Log.i(TAG, "jailbreak: exploit rc=" + rc);
             if (rc != 0) {
@@ -107,7 +112,12 @@ public class JailbreakService extends Service implements IReporter {
         if (err >= 0) {
             lastFailReason = msg.substring(err + 8).trim();
         }
-        send(Message.obtain(null, MSG_LOG, 0, 0, msg));
+        // Message.obj only marshals across processes when it is Parcelable -
+        // a String is not ("Can't marshal non-Parcelable objects"), so carry
+        // the log chunk in the message's Bundle instead.
+        Message m = Message.obtain(null, MSG_LOG);
+        m.getData().putString("log", msg);
+        send(m);
     }
 
     private void send(Message m) {
