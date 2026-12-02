@@ -43,13 +43,17 @@ public class BootReceiver extends BroadcastReceiver implements IReporter {
         }
         Log.i(TAG, "boot: " + intent.getAction());
         final Context deCtx = context.createDeviceProtectedStorageContext();
-        boolean expert = deCtx.getSharedPreferences("dfroot", Context.MODE_PRIVATE)
+        // expert_mode / auto_soft_reboot are stored by the UI in the
+        // credential-protected prefs file (MainActivity.prefs()); only the
+        // soft_reboot mirror below must live in the device-protected file,
+        // because that is what ExploitRunner and the native bootstrap read.
+        boolean expert = context.getSharedPreferences("dfroot", Context.MODE_PRIVATE)
                 .getBoolean("expert_mode", false);
         if (!expert) {
             Log.i(TAG, "boot: expert mode off - autorun skipped");
             return;
         }
-        boolean autoSoftReboot = deCtx.getSharedPreferences("dfroot", Context.MODE_PRIVATE)
+        boolean autoSoftReboot = context.getSharedPreferences("dfroot", Context.MODE_PRIVATE)
                 .getBoolean("auto_soft_reboot", false);
         // auto_soft_reboot=true: on success, ksud triggers its OWN soft reboot
         // after late-load completes - so Zygisk/LSPosed modules (which need a

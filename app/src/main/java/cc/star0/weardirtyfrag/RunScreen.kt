@@ -10,8 +10,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -39,9 +42,10 @@ import androidx.wear.compose.material3.Text
  * segment per escalation step (patching + bootstrap milestones, see
  * [UiState.runStep]) - with the latest log lines centered inside the ring.
  *
- * The screen stays open once the run ends (MainActivity no longer closes it):
- * a successful run offers a confirm button (back to root) plus an accent
- * "open SU manager" button; a failed run offers a red back button.
+ * Once the run ends the ring gives way to the full run log (scrollable) with
+ * the outcome buttons underneath it: a successful run offers a confirm button
+ * (back to root) plus an accent "open SU manager" button; a failed run offers
+ * a red back button. The screen stays open (MainActivity no longer closes it).
  */
 @Composable
 fun RunScreen(
@@ -57,26 +61,16 @@ fun RunScreen(
             .padding(CircularProgressIndicatorDefaults.FullScreenPadding),
         contentAlignment = Alignment.Center,
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            SegmentedCircularProgressIndicator(
-                segmentCount = UiState.RUN_STEPS,
-                segmentValue = { it < state.runStep },
-                enabled = state.running,
-                modifier = Modifier.fillMaxSize(),
-            )
-            if (state.running) {
+        if (state.running) {
+            Box(contentAlignment = Alignment.Center) {
+                SegmentedCircularProgressIndicator(
+                    segmentCount = UiState.RUN_STEPS,
+                    segmentValue = { it < state.runStep },
+                    enabled = true,
+                    modifier = Modifier.fillMaxSize(),
+                )
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    state.logLines.takeLast(5).forEach { line ->
-                        Text(
-                            text = line.text,
-                            color = if (line.header) MaterialTheme.colorScheme.onSurface
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyExtraSmall,
-                            fontFamily = FontFamily.Monospace,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                    state.logLines.takeLast(5).forEach { line -> RunLogLine(line) }
                     if (state.seg1Label.isNotEmpty()) {
                         Text(
                             text = state.seg1Label,
@@ -85,40 +79,69 @@ fun RunScreen(
                         )
                     }
                 }
-            } else if (state.rooted) {
-                // Success: confirm (back to root) + accent "open the manager".
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.Filled.Check,
-                            contentDescription = stringResource(R.string.progress_verified),
-                            Modifier.size(ButtonDefaults.IconSize),
-                        )
-                    }
-                    FilledIconButton(onClick = onOpenManager) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = stringResource(R.string.open_su_manager),
-                            Modifier.size(ButtonDefaults.IconSize),
-                        )
-                    }
-                }
-            } else {
-                // Failure: red back button.
-                FilledIconButton(
-                    onClick = onBack,
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError,
-                    ),
+            }
+        } else {
+            // Finished: the full log (scrollable) with the outcome buttons below it.
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.progress_failure),
-                        Modifier.size(ButtonDefaults.IconSize),
-                    )
+                    state.logLines.forEach { line -> RunLogLine(line) }
+                }
+                if (state.rooted) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                Icons.Filled.Check,
+                                contentDescription = stringResource(R.string.progress_verified),
+                                Modifier.size(ButtonDefaults.IconSize),
+                            )
+                        }
+                        FilledIconButton(onClick = onOpenManager) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = stringResource(R.string.open_su_manager),
+                                Modifier.size(ButtonDefaults.IconSize),
+                            )
+                        }
+                    }
+                } else {
+                    FilledIconButton(
+                        onClick = onBack,
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError,
+                        ),
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.progress_failure),
+                            Modifier.size(ButtonDefaults.IconSize),
+                        )
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun RunLogLine(line: LogLine) {
+    Text(
+        text = line.text,
+        color = if (line.header) MaterialTheme.colorScheme.onSurface
+        else MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyExtraSmall,
+        fontFamily = FontFamily.Monospace,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }

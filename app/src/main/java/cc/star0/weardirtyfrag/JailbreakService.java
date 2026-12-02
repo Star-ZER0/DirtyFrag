@@ -48,15 +48,25 @@ public class JailbreakService extends Service implements IReporter {
     public int onStartCommand(Intent intent, int flags, int startId) {
         reply = intent.getParcelableExtra(EXTRA_REPLY, Messenger.class);
         boolean autoReboot = intent.getBooleanExtra(EXTRA_AUTO_REBOOT, false);
-        getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // soft_reboot must land in the DEVICE-PROTECTED prefs file: both
+        // ExploitRunner (the ctx it is handed) and the native bootstrap
+        // (KSUD_STAGE prefs path) read it from /data/user_de. getSharedPreferences
+        // on this service resolves to the credential-protected file, which the
+        // run never sees - so mirror it explicitly.
+        createDeviceProtectedStorageContext()
+                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit()
                 .putBoolean(PREF_SOFT_REBOOT, autoReboot)
+                .apply();
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit()
                 .putBoolean(PREF_LAST_RUN_SUCCESS, false)
                 .apply();
 
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "dfroot:jailbreak");
         wakeLock.acquire(5 * 60 * 1000L);
+        Log.i(TAG, "jailbreak: run starting");
 
         new Thread(this::run).start();
         return START_NOT_STICKY;
@@ -67,6 +77,7 @@ public class JailbreakService extends Service implements IReporter {
         try {
             Context deCtx = createDeviceProtectedStorageContext();
             rc = ExploitRunner.run(deCtx, this);
+            Log.i(TAG, "jailbreak: exploit rc=" + rc);
             if (rc != 0) {
                 String why = lastFailReason != null ? lastFailReason
                         : rc == 1 ? "ksud nonzero exit"
@@ -82,6 +93,7 @@ public class JailbreakService extends Service implements IReporter {
             Log.e(TAG, "exploit exception", e);
             report("\nexception: " + e + "\n");
         } finally {
+            Log.i(TAG, "jailbreak: run done rc=" + rc);
             send(Message.obtain(null, MSG_DONE, rc, 0));
             if (wakeLock != null) wakeLock.release();
             stopSelf();
