@@ -8,16 +8,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -27,11 +32,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.FilledIconButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButton
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
+import kotlinx.coroutines.launch
 
 /**
  * Log screen (old logWindow + btnShareLog): monospace log lines on a
@@ -71,12 +78,35 @@ fun LogScreen(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background),
         ) {
+            val halfScreen = (LocalConfiguration.current.screenHeightDp / 2).dp
+            val scope = rememberCoroutineScope()
             TransformingLazyColumn(
                 state = listState,
                 contentPadding = contentPadding,
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
+                // Top half-screen spacer with a circular scroll-to-bottom
+                // button centered in it (user request).
+                item(key = "top-spacer") {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(halfScreen),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        FilledIconButton(
+                            onClick = { scope.launch { listState.scrollToItem(lines.size - 1) } },
+                            modifier = Modifier.size(ScrollButtonSize),
+                        ) {
+                            Icon(
+                                Icons.Filled.ArrowDownward,
+                                contentDescription = stringResource(R.string.scroll_to_bottom),
+                                Modifier.size(InnerIconSize),
+                            )
+                        }
+                    }
+                }
                 items(lines.size) { index ->
                     val line = lines[index]
                     Text(
@@ -96,6 +126,27 @@ fun LogScreen(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                }
+                // Bottom half-screen spacer with a circular scroll-to-top
+                // button centered in it (user request).
+                item(key = "bottom-spacer") {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(halfScreen),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        FilledIconButton(
+                            onClick = { scope.launch { listState.scrollToItem(0) } },
+                            modifier = Modifier.size(ScrollButtonSize),
+                        ) {
+                            Icon(
+                                Icons.Filled.ArrowUpward,
+                                contentDescription = stringResource(R.string.scroll_to_top),
+                                Modifier.size(InnerIconSize),
+                            )
+                        }
+                    }
                 }
             }
             // Bottom fade (old BottomFadeView).
@@ -151,3 +202,4 @@ private val EdgeButtonSize = 40.dp
 private val EdgeIconSize = 20.dp
 private val IconSize = 36.dp
 private val InnerIconSize = 20.dp
+private val ScrollButtonSize = 48.dp

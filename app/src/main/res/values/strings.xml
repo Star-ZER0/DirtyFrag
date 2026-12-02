@@ -27,6 +27,8 @@
     <string name="rooted">Rooted</string>
     <string name="save_log">Save log to Downloads</string>
     <string name="share_log">Share log</string>
+    <string name="scroll_to_bottom">Scroll to bottom</string>
+    <string name="scroll_to_top">Scroll to top</string>
     <string name="progress_verification">Verification</string>
     <string name="progress_verified">Verified</string>
     <string name="progress_no_su">No su</string>
