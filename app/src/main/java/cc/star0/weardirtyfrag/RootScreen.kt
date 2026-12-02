@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.material.icons.Icons
@@ -112,7 +113,8 @@ fun RootScreen(
                             .minimumVerticalContentPadding(
                                 ListHeaderDefaults.minimumTopListContentPadding,
                                 ListHeaderDefaults.minimumBottomListContentPadding,
-                            ),
+                            )
+                            .offset(y = (-4).dp),
                         transformation = SurfaceTransformation(transformationSpec),
                     ) {
                         Text(
