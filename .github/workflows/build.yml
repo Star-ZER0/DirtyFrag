@@ -73,6 +73,11 @@ jobs:
   build-dfroot:
     needs: build-lkms
     runs-on: ubuntu-latest
+    # A sane build (deps + Kotlin + two-ABI NDK link + signing) lands well
+    # inside 15 minutes. Anything hanging past half an hour is broken (CI run
+    # 46784981782 spent 2h45m inside R8 with no output) - fail fast instead of
+    # burning runner time.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 

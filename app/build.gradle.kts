@@ -68,8 +68,15 @@ android {
         }
         release {
             signingConfig = signingConfigs.getByName("keystore")
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // R8 is OFF on this branch: CI run 46784981782 sat inside
+            // minifyReleaseWithR8 for 2h45m with zero task output before the
+            // run was cancelled - the Compose BOM + material-icons-extended
+            // graph (10k+ generated icon classes) sends the optimizer into a
+            // multi-hour crawl on CI runners, and a build that never finishes
+            // in 30 minutes is treated as broken here. The proguardFiles stay
+            // so this can be re-enabled once the R8 runtime is understood.
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
