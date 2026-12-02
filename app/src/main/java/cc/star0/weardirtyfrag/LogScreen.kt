@@ -5,6 +5,9 @@
 package cc.star0.weardirtyfrag
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -209,7 +212,13 @@ fun LogScreen(
                     )
                 }
             }
-            if (menuOpen) {
+            // Ready-made library transition (no hand-written animation):
+            // AnimatedVisibility with the stock fadeIn/fadeOut specs.
+            AnimatedVisibility(
+                visible = menuOpen,
+                enter = fadeIn(),
+                exit = fadeOut(),
+            ) {
                 // Translucent fullscreen secondary menu: copy / save / share
                 // stacked top to bottom; tapping the scrim dismisses it.
                 Box(
