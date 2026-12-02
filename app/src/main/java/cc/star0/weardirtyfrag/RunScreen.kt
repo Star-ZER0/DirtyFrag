@@ -41,12 +41,12 @@ import androidx.wear.compose.material3.Text
 // the same colors as this run ring.
 
 /**
- * Run screen. Top to bottom: the full-screen segmented ring (one segment per
- * escalation step, see [UiState.RUN_STEPS]), the state title (escalating /
- * escalated / escalation failed) with the step counter as its subtitle, the
- * live log tape on a transparent background, and the button slot - an
- * indeterminate spinner while the run lasts, the outcome buttons (confirm +
- * open SU manager, or a red close) once it ends. The ring stays visible and
+ * Run screen. The segmented ring fills the whole screen (one segment per
+ * escalation step, see [UiState.RUN_STEPS]); the state title (escalating /
+ * escalated / escalation failed), the step counter and the live log tape sit
+ * in the ring's center, layered UNDER the indicator. The bottom slot holds an
+ * indeterminate spinner while the run lasts, and the outcome buttons (confirm
+ * + open SU manager, or a red close) once it ends. The ring stays visible and
  * turns green on success, red on failure.
  */
 @Composable
@@ -61,38 +61,13 @@ fun RunScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .padding(CircularProgressIndicatorDefaults.FullScreenPadding),
-        contentAlignment = Alignment.Center,
     ) {
+        // Layer 1: centered title/subtitle/log, under the ring layer.
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.align(Alignment.Center),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-            ) {
-                val ringColors = when {
-                    state.running -> ProgressIndicatorDefaults.colors()
-                    state.rooted -> ProgressIndicatorDefaults.colors(
-                        indicatorColor = RunSuccessGreen,
-                        trackColor = RunSuccessGreen.copy(alpha = 0.25f),
-                    )
-                    else -> ProgressIndicatorDefaults.colors(
-                        indicatorColor = RunFailedRed,
-                        trackColor = RunFailedRed.copy(alpha = 0.25f),
-                    )
-                }
-                SegmentedCircularProgressIndicator(
-                    segmentCount = UiState.RUN_STEPS,
-                    segmentValue = { it < state.runStep },
-                    colors = ringColors,
-                    enabled = true,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
             Text(
                 text = stringResource(
                     when {
@@ -109,6 +84,32 @@ fun RunScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             LogTape(lines = state.logLines)
+        }
+        // Layer 2: the full-screen segmented ring, over the log.
+        val ringColors = when {
+            state.running -> ProgressIndicatorDefaults.colors()
+            state.rooted -> ProgressIndicatorDefaults.colors(
+                indicatorColor = RunSuccessGreen,
+                trackColor = RunSuccessGreen.copy(alpha = 0.25f),
+            )
+            else -> ProgressIndicatorDefaults.colors(
+                indicatorColor = RunFailedRed,
+                trackColor = RunFailedRed.copy(alpha = 0.25f),
+            )
+        }
+        SegmentedCircularProgressIndicator(
+            segmentCount = UiState.RUN_STEPS,
+            segmentValue = { it < state.runStep },
+            colors = ringColors,
+            enabled = true,
+            modifier = Modifier.fillMaxSize(),
+        )
+        // Layer 3: the bottom button slot.
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 4.dp),
+        ) {
             if (state.running) {
                 // Spinner occupies the outcome-button slot until the run ends.
                 CircularProgressIndicator()
