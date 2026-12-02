@@ -44,17 +44,13 @@ Fork lineage: upstream `mitschud/DirtyFrag` ← `diabl0w/DFRoot`. This fork
 - **Version identity**: `versionCode`/`versionName` in `app/build.gradle.kts`
   and the `## <version>` heading in `CHANGELOG.md` must agree — the Build
   workflow scrapes release notes by matching the `v*` tag against that heading.
-- **UI scroll wrapper**: the card stack and the log window live inside
-  `<ScrollView android:id="@+id/mainScroll">` → `<FrameLayout
-  android:id="@+id/scrollContent">` in `activity_main.xml` (watch screens
-  overflow one page). `CardStackLayout.placeLogWindow()` measures the log
-  window's topMargin from the top of its parent — that parent is now
-  `scrollContent`, and the overlay-over-reserved-band geometry relies on the
-  content being a FrameLayout, not a LinearLayout. Card drag vs page scroll:
-  the stack claims DOWN on cards and only calls
-  `requestDisallowInterceptTouchEvent(true)` when the 400 ms hold lifts a
-  card; wobbling during the hold cancels the hold and the ScrollView takes
-  the vertical move.
+- **Compose UI**: since ef29cea the watch interface is Wear Compose Material 3
+  (`RootScreen.kt`, no XML layouts). Shared row modifiers live in
+  `ListItems.kt` (`listItem()`); row height transformation requires the
+  `TransformingLazyColumnItemScope` receiver — call
+  `Modifier.transformedHeight(this, spec)` INSIDE the `item { }` scope.
+  Log-window/scroll geometry quirks from the old `CardStackLayout` XML UI
+  no longer apply.
 
 ## Architecture notes
 
@@ -215,20 +211,21 @@ reboot: the device can restart mid-run and the file is the only record of
 that run. `onCreate` marks it with a "preserved from a previous boot" line
 instead of deleting it (never re-add a boot-count delete).
 
-### The mid-run reboot is SUCCESS, not a crash
+### Success is dfm6; soft-reboot is a user preference
 
-A device reboot ~1 s after `Triggering hook...` is the DESIGNED end of a
-successful run: some uid-0 process hits the patched `libc++.so` sentry →
-shellcode transitions to `u:r:vendor_modprobe:s0` → `insmod` loads the ko →
-the ko execs the staged bootstrap (root) → `ksud late-load` → `ksud
-soft-reboot`. Verified on grass (Xiaomi Watch 5): after the reboot the
-`kernelsu` module is `Live` in `/proc/modules`, `/dev/df*` marker nodes
-exist, `su` runs in `u:r:ksu:s0`. Diagnostics: a real panic boots with
-`ro.boot.bootreason=kpanic` and leaves ramoops files in `/sys/fs/pstore`
-(the reservation exists: `ramoops@0x46300000` in the device tree); a clean
-reboot leaves pstore empty and plain `reboot` reasons. The exploit's poll
-loop never sees the marker nodes because the reboot kills it first — the
-app-side failure line after a soft-reboot is cosmetic.
+A successful run completes IN-LINE on grass (verified, 1.25): the poll loop
+sees `dfm0`…`dfm5` progress markers and finishes at `dfm6`
+("ksud start: SUCCESS") — ksud late-loads the manager's module, the
+cleanup path restores the trampoline/shellcode/ko/crash_dump patches, and
+the device stays up with `kernelsu` Live and `su` in `u:r:ksu:s0`. The
+bootstrap only reboots (`ksud soft-reboot`) when the user preference
+`soft_reboot` is enabled. Historical note: builds 1.19–1.23 appeared to
+always reboot because decay-era bugs killed init; treat an unexplained
+reboot ~1 s after `Triggering hook...` as a FAILURE, not success.
+Diagnostics: a real panic boots with `ro.boot.bootreason=kpanic` and
+leaves ramoops files in `/sys/fs/pstore` (the reservation exists:
+`ramoops@0x46300000` in the device tree); a clean reboot leaves pstore
+empty and plain `reboot` reasons.
 
 ### Thumb B.W T4: PC = insn + 4 (jmpback lesson)
 
