@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.DeveloperMode
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Power
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Terminal
@@ -59,6 +60,7 @@ fun RootScreen(
     onPickSuManager: () -> Unit,
     onOpenMenu: @Suppress("UNUSED_PARAMETER") () -> Unit,
     onOpenLog: () -> Unit,
+    onExpertModeChange: (Boolean) -> Unit,
     onAutorunChange: (Boolean) -> Unit,
     onAutoRebootChange: (Boolean) -> Unit,
     onModulesChange: (Boolean) -> Unit,
@@ -157,58 +159,6 @@ fun RootScreen(
                 }
                 item {
                     SwitchButton(
-                        checked = state.autorun,
-                        onCheckedChange = onAutorunChange,
-                        enabled = state.expertMode,
-                        icon = {
-                            Icon(
-                                Icons.Filled.DeveloperMode,
-                                contentDescription = null,
-                                Modifier.size(ButtonDefaults.IconSize),
-                            )
-                        },
-                        label = {
-                            Text(
-                                text = stringResource(
-                                    if (state.expertMode) R.string.autorun else R.string.autorun_expert
-                                ),
-                                maxLines = 3,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        },
-                        secondaryLabel = { Text(stringResource(R.string.autorun_description)) },
-                        transformation = SurfaceTransformation(transformationSpec),
-                        modifier = listItem(transformationSpec, minListPadding = true),
-                    )
-                }
-                item {
-                    SwitchButton(
-                        checked = state.autoReboot,
-                        onCheckedChange = onAutoRebootChange,
-                        enabled = state.expertMode && state.autorun,
-                        icon = {
-                            Icon(
-                                Icons.Filled.Refresh,
-                                contentDescription = null,
-                                Modifier.size(ButtonDefaults.IconSize),
-                            )
-                        },
-                        label = {
-                            Text(
-                                text = stringResource(
-                                    if (state.expertMode) R.string.auto_reboot else R.string.auto_reboot_expert
-                                ),
-                                maxLines = 3,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        },
-                        secondaryLabel = { Text(stringResource(R.string.auto_reboot_description)) },
-                        transformation = SurfaceTransformation(transformationSpec),
-                        modifier = listItem(transformationSpec, minListPadding = true),
-                    )
-                }
-                item {
-                    SwitchButton(
                         checked = state.modulesEnabled,
                         onCheckedChange = onModulesChange,
                         icon = {
@@ -274,6 +224,60 @@ fun RootScreen(
                                     )
                                 }
                             }
+                        }
+                    }
+                }
+                item {
+                    SwitchButton(
+                        checked = state.expertMode,
+                        onCheckedChange = onExpertModeChange,
+                        icon = {
+                            Icon(
+                                Icons.Filled.DeveloperMode,
+                                contentDescription = null,
+                                Modifier.size(ButtonDefaults.IconSize),
+                            )
+                        },
+                        label = { Text(stringResource(R.string.expert_mode)) },
+                        transformation = SurfaceTransformation(transformationSpec),
+                        modifier = listItem(transformationSpec, minListPadding = true),
+                    )
+                }
+                if (state.expertMode) {
+                    item {
+                        SwitchButton(
+                            checked = state.autorun,
+                            onCheckedChange = onAutorunChange,
+                            icon = {
+                                Icon(
+                                    Icons.Filled.Power,
+                                    contentDescription = null,
+                                    Modifier.size(ButtonDefaults.IconSize),
+                                )
+                            },
+                            label = { Text(stringResource(R.string.autorun)) },
+                            secondaryLabel = { Text(stringResource(R.string.autorun_description)) },
+                            transformation = SurfaceTransformation(transformationSpec),
+                            modifier = listItem(transformationSpec, minListPadding = true),
+                        )
+                    }
+                    if (state.autorun) {
+                        item {
+                            SwitchButton(
+                                checked = state.autoReboot,
+                                onCheckedChange = onAutoRebootChange,
+                                icon = {
+                                    Icon(
+                                        Icons.Filled.Refresh,
+                                        contentDescription = null,
+                                        Modifier.size(ButtonDefaults.IconSize),
+                                    )
+                                },
+                                label = { Text(stringResource(R.string.auto_reboot)) },
+                                secondaryLabel = { Text(stringResource(R.string.auto_reboot_description)) },
+                                transformation = SurfaceTransformation(transformationSpec),
+                                modifier = listItem(transformationSpec, minListPadding = true),
+                            )
                         }
                     }
                 }

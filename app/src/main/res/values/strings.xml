@@ -12,10 +12,8 @@
     <string name="su_manager_selected">"%1$s  (%2$s)"</string>
     <string name="su_manager_not_found">No app with libksud.so found</string>
     <string name="autorun">Autorun</string>
-    <string name="autorun_expert">Autorun (Expert)</string>
     <string name="autorun_description">Runs the exploit after boot</string>
     <string name="auto_reboot">Auto reboot</string>
-    <string name="auto_reboot_expert">Auto reboot (Expert)</string>
     <string name="auto_reboot_description">Soft reboots after root</string>
     <string name="ksu_modules">KernelSU Modules</string>
     <string name="modules_enabled">Enabled - Active at next reroot</string>

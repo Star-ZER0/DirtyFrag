@@ -100,6 +100,10 @@ class MainActivity : ComponentActivity(), IReporter {
                 onPickSuManager = { showSuManagerDialog = true },
                 onOpenMenu = { showMenuDialog = true },
                 onOpenLog = { showLogScreen = true },
+                onExpertModeChange = { checked ->
+                    state.expertMode = checked
+                    prefs().edit().putBoolean(PREF_EXPERT_MODE, checked).apply()
+                },
                 onAutorunChange = { checked ->
                     state.autorun = checked
                     prefs().edit().putBoolean(PREF_AUTORUN_EXPERT_HINT, checked).apply()

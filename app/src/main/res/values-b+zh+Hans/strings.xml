@@ -10,10 +10,8 @@
     <string name="su_manager_selected">%1$s（%2$s）</string>
     <string name="su_manager_not_found">未找到包含 libksud.so 的应用</string>
     <string name="autorun">开机自动提权</string>
-    <string name="autorun_expert">开机自动提权（需专家模式）</string>
     <string name="autorun_description">设备开机后自动尝试获取 Root</string>
     <string name="auto_reboot">自动软重启</string>
-    <string name="auto_reboot_expert">自动软重启（需专家模式）</string>
     <string name="auto_reboot_description">提权成功后执行软重启</string>
     <string name="ksu_modules">KernelSU 模块</string>
     <string name="modules_enabled">已启用，下次提权时加载模块</string>
