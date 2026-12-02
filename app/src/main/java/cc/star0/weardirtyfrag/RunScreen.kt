@@ -41,13 +41,10 @@ import androidx.wear.compose.material3.Text
 
 /**
  * Run screen. The segmented ring (one segment per escalation step, see
- * [UiState.RUN_STEPS]) covers the whole screen; the title (escalating /
- * escalated / escalation failed), the step counter and the live log tape are
- * a layer UNDER it, slightly above the ring's center, and the button
- * slot (an indeterminate spinner while the run lasts, the outcome buttons
- * confirm + open SU manager, or a red close, once it ends) sits at the
- * bottom edge - all overlaid, never stacked below the ring. The ring stays
- * visible and turns green on success, red on failure.
+ * [UiState.RUN_STEPS]) covers the whole screen; the title and step counter
+ * stay near the top, the live log tape occupies the center, and the button
+ * slot stays anchored at the bottom. These layers do not shift as log lines
+ * arrive. The ring turns green on success and red on failure.
  */
 @Composable
 fun RunScreen(
@@ -82,11 +79,11 @@ fun RunScreen(
             enabled = true,
             modifier = Modifier.fillMaxSize(),
         )
-        // Content layer above the ring: title, step counter and live log.
+        // Pin status to the top so incoming log lines cannot move it.
         Column(
             modifier = Modifier
-                .align(Alignment.Center)
-                .offset(y = (-12).dp),
+                .align(Alignment.TopCenter)
+                .padding(top = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -104,8 +101,14 @@ fun RunScreen(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            LogTape(lines = state.logLines)
         }
+        // Keep the live log independent from both pinned status and controls.
+        LogTape(
+            lines = state.logLines,
+            modifier = Modifier
+                .align(Alignment.Center)
+                .offset(y = 12.dp),
+        )
         // Button slot at the bottom edge: spinner while running, outcome
         // buttons once the run ends.
         if (state.running) {
@@ -161,9 +164,9 @@ fun RunScreen(
  * hand), on a transparent background.
  */
 @Composable
-private fun LogTape(lines: List<LogLine>) {
+private fun LogTape(lines: List<LogLine>, modifier: Modifier = Modifier) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth(0.9f)
             .padding(horizontal = 10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
