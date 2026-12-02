@@ -36,7 +36,7 @@ import androidx.wear.compose.material3.ProgressIndicatorDefaults
 import androidx.wear.compose.material3.SegmentedCircularProgressIndicator
 import androidx.wear.compose.material3.Text
 
-// Success/failure hues live in UiState.kt - the status button tints with
+// Success/failure hues live in UiState.kt - the status card tints with
 // the same colors as this run ring.
 
 /**

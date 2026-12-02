@@ -72,7 +72,7 @@ class UiState {
 
 /**
  * Status accent colors shared by the run ring (RunScreen) and the status
- * button (StatusButton): the color scheme has no status slots, so success and
+ * card (StatusCard): the color scheme has no status slots, so success and
  * failure are fixed hues with hand-picked contrast.
  */
 internal val RunSuccessGreen = Color(0xFF81C995)

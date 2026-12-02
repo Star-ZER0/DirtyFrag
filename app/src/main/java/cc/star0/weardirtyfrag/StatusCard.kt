@@ -48,9 +48,10 @@ import androidx.wear.compose.material3.Text
 
 /** How long the hold-to-confirm sweep takes before the run fires. */
 private const val HoldToConfirmMillis = 1200
+private const val HoldReleaseMillis = 180
 
 /**
- * The root-status button at the top of the root list: a circled glyph plus a
+ * The root-status card at the top of the root list: a circled glyph plus a
  * tinted card say the boot's verdict at a glance.
  *
  * - green check - rooted; the subtitle names the manager that owns root and
@@ -61,15 +62,15 @@ private const val HoldToConfirmMillis = 1200
  *   the only way back to a runnable state (the subtitle says why).
  *
  * A tap never runs the exploit: only a hold that fills a gray sweep across
- * the button from left to right fires [onRunConfirmed] (a direct, unconfirmed
+ * the card from left to right fires [onRunConfirmed] (a direct, unconfirmed
  * run) when the sweep completes (with a haptic on completion) - a long
  * accidental press can't kick off a run, a half-held press changes nothing
  * on release, and a plain tap is a no-op (except when rooted, where a tap
- * opens the manager app). The button participates in the TransformingLazyColumn
+ * opens the manager app). The card participates in the TransformingLazyColumn
  * scaling via [transformation] (pass the list's transformationSpec).
  */
 @Composable
-fun StatusButton(
+fun StatusCard(
     state: UiState,
     onRunConfirmed: () -> Unit,
     onOpenManager: () -> Unit,
@@ -96,7 +97,7 @@ fun StatusButton(
                 onRunConfirmed()
             }
         } else {
-            hold.snapTo(0f)
+            hold.animateTo(0f, tween(HoldReleaseMillis, easing = LinearEasing))
         }
     }
     Card(
@@ -105,7 +106,7 @@ fun StatusButton(
         // taps open the manager app). Enabled keeps the ripple alive.
         enabled = true,
         // No built-in padding: the Row pads itself so the hold-to-confirm
-        // sweep covers the whole button background, edge to edge.
+        // sweep covers the whole card background, edge to edge.
         interactionSource = interactionSource,
         colors = CardDefaults.cardColors(
             containerColor = statusBackground,

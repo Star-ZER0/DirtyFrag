@@ -58,6 +58,7 @@ fun AboutScreen(
 ) {
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
+    val transformation = SurfaceTransformation(transformationSpec)
     AppScaffold {
         ScreenScaffold(
             scrollState = listState,
@@ -91,9 +92,7 @@ fun AboutScreen(
                             .fillMaxWidth()
                             .transformedHeight(this, transformationSpec)
                             .graphicsLayer {
-                                with(SurfaceTransformation(transformationSpec)) {
-                                    applyContentTransformation()
-                                }
+                                with(transformation) { applyContainerTransformation() }
                             },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -104,12 +103,18 @@ fun AboutScreen(
                             modifier = Modifier
                                 .size(88.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceContainer),
+                                .background(MaterialTheme.colorScheme.surfaceContainer)
+                                .graphicsLayer {
+                                    with(transformation) { applyContentTransformation() }
+                                },
                         )
                         Text(
                             text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.titleMedium,
                             textAlign = TextAlign.Center,
+                            modifier = Modifier.graphicsLayer {
+                                with(transformation) { applyContentTransformation() }
+                            },
                         )
                     }
                 }
@@ -135,9 +140,7 @@ fun AboutScreen(
                             .fillMaxWidth()
                             .transformedHeight(this, transformationSpec)
                             .graphicsLayer {
-                                with(SurfaceTransformation(transformationSpec)) {
-                                    applyContentTransformation()
-                                }
+                                with(transformation) { applyContainerTransformation() }
                             },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -147,11 +150,17 @@ fun AboutScreen(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
+                            modifier = Modifier.graphicsLayer {
+                                with(transformation) { applyContentTransformation() }
+                            },
                         )
                         Text(
                             text = stringResource(R.string.author_name),
                             style = MaterialTheme.typography.titleMedium,
                             textAlign = TextAlign.Center,
+                            modifier = Modifier.graphicsLayer {
+                                with(transformation) { applyContentTransformation() }
+                            },
                         )
                         Image(
                             painter = painterResource(R.drawable.star_zer0),
@@ -159,7 +168,10 @@ fun AboutScreen(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(88.dp)
-                                .clip(CircleShape),
+                                .clip(CircleShape)
+                                .graphicsLayer {
+                                    with(transformation) { applyContentTransformation() }
+                                },
                         )
                     }
                 }

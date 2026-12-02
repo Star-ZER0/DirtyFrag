@@ -53,7 +53,7 @@ import androidx.wear.compose.material3.lazy.transformedHeight
  *
  * Mirrors the old card stack (SU manager / autorun / modules / log) with a
  * Wear Material3 TransformingLazyColumn, and the run pill with an EdgeButton.
- * The exploit starts only from the status button's hold-to-confirm sweep.
+ * The exploit starts only from the status card's hold-to-confirm sweep.
  */
 @Composable
 fun RootScreen(
@@ -79,7 +79,7 @@ fun RootScreen(
             edgeButton = {
                 EdgeButton(
                     onClick = {
-                        // The run moved onto the status button's long-press;
+                        // The run moved onto the status card's long-press;
                         // the bottom edge button now only scrolls home.
                         scope.launch { listState.scrollToItem(0) }
                     },
@@ -125,7 +125,7 @@ fun RootScreen(
                     }
                 }
                 item {
-                    StatusButton(
+                    StatusCard(
                         state = state,
                         onRunConfirmed = onRunConfirmed,
                         onOpenManager = onOpenManager,

@@ -189,7 +189,7 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    /** Launch the selected SU-manager app (used by the run screen and the rooted status button). */
+    /** Launch the selected SU-manager app (used by the run screen and the rooted status card). */
     private fun openSuManager() {
         val pkg = state.suManagerPkg
         if (pkg != null) {
@@ -483,7 +483,7 @@ class MainActivity : ComponentActivity() {
             }
             RootState.State.NOT_HOOKED -> {
                 // PREF_LAST_RUN_SUCCESS records a past successful run; the
-                // root screen reflects it via RootState/StatusButton only.
+                // root screen reflects it via RootState/StatusCard only.
             }
         }
     }
