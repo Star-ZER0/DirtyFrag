@@ -210,6 +210,20 @@ reboot: the device can restart mid-run and the file is the only record of
 that run. `onCreate` marks it with a "preserved from a previous boot" line
 instead of deleting it (never re-add a boot-count delete).
 
+### The exploit runs in the :jailbreak process
+
+`JailbreakService` (manifest `android:process=":jailbreak"`) hosts the whole
+run; the UI process never calls `ExploitRunner.run` directly. Rationale: the
+run blocks (`p.waitFor`) for its whole duration and churns memory (asset
+staging, the crash_dump spawn storm) — a stalled or dying run must never
+freeze or take down the UI process. Communication is one reply `Messenger`
+handed over in the start intent: `MSG_LOG` per report chunk (the UI-side
+handler runs on the main looper, so no `runOnUiThread`), `MSG_DONE` with the
+exit rc. The service mirrors `soft_reboot`/`last_run_success` into the
+device-encrypted prefs and holds a partial wake lock (`dfroot:jailbreak`,
+5 min cap) for the run. `BootReceiver` keeps its own boot path (thread +
+`dfroot:boot` wake lock, logcat-only reporting) — do not "unify" them.
+
 ### Success is dfm6; soft-reboot is a user preference
 
 A successful run completes IN-LINE on grass (verified, 1.25): the poll loop

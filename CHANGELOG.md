@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.27
+
+`versionCode` 44, `versionName` 1.27.
+
+### The exploit runs in a dedicated :jailbreak process
+`JailbreakService` (manifest `android:process=":jailbreak"`) hosts the run
+instead of the UI process: `ExploitRunner.run` blocks for the whole run and
+churns memory, so a stalled or dying run can no longer freeze or kill the
+UI. Progress and log lines come back through a reply Messenger (`MSG_LOG`
+per chunk, `MSG_DONE` with the rc); the service holds a partial wake lock
+for the run. This also fixes the bug where the UI jumped straight to
+"escalation failed" right after confirming - the run used to execute on
+the main executor, so every progress update only flushed after the run
+ended.
+
+### Rebuilt run screen
+Full-screen Wear M3 `SegmentedCircularProgressIndicator` with one segment
+per escalation step (9 patching + 7 bootstrap milestones), the latest log
+lines centered inside the ring, and no auto-close on finish: success
+offers a confirm button plus an accent "open SU manager" button; failure
+offers a red back button.
+
+### Log display fixed; expert-mode switch; manager icons
+The Compose rebuild never opened the full log screen (`showLogScreen` had
+no setter) - the root screen now shows a five-line log preview card under
+the advanced-log switch (tap opens the full log with a Save button next
+to Share). The Expert Mode switch moved onto the root screen as the last
+always-visible item; autorun/auto-reboot appear below it only while it is
+on (hidden instead of greyed out). The SU-manager button and picker show
+each manager's real launcher icon.
+
 ## 1.26
 
 `versionCode` 43, `versionName` 1.26.
