@@ -6,7 +6,6 @@ package cc.star0.weardirtyfrag
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
@@ -19,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
-import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ScreenScaffold
@@ -29,17 +27,15 @@ import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 
 /**
  * Secondary log menu page (replaces the old swipe overlay): copy / save /
- * export stacked top to bottom in a [TransformingLazyColumn], one Wear
- * Compose Button each, with a muted (non-accent) [FilledTonalButton] back
- * button at the bottom. Opened from the menu button in the log screen's
- * top spacer.
+ * export stacked top to bottom in a [TransformingLazyColumn] using muted,
+ * non-accent [FilledTonalButton]s. Opened from the menu button in the log
+ * screen's top spacer; the system back gesture returns to the log screen.
  */
 @Composable
 fun LogMenuScreen(
     lines: List<LogLine>,
     onSave: () -> Unit,
     onExport: () -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberTransformingLazyColumnState()
@@ -56,7 +52,7 @@ fun LogMenuScreen(
                 contentPadding = contentPadding,
             ) {
                 item(key = "copy") {
-                    Button(
+                    FilledTonalButton(
                         onClick = { clipboard.setText(AnnotatedString(raw)) },
                         icon = {
                             Icon(
@@ -72,7 +68,7 @@ fun LogMenuScreen(
                     }
                 }
                 item(key = "save") {
-                    Button(
+                    FilledTonalButton(
                         onClick = onSave,
                         icon = {
                             Icon(
@@ -88,7 +84,7 @@ fun LogMenuScreen(
                     }
                 }
                 item(key = "export") {
-                    Button(
+                    FilledTonalButton(
                         onClick = onExport,
                         icon = {
                             Icon(
@@ -101,23 +97,6 @@ fun LogMenuScreen(
                         transformation = SurfaceTransformation(transformationSpec),
                     ) {
                         Text(stringResource(R.string.export_log), maxLines = 1)
-                    }
-                }
-                // Back at the bottom, muted rather than accent-colored.
-                item(key = "back") {
-                    FilledTonalButton(
-                        onClick = onBack,
-                        icon = {
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = null,
-                                Modifier.size(InnerIconSize),
-                            )
-                        },
-                        modifier = listItem(transformationSpec, minListPadding = true),
-                        transformation = SurfaceTransformation(transformationSpec),
-                    ) {
-                        Text(stringResource(R.string.back), maxLines = 1)
                     }
                 }
             }

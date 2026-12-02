@@ -168,7 +168,6 @@ class MainActivity : ComponentActivity() {
                     lines = if (state.logLines.size > 1) state.logLines else state.lastRunLines,
                     onSave = { saveLogToDownloads() },
                     onExport = { shareLogText() },
-                    onBack = { navController.navigateUp() },
                 )
             }
             composable("about") {
