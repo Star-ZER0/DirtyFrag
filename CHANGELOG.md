@@ -4,6 +4,13 @@
 
 `versionCode` 43, `versionName` 1.26.
 
+### Removed every non-Wear-Compose UI leftover
+`CardLayoutStore` (the old card-stack drag/hidden-order persistence, referenced
+by nothing since the Compose rebuild), the empty `values-night/themes.xml`, and
+the launch-frame theme's phone-Material parent (`Theme.Material` →
+`Theme.DeviceDefault`, the watch-styled framework theme). The Wear Compose
+Material3 theme remains the only UI in the app.
+
 ### Removed all online features
 The GitHub release update check (`api.github.com`, INTERNET-gated) and the
 "Open GitHub Page" menu entry are gone. The app now performs no internet

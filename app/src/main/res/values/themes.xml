@@ -1,11 +1,12 @@
 <resources>
-    <!-- Framework Material, dark, no action bar. The Wear Compose Material3
-         theme draws everything the user sees; this theme only sets the launch
-         frame (splash + window background) so the cold start stays black and
-         the wallpaper palette cannot leak into it.
+    <!-- Framework DeviceDefault (the watch-styled framework theme on Wear OS),
+         dark, no action bar. The Wear Compose Material3 theme draws everything
+         the user sees; this theme only sets the launch frame (splash + window
+         background) so the cold start stays black and the wallpaper palette
+         cannot leak into it.
          It is dark rather than DayNight: the Compose color scheme is dark too,
          so a light framework frame would only risk a light flash. -->
-    <style name="Theme.DirtyFrag" parent="@android:style/Theme.Material.NoActionBar">
+    <style name="Theme.DirtyFrag" parent="@android:style/Theme.DeviceDefault.NoActionBar">
         <item name="android:windowBackground">@color/black</item>
         <item name="android:statusBarColor">@color/black</item>
         <item name="android:navigationBarColor">@color/black</item>
