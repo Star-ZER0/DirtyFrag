@@ -280,7 +280,9 @@ class MainActivity : ComponentActivity() {
 
     private fun appendLog(line: String) {
         val isHeader = isHeader(line)
-        state.logLines = state.logLines + LogLine(line, isHeader)
+        // The window shows the localized line (same as the old View UI);
+        // logBuffer keeps the raw English for last_run.log and sharing.
+        state.logLines = state.logLines + LogLine(localizeLogLine(line), isHeader)
         logBuffer.append(line).append('\n')
         saveLog()
     }
