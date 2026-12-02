@@ -81,4 +81,11 @@
 
     <!-- Package visibility (QUERY_ALL_PACKAGES) check at startup -->
     <string name="query_all_packages_denied">Could not list apps</string>
+    <!-- About page -->
+    <string name="about">About</string>
+    <string name="author_title">Author</string>
+    <string name="author_name" translatable="false">星澪Star_ZER0</string>
+    <string name="author_avatar_description">Avatar of the author</string>
+    <string name="author_homepage">Author homepage</string>
+    <string name="github_project">GitHub project</string>
 </resources>

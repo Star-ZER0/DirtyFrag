@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeveloperMode
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Power
@@ -66,6 +67,7 @@ fun RootScreen(
     onAutorunChange: (Boolean) -> Unit,
     onAutoRebootChange: (Boolean) -> Unit,
     onModulesChange: (Boolean) -> Unit,
+    onOpenAbout: () -> Unit,
 ) {
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
@@ -271,6 +273,22 @@ fun RootScreen(
                             )
                         }
                     }
+                }
+            }
+                item {
+                    Button(
+                        onClick = onOpenAbout,
+                        icon = {
+                            Icon(
+                                Icons.Filled.Info,
+                                contentDescription = null,
+                                Modifier.size(ButtonDefaults.IconSize),
+                            )
+                        },
+                        label = { Text(stringResource(R.string.about), maxLines = 1) },
+                        transformation = SurfaceTransformation(transformationSpec),
+                        modifier = listItem(transformationSpec, minListPadding = true),
+                    )
                 }
             }
         }

@@ -154,6 +154,7 @@ class MainActivity : ComponentActivity() {
                         prefs().edit().putBoolean(PREF_AUTO_SOFT_REBOOT, checked).apply()
                     },
                     onModulesChange = { checked -> applyModuleState(checked) },
+                    onOpenAbout = { navController.navigate("about") },
                 )
             }
             composable("log") {
@@ -170,7 +171,24 @@ class MainActivity : ComponentActivity() {
                     onBack = { navController.navigateUp() },
                 )
             }
+            composable("about") {
+                AboutScreen(
+                    onOpenUrl = { url -> openUrl(url) },
+                    onBack = { navController.navigateUp() },
+                )
+            }
         }
+    }
+
+    /**
+     * Hand a URL to the browser. The app itself makes no connections - this
+     * only starts another app (used by the about page's link buttons).
+     */
+    private fun openUrl(url: String) {
+        startActivity(
+            Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
     }
 
     /** Launch the selected SU-manager app (used by the run screen and the rooted status button). */
