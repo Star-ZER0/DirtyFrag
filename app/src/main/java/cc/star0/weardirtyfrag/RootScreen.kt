@@ -274,7 +274,6 @@ fun RootScreen(
                         }
                     }
                 }
-            }
                 item {
                     Button(
                         onClick = onOpenAbout,

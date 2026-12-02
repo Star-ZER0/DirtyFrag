@@ -125,4 +125,4 @@ fun LogMenuScreen(
     }
 }
 
-private val InnerIconSize = 20.dp
+internal val InnerIconSize = 20.dp
