@@ -75,15 +75,16 @@ android {
         }
         release {
             signingConfig = signingConfigs.getByName("keystore")
-            // R8 is OFF on this branch: CI run 46784981782 sat inside
-            // minifyReleaseWithR8 for 2h45m with zero task output before the
-            // run was cancelled - the Compose BOM + material-icons-extended
-            // graph (10k+ generated icon classes) sends the optimizer into a
-            // multi-hour crawl on CI runners, and a build that never finishes
-            // in 30 minutes is treated as broken here. The proguardFiles stay
-            // so this can be re-enabled once the R8 runtime is understood.
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // R8 on: CI run 46784981782 once sat inside minifyReleaseWithR8 for
+            // 2h45m, but that was the Gradle daemon thrashing GC on a default
+            // heap, not the optimizer itself - gradle.properties now hands the
+            // daemon 6g (run 46807520240's OutOfMemoryError confirmed the
+            // starvation) and the build-dfroot job carries a 30-minute
+            // timeout-minutes cap as the backstop. Shrinking matters here: the
+            // material-icons-extended graph pulls in 10k+ generated icon
+            // classes and most of them are unused.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
