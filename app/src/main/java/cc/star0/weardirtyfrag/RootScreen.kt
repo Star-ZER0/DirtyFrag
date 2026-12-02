@@ -133,11 +133,18 @@ fun RootScreen(
                     Button(
                         onClick = onPickSuManager,
                         icon = {
-                            Icon(
-                                Icons.Filled.Terminal,
-                                contentDescription = null,
-                                Modifier.size(ButtonDefaults.IconSize),
-                            )
+                            if (state.suManagerIcon != null) {
+                                ManagerIcon(
+                                    state.suManagerIcon,
+                                    Modifier.size(ButtonDefaults.IconSize),
+                                )
+                            } else {
+                                Icon(
+                                    Icons.Filled.Terminal,
+                                    contentDescription = null,
+                                    Modifier.size(ButtonDefaults.IconSize),
+                                )
+                            }
                         },
                         label = {
                             Text(

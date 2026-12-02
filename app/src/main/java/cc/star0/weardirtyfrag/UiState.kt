@@ -31,6 +31,7 @@ class UiState {
     // SU manager picker.
     var suManagerPkg by mutableStateOf<String?>(null)
     var suManagerLabel by mutableStateOf<String?>(null)
+    var suManagerIcon by mutableStateOf<android.graphics.drawable.Drawable?>(null)
 
     // Run button / status.
     var runArmed by mutableStateOf(false)
@@ -72,4 +73,5 @@ fun statusLine(state: UiState): String = when {
 data class SuManagerEntry(
     val packageName: String,
     val label: String,
+    val icon: android.graphics.drawable.Drawable? = null,
 )

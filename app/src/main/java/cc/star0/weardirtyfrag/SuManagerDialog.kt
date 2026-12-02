@@ -6,7 +6,6 @@ package cc.star0.weardirtyfrag
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.runtime.Composable
@@ -77,12 +76,7 @@ fun SuManagerDialog(
                             Modifier.size(ButtonIconSize),
                         )
                     } else {
-                        Icon(
-                            Icons.Filled.Android,
-                            contentDescription = null,
-                            Modifier.size(ButtonIconSize),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        ManagerIcon(entry.icon, Modifier.size(ButtonIconSize))
                     }
                 },
                 label = {

@@ -487,6 +487,11 @@ class MainActivity : ComponentActivity(), IReporter {
                 SuManagerEntry(
                     packageName = ai.packageName,
                     label = pm.getApplicationLabel(ai).toString(),
+                    icon = try {
+                        pm.getApplicationIcon(ai)
+                    } catch (e: Exception) {
+                        null
+                    },
                 )
             )
         }
@@ -498,11 +503,13 @@ class MainActivity : ComponentActivity(), IReporter {
         val saved = prefs().getString(PREF_SU_MANAGER, null)
         state.suManagerPkg = null
         state.suManagerLabel = null
+        state.suManagerIcon = null
         if (saved != null) {
             val match = suManagers.firstOrNull { it.packageName == saved }
             if (match != null) {
                 state.suManagerPkg = match.packageName
                 state.suManagerLabel = match.label
+                state.suManagerIcon = match.icon
             } else {
                 prefs().edit().remove(PREF_SU_MANAGER).apply()
             }
@@ -513,6 +520,7 @@ class MainActivity : ComponentActivity(), IReporter {
         prefs().edit().putString(PREF_SU_MANAGER, entry.packageName).apply()
         state.suManagerPkg = entry.packageName
         state.suManagerLabel = entry.label
+        state.suManagerIcon = entry.icon
     }
 
     private fun ensureQueryAllPackages() {
