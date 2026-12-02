@@ -73,7 +73,7 @@ public class BootReceiver extends BroadcastReceiver implements IReporter {
             } finally {
                 wl.release();
             }
-            if (!ok) {            if (!ok) {
+            if (!ok) {
                 Log.i(TAG, "boot: failed - disabling autorun interlock");
                 context.getPackageManager().setComponentEnabledSetting(
                         new ComponentName(context, BootReceiver.class),
