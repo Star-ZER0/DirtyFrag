@@ -123,6 +123,7 @@ fun StatusButton(
                 Icon(
                     imageVector = statusGlyph(state),
                     contentDescription = null,
+                    tint = statusContent,
                     modifier = Modifier.size(ButtonDefaults.IconSize),
                 )
                 Column(
@@ -132,12 +133,14 @@ fun StatusButton(
                     Text(
                         text = statusTitle(state),
                         style = MaterialTheme.typography.labelLarge,
+                        color = statusContent,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = statusSubtitle(state),
                         style = MaterialTheme.typography.labelSmall,
+                        color = statusContent,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
