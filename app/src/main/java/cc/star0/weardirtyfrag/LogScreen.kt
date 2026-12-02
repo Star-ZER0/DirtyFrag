@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -81,18 +80,6 @@ fun LogScreen(
 
     ScreenScaffold(
         scrollState = listState,
-        edgeButton = {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier.size(EdgeButtonSize),
-            ) {
-                Icon(
-                    Icons.Filled.Close,
-                    contentDescription = stringResource(android.R.string.cancel),
-                    Modifier.size(EdgeIconSize),
-                )
-            }
-        },
     ) { contentPadding ->
         Box(
             modifier = modifier
@@ -299,8 +286,6 @@ data class LogLine(
     val header: Boolean,
 )
 
-private val EdgeButtonSize = 40.dp
-private val EdgeIconSize = 20.dp
 private val IconSize = 36.dp
 private val InnerIconSize = 20.dp
 private val ScrollButtonSize = 48.dp
