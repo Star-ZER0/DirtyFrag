@@ -6,6 +6,8 @@ package cc.star0.weardirtyfrag
 
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberOverscrollEffect
@@ -19,13 +21,17 @@ import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.Card
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.EdgeButtonSize
 import androidx.wear.compose.material3.Icon
@@ -52,6 +58,7 @@ fun RootScreen(
     onRun: () -> Unit,
     onPickSuManager: () -> Unit,
     onOpenMenu: @Suppress("UNUSED_PARAMETER") () -> Unit,
+    onOpenLog: () -> Unit,
     onAutorunChange: (Boolean) -> Unit,
     onAutoRebootChange: (Boolean) -> Unit,
     onModulesChange: (Boolean) -> Unit,
@@ -240,6 +247,35 @@ fun RootScreen(
                         transformation = SurfaceTransformation(transformationSpec),
                         modifier = listItem(transformationSpec, minListPadding = true),
                     )
+                }
+                if (state.advancedLog) {
+                    item {
+                        Card(
+                            onClick = onOpenLog,
+                            transformation = SurfaceTransformation(transformationSpec),
+                            modifier = listItem(transformationSpec, minListPadding = true),
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = stringResource(R.string.advanced_log),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                state.logLines.takeLast(5).forEach { line ->
+                                    Text(
+                                        text = line.text,
+                                        color = if (line.header) MaterialTheme.colorScheme.onSurface
+                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodyExtraSmall,
+                                        fontFamily = FontFamily.Monospace,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

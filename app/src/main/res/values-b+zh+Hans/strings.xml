@@ -27,6 +27,7 @@
     <string name="running">提权中</string>
     <string name="rooted">已提权</string>
     <string name="save_log">将日志保存到下载目录</string>
+    <string name="share_log">分享日志</string>
     <string name="progress_waiting">等待开始</string>
     <string name="progress_verification">验证</string>
     <string name="progress_verified">已验证</string>

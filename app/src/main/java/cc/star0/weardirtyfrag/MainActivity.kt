@@ -89,7 +89,8 @@ class MainActivity : ComponentActivity(), IReporter {
         when {
             showLogScreen -> LogScreen(
                 lines = state.logLines,
-                onShare = { shareLog() },
+                onSave = { saveLogToDownloads() },
+                onShare = { shareLogText() },
                 onBack = { showLogScreen = false },
             )
             showRunScreen -> RunScreen(state)
@@ -98,6 +99,7 @@ class MainActivity : ComponentActivity(), IReporter {
                 onRun = { onRunClicked() },
                 onPickSuManager = { showSuManagerDialog = true },
                 onOpenMenu = { showMenuDialog = true },
+                onOpenLog = { showLogScreen = true },
                 onAutorunChange = { checked ->
                     state.autorun = checked
                     prefs().edit().putBoolean(PREF_AUTORUN_EXPERT_HINT, checked).apply()
@@ -359,7 +361,7 @@ class MainActivity : ComponentActivity(), IReporter {
             .replace(raw) { m -> m.value.lowercase() }
     }
 
-    private fun shareLog() {
+    private fun saveLogToDownloads() {
         val log = if (logBuffer.isNotEmpty()) logBuffer.toString() else readLastLog()
         if (log.isBlank()) return
         try {
@@ -376,6 +378,21 @@ class MainActivity : ComponentActivity(), IReporter {
             startActivity(Intent(DownloadManager_ACTION_VIEW_DOWNLOADS))
         } catch (e: Exception) {
             Log.e(TAG, "save log failed", e)
+        }
+    }
+
+    private fun shareLogText() {
+        val log = if (logBuffer.isNotEmpty()) logBuffer.toString() else readLastLog()
+        if (log.isBlank()) return
+        try {
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, "dirtyfrag_log.txt")
+                putExtra(Intent.EXTRA_TEXT, log)
+            }
+            startActivity(Intent.createChooser(send, getString(R.string.share_log)))
+        } catch (e: Exception) {
+            Log.e(TAG, "share log failed", e)
         }
     }
 

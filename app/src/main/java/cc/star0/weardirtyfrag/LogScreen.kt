@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.Composable
@@ -34,7 +35,8 @@ import androidx.wear.compose.material3.Text
 
 /**
  * Log screen (old logWindow + btnShareLog): monospace log lines on a
- * scrollable column, share button pinned at top, back button at the edge.
+ * scrollable column, save + share buttons pinned at top, back button at the
+ * edge.
  *
  * Headers (=== lines) render bold in onSurface; body lines in onSurfaceVariant.
  * The fade is a bottom brush overlay (old BottomFadeView).
@@ -42,6 +44,7 @@ import androidx.wear.compose.material3.Text
 @Composable
 fun LogScreen(
     lines: List<LogLine>,
+    onSave: () -> Unit,
     onShare: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -114,12 +117,22 @@ fun LogScreen(
                     .padding(6.dp),
             ) {
                 IconButton(
+                    onClick = onSave,
+                    modifier = Modifier.size(IconSize),
+                ) {
+                    Icon(
+                        Icons.Filled.Save,
+                        contentDescription = stringResource(R.string.save_log),
+                        Modifier.size(InnerIconSize),
+                    )
+                }
+                IconButton(
                     onClick = onShare,
                     modifier = Modifier.size(IconSize),
                 ) {
                     Icon(
                         Icons.Filled.Share,
-                        contentDescription = stringResource(R.string.save_log),
+                        contentDescription = stringResource(R.string.share_log),
                         Modifier.size(InnerIconSize),
                     )
                 }
