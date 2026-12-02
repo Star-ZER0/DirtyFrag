@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -29,7 +30,6 @@ import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.CircularProgressIndicatorDefaults
 import androidx.wear.compose.material3.FilledIconButton
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.IconButton
 import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ProgressIndicatorDefaults
@@ -43,7 +43,7 @@ import androidx.wear.compose.material3.Text
  * Run screen. The segmented ring (one segment per escalation step, see
  * [UiState.RUN_STEPS]) covers the whole screen; the title (escalating /
  * escalated / escalation failed), the step counter and the live log tape are
- * a layer UNDER it, centered in the ring's hollow middle, and the button
+ * a layer UNDER it, slightly above the ring's center, and the button
  * slot (an indeterminate spinner while the run lasts, the outcome buttons
  * confirm + open SU manager, or a red close, once it ends) sits at the
  * bottom edge - all overlaid, never stacked below the ring. The ring stays
@@ -73,9 +73,20 @@ fun RunScreen(
             .background(MaterialTheme.colorScheme.background)
             .padding(CircularProgressIndicatorDefaults.FullScreenPadding),
     ) {
-        // Layer under the ring: title, step counter and log tape, centered.
+        // Keep the ring behind labels and controls so its lower arc cannot
+        // cover the outcome buttons.
+        SegmentedCircularProgressIndicator(
+            segmentCount = UiState.RUN_STEPS,
+            segmentValue = { it < state.runStep },
+            colors = ringColors,
+            enabled = true,
+            modifier = Modifier.fillMaxSize(),
+        )
+        // Content layer above the ring: title, step counter and live log.
         Column(
-            modifier = Modifier.align(Alignment.Center),
+            modifier = Modifier
+                .align(Alignment.Center)
+                .offset(y = (-12).dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -104,7 +115,13 @@ fun RunScreen(
                 modifier = Modifier.align(Alignment.BottomCenter),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                IconButton(onClick = onBack) {
+                FilledIconButton(
+                    onClick = onBack,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = RunSuccessGreen,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                ) {
                     Icon(
                         Icons.Filled.Check,
                         contentDescription = stringResource(R.string.progress_verified),
@@ -135,15 +152,6 @@ fun RunScreen(
                 )
             }
         }
-        // The ring draws LAST, so it sits on top of both layers and covers
-        // the full screen.
-        SegmentedCircularProgressIndicator(
-            segmentCount = UiState.RUN_STEPS,
-            segmentValue = { it < state.runStep },
-            colors = ringColors,
-            enabled = true,
-            modifier = Modifier.fillMaxSize(),
-        )
     }
 }
 
