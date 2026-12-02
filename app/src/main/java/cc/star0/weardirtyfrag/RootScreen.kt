@@ -39,7 +39,6 @@ import androidx.wear.compose.material3.EdgeButtonSize
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ListHeaderDefaults
-import androidx.wear.compose.material3.ListSubHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
@@ -131,19 +130,6 @@ fun RootScreen(
                         transformation = SurfaceTransformation(transformationSpec),
                         modifier = listItem(transformationSpec, minListPadding = true),
                     )
-                }
-                item {
-                    ListSubHeader(
-                        modifier = Modifier
-                            .minimumVerticalContentPadding(
-                                ListHeaderDefaults.minimumTopListContentPadding,
-                                ListHeaderDefaults.minimumBottomListContentPadding,
-                            )
-                            .transformedHeight(this, transformationSpec),
-                        transformation = SurfaceTransformation(transformationSpec),
-                    ) {
-                        Text(stringResource(R.string.settings_section))
-                    }
                 }
                 item {
                     Button(
@@ -256,19 +242,6 @@ fun RootScreen(
                                 modifier = listItem(transformationSpec, minListPadding = true),
                             )
                         }
-                    }
-                }
-                item {
-                    ListSubHeader(
-                        modifier = Modifier
-                            .minimumVerticalContentPadding(
-                                ListHeaderDefaults.minimumTopListContentPadding,
-                                ListHeaderDefaults.minimumBottomListContentPadding,
-                            )
-                            .transformedHeight(this, transformationSpec),
-                        transformation = SurfaceTransformation(transformationSpec),
-                    ) {
-                        Text(stringResource(R.string.activity_section))
                     }
                 }
                 item {

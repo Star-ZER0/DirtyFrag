@@ -19,8 +19,6 @@
     <string name="modules_enabled">Enabled - modules on next reroot</string>
     <string name="modules_disabled">Disabled - no modules on reroot</string>
     <string name="last_run_log">Last run log</string>
-    <string name="settings_section">Settings</string>
-    <string name="activity_section">Recent activity</string>
 
     <!-- Run controls and progress -->
     <string name="run_exploit">Run exploit</string>
