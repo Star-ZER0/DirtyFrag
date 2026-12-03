@@ -27,9 +27,8 @@ final class RunLog {
     private RunLog() {}
 
     /** Rotate older logs and start a fresh current log before a new attempt. */
-    static synchronized void beginRun(Context context) {
+    static synchronized boolean beginRun(Context context) {
         File directory = logDirectory(context);
-        migrateLegacyLog(directory);
         for (int index = MAX_LOGS - 1; index >= 1; index--) {
             File source = fileForIndex(directory, index - 1);
             File destination = fileForIndex(directory, index);
@@ -41,13 +40,17 @@ final class RunLog {
                             StandardCopyOption.REPLACE_EXISTING);
                 } catch (IOException e) {
                     Log.e(TAG, "rotate run log failed: " + source.getName(), e);
+                    return false;
                 }
             }
         }
+        migrateLegacyLog(directory, true);
         try (FileOutputStream output = new FileOutputStream(fileForIndex(directory, 0), false)) {
             output.getFD().sync();
+            return true;
         } catch (IOException e) {
             Log.e(TAG, "start run log failed", e);
+            return false;
         }
     }
 
@@ -75,7 +78,7 @@ final class RunLog {
 
     static synchronized List<String> recentFileNames(Context context) {
         File directory = logDirectory(context);
-        migrateLegacyLog(directory);
+        migrateLegacyLog(directory, false);
         List<String> names = new ArrayList<>();
         for (int index = 0; index < MAX_LOGS; index++) {
             File file = fileForIndex(directory, index);
@@ -109,7 +112,7 @@ final class RunLog {
         return new File(directory, name);
     }
 
-    private static void migrateLegacyLog(File directory) {
+    private static void migrateLegacyLog(File directory, boolean startingNewRun) {
         File legacy = new File(directory, LEGACY_FILE_NAME);
         File current = fileForIndex(directory, 0);
         if (!legacy.isFile()) return;
@@ -117,18 +120,27 @@ final class RunLog {
             legacy.delete();
             return;
         }
-        if (current.exists()) {
-            legacy.delete();
-            return;
-        }
-        for (int index = 1; index < MAX_LOGS; index++) {
-            if (fileForIndex(directory, index).exists()) {
-                legacy.delete();
-                return;
+        File destination = null;
+        if (!startingNewRun && !current.exists()) {
+            destination = current;
+        } else {
+            int firstIndex = startingNewRun ? 1 : MAX_LOGS - 1;
+            int endIndex = startingNewRun ? MAX_LOGS : 0;
+            int step = startingNewRun ? 1 : -1;
+            for (int index = firstIndex; index != endIndex; index += step) {
+                File candidate = fileForIndex(directory, index);
+                if (!candidate.exists()) {
+                    destination = candidate;
+                    break;
+                }
             }
         }
+        if (destination == null) {
+            Log.w(TAG, "legacy run log exceeds retention; keeping it: " + legacy.getName());
+            return;
+        }
         try {
-            Files.move(legacy.toPath(), current.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            Files.move(legacy.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             Log.e(TAG, "migrate legacy run log failed", e);
         }

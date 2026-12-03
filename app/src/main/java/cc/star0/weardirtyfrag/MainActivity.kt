@@ -186,7 +186,7 @@ class MainActivity : ComponentActivity() {
                         navController.popBackStack()
                     },
                     onCopied = {
-                        Toast.makeText(this, R.string.log_copied, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@MainActivity, R.string.log_copied, Toast.LENGTH_SHORT).show()
                     },
                     onSave = { saveLogToDownloads() },
                     onExport = { shareLogText() },
@@ -223,11 +223,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun startRun() {
+        if (!RunLog.beginRun(this)) {
+            Toast.makeText(this, R.string.log_prepare_failed, Toast.LENGTH_LONG).show()
+            return
+        }
         state.running = true
         state.failed = false
         state.runStep = 0
         state.logLines = listOf(LogLine(LOG_HEADER, true))
-        RunLog.beginRun(this)
         RunLog.append(this, LOG_HEADER)
         state.selectedLogFileName = RunLog.CURRENT_FILE_NAME
         state.lastRunLines = parseRunLog(RunLog.CURRENT_FILE_NAME)

@@ -126,7 +126,7 @@ fun LogMenuScreen(
                         modifier = listItem(transformationSpec, minListPadding = true),
                         transformation = SurfaceTransformation(transformationSpec),
                     ) {
-                        Text(stringResource(R.string.export_log), maxLines = 1)
+                        Text(stringResource(R.string.share_log), maxLines = 1)
                     }
                 }
             }

@@ -35,6 +35,7 @@
     <string name="log_copied">已复制日志</string>
     <string name="log_saved">已保存日志</string>
     <string name="log_sharing">正在分享</string>
+    <string name="log_prepare_failed">无法准备运行日志</string>
     <string name="scroll_to_bottom">滚动到底部</string>
     <string name="scroll_to_top">滚动到顶部</string>
     <string name="progress_verification">验证</string>

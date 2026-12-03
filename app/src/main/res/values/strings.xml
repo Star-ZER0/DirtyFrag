@@ -37,6 +37,7 @@
     <string name="log_copied">Log copied</string>
     <string name="log_saved">Log saved</string>
     <string name="log_sharing">Sharing log</string>
+    <string name="log_prepare_failed">Could not prepare run log</string>
     <string name="scroll_to_bottom">Scroll to bottom</string>
     <string name="scroll_to_top">Scroll to top</string>
     <string name="progress_verification">Verification</string>
