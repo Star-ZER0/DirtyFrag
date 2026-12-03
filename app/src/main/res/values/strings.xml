@@ -9,6 +9,7 @@
     <!-- Manager and settings cards -->
     <string name="su_manager">SU Manager</string>
     <string name="su_manager_required">Select a manager</string>
+    <string name="su_manager_missing_permission">Missing permission to read the app list</string>
     <string name="su_manager_selected">"%1$s  (%2$s)"</string>
     <string name="su_manager_not_found">No app with libksud.so found</string>
     <string name="autorun">Autorun</string>
@@ -19,6 +20,7 @@
     <string name="modules_enabled">Enabled - modules on next reroot</string>
     <string name="modules_disabled">Disabled - no modules on reroot</string>
     <string name="last_run_log">Last run log</string>
+    <string name="no_logs">No logs yet</string>
 
     <!-- Run controls and progress -->
     <string name="run_exploit">Run exploit</string>
@@ -30,6 +32,11 @@
     <string name="log_menu">Log menu</string>
     <string name="back">Back</string>
     <string name="export_log">Export log</string>
+    <string name="select_log">Select log</string>
+    <string name="select_recent_log">Recent run logs</string>
+    <string name="log_copied">Log copied</string>
+    <string name="log_saved">Log saved</string>
+    <string name="log_sharing">Sharing log</string>
     <string name="scroll_to_bottom">Scroll to bottom</string>
     <string name="scroll_to_top">Scroll to top</string>
     <string name="progress_verification">Verification</string>
@@ -49,6 +56,9 @@
     <string name="status_supported_sub">Supported kernel - long-press to escalate</string>
     <string name="status_unsupported_sub">Unsupported kernel - long-press to try anyway</string>
     <string name="status_reboot_reason">Entry spent for this boot - reboot to run again</string>
+    <string name="status_permission_action">Action required</string>
+    <string name="status_permission_missing">Missing required permission: %1$s</string>
+    <string name="permission_read_app_list">read app list</string>
 
 
     <!-- On-screen log headings and common diagnostic messages -->

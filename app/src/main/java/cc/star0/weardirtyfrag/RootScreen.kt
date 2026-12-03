@@ -63,6 +63,7 @@ fun RootScreen(
     onPickSuManager: () -> Unit,
     onOpenMenu: @Suppress("UNUSED_PARAMETER") () -> Unit,
     onOpenLog: () -> Unit,
+    onRequestPackageVisibility: () -> Unit,
     onExpertModeChange: (Boolean) -> Unit,
     onAutorunChange: (Boolean) -> Unit,
     onAutoRebootChange: (Boolean) -> Unit,
@@ -129,6 +130,7 @@ fun RootScreen(
                         state = state,
                         onRunConfirmed = onRunConfirmed,
                         onOpenManager = onOpenManager,
+                        onRequestPackageVisibility = onRequestPackageVisibility,
                         transformation = SurfaceTransformation(transformationSpec),
                         modifier = listItem(transformationSpec, minListPadding = true),
                     )
@@ -247,31 +249,21 @@ fun RootScreen(
                     }
                 }
                 item {
-                    Card(
-                        onClick = onOpenLog,
-                        transformation = SurfaceTransformation(transformationSpec),
-                        modifier = listItem(transformationSpec, minListPadding = true),
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = stringResource(R.string.last_run_log),
-                                style = MaterialTheme.typography.labelMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            (if (state.logLines.size > 1) state.logLines else state.lastRunLines)
-                                .takeLast(5)
-                                .forEach { line ->
-                                    Text(
-                                        text = line.text,
-                                        color = if (line.header) MaterialTheme.colorScheme.onSurface
-                                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.bodyExtraSmall,
-                                        fontFamily = FontFamily.Monospace,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
+                    val hasLogs = state.availableLogFileNames.isNotEmpty()
+                    if (hasLogs) {
+                        Card(
+                            onClick = onOpenLog,
+                            transformation = SurfaceTransformation(transformationSpec),
+                            modifier = listItem(transformationSpec, minListPadding = true),
+                        ) {
+                            LastRunLogContent(state)
+                        }
+                    } else {
+                        Card(
+                            transformation = SurfaceTransformation(transformationSpec),
+                            modifier = listItem(transformationSpec, minListPadding = true),
+                        ) {
+                            LastRunLogContent(state)
                         }
                     }
                 }
@@ -297,10 +289,46 @@ fun RootScreen(
 
 @Composable
 private fun suManagerSubtitle(state: UiState): String {
+    if (!state.hasPackageVisibility) {
+        return stringResource(R.string.su_manager_missing_permission)
+    }
     val label = state.suManagerLabel
     return if (label != null) {
         stringResource(R.string.su_manager_selected, label, state.suManagerPkg ?: "")
     } else {
         stringResource(R.string.su_manager_required)
+    }
+}
+
+@Composable
+private fun LastRunLogContent(state: UiState) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = stringResource(R.string.last_run_log),
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (state.lastRunLines.isEmpty()) {
+            Text(
+                text = stringResource(R.string.no_logs),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyExtraSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        } else {
+            state.lastRunLines.takeLast(5).forEach { line ->
+                Text(
+                    text = line.text,
+                    color = if (line.header) MaterialTheme.colorScheme.onSurface
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyExtraSmall,
+                    fontFamily = FontFamily.Monospace,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
     }
 }

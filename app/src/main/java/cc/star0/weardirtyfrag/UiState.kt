@@ -27,6 +27,7 @@ class UiState {
     var modulesEnabled by mutableStateOf(true)
     var expertMode by mutableStateOf(false)
     var bootReceiverEnabled by mutableStateOf(false)
+    var hasPackageVisibility by mutableStateOf(false)
 
     // SU manager picker.
     var suManagerPkg by mutableStateOf<String?>(null)
@@ -57,17 +58,19 @@ class UiState {
 
     /** EdgeButton enabled: su manager chosen, not failed, not already hooked. */
     val runEnabled: Boolean
-        get() = suManagerPkg != null && !failed && !hookedNoRoot && !rooted && !running
+        get() = hasPackageVisibility && suManagerPkg != null && !failed && !hookedNoRoot &&
+            !rooted && !running
 
     // Fine-grained run progress: one ring segment per escalation step,
     // advanced by driveProgress (see MainActivity).
     var exploitPhase by mutableStateOf("")
 
-    // Log window: logLines is the live run, lastRunLines is what was parsed
-    // out of last_run.log at startup (shown on the root screen and in the
-    // log screen when nothing is running).
+    // Log window: logLines is the live run and lastRunLines is the latest saved run.
     var logLines by mutableStateOf(listOf<LogLine>())
     var lastRunLines by mutableStateOf(listOf<LogLine>())
+    var availableLogFileNames by mutableStateOf(listOf<String>())
+    var selectedLogFileName by mutableStateOf<String?>(null)
+    var selectedLogLines by mutableStateOf(listOf<LogLine>())
 }
 
 /**

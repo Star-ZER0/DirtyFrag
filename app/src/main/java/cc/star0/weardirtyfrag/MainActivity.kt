@@ -48,11 +48,6 @@ class MainActivity : ComponentActivity() {
 
     private var state = UiState()
 
-    private val logBuffer = StringBuilder()
-
-    private var lastLogFile: File? = null
-
-
     private var suManagers by mutableStateOf(listOf<SuManagerEntry>())
 
     private var showSuManagerDialog by mutableStateOf(false)
@@ -63,8 +58,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         deCtx = createDeviceProtectedStorageContext()
 
-        lastLogFile = File(deCtx!!.filesDir, "last_run.log")
-        state.lastRunLines = parseLastRunLog()
         ensureQueryAllPackages()
         loadSuManagers()
         loadPrefs()
@@ -81,6 +74,15 @@ class MainActivity : ComponentActivity() {
                     RootNavHost()
                 }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (deCtx != null) {
+            val hadVisibility = state.hasPackageVisibility
+            state.hasPackageVisibility = hasPackageVisibility()
+            if (state.hasPackageVisibility && !hadVisibility) loadSuManagers()
         }
     }
 
@@ -144,9 +146,13 @@ class MainActivity : ComponentActivity() {
                     state = state,
                     onRunConfirmed = { startRun() },
                     onOpenManager = { openSuManager() },
-                    onPickSuManager = { showSuManagerDialog = true },
+                    onPickSuManager = {
+                        if (state.hasPackageVisibility) showSuManagerDialog = true
+                        else requestPackageVisibility()
+                    },
                     onOpenMenu = { showMenuDialog = true },
-                    onOpenLog = { navController.navigate("log") },
+                    onOpenLog = { openLatestLog { navController.navigate("log") } },
+                    onRequestPackageVisibility = { requestPackageVisibility() },
                     onExpertModeChange = { checked ->
                         state.expertMode = checked
                         prefs().edit().putBoolean(PREF_EXPERT_MODE, checked).apply()
@@ -166,13 +172,22 @@ class MainActivity : ComponentActivity() {
             }
             composable("log") {
                 LogScreen(
-                    lines = if (state.logLines.size > 1) state.logLines else state.lastRunLines,
+                    lines = state.selectedLogLines,
                     onOpenMenu = { navController.navigate("logMenu") },
                 )
             }
             composable("logMenu") {
                 LogMenuScreen(
-                    lines = if (state.logLines.size > 1) state.logLines else state.lastRunLines,
+                    lines = state.selectedLogLines,
+                    rawText = selectedLogText(),
+                    logFileNames = state.availableLogFileNames,
+                    onSelectLog = { fileName ->
+                        selectLog(fileName)
+                        navController.popBackStack()
+                    },
+                    onCopied = {
+                        Toast.makeText(this, R.string.log_copied, Toast.LENGTH_SHORT).show()
+                    },
                     onSave = { saveLogToDownloads() },
                     onExport = { shareLogText() },
                 )
@@ -212,10 +227,12 @@ class MainActivity : ComponentActivity() {
         state.failed = false
         state.runStep = 0
         state.logLines = listOf(LogLine(LOG_HEADER, true))
-        logBuffer.setLength(0)
-        RunLog.reset(this)
+        RunLog.beginRun(this)
         RunLog.append(this, LOG_HEADER)
-        logBuffer.append(LOG_HEADER).append('\n')
+        state.selectedLogFileName = RunLog.CURRENT_FILE_NAME
+        state.lastRunLines = parseRunLog(RunLog.CURRENT_FILE_NAME)
+        refreshRunLogs()
+        state.selectedLogLines = state.lastRunLines
         prefs().edit().putInt(PREF_LOG_BOOT_COUNT, bootCount()).apply()
         prefs().edit().putBoolean(PREF_LAST_RUN_SUCCESS, false).apply()
         showRunScreen = true
@@ -248,6 +265,11 @@ class MainActivity : ComponentActivity() {
         state.rooted = rooted
         state.hookedNoRoot = !rooted && RootState.hooked()
         state.failed = !rooted && !RootState.hooked()
+        refreshRunLogs()
+        state.lastRunLines = parseRunLog(RunLog.CURRENT_FILE_NAME)
+        if (state.selectedLogFileName == RunLog.CURRENT_FILE_NAME) {
+            state.selectedLogLines = state.lastRunLines
+        }
         // The run screen stays open (its own back/confirm buttons close it).
     }
 
@@ -259,8 +281,6 @@ class MainActivity : ComponentActivity() {
      * appends the display-worthy lines to the log window.
      */
     private fun onReportText(msg: String) {
-        logBuffer.append(msg)
-        if (!msg.endsWith("\n")) logBuffer.append('\n')
         msg.split("\n").forEach { line -> driveProgress(line.trim()) }
         msg.split("\n")
             .map { it.trim() }
@@ -320,9 +340,8 @@ class MainActivity : ComponentActivity() {
 
     private fun appendLog(line: String) {
         val isHeader = isHeader(line)
-        // The window shows the localized line (same as the old View UI);
-        // logBuffer keeps the raw English for sharing. The separate run process
-        // persists every report chunk immediately, including lines hidden here.
+        // The window shows localized lines while the separate run process keeps
+        // the complete raw report stream on device-protected storage.
         state.logLines = state.logLines + LogLine(localizeLogLine(line), isHeader)
     }
 
@@ -352,12 +371,23 @@ class MainActivity : ComponentActivity() {
         }
 
     private fun restoreLastLog() {
-        val f = lastLogFile ?: return
-        if (!f.exists()) return
+        refreshRunLogs()
+        var latestFileName = state.availableLogFileNames.firstOrNull()
+        if (latestFileName == null) {
+            state.lastRunLines = emptyList()
+            state.logLines = emptyList()
+            state.selectedLogFileName = null
+            state.selectedLogLines = emptyList()
+            return
+        }
         val savedBoot = prefs().getInt(PREF_LOG_BOOT_COUNT, -1)
         if (savedBoot != bootCount()) {
             try {
-                RunLog.append(this, "=== log preserved from a previous boot (device restarted mid-run) ===")
+                RunLog.append(
+                    this,
+                    latestFileName,
+                    "=== log preserved from a previous boot (device restarted mid-run) ===",
+                )
             } catch (e: Exception) {
                 Log.e(TAG, "append preserved marker failed", e)
             }
@@ -365,37 +395,29 @@ class MainActivity : ComponentActivity() {
                 .putInt(PREF_LOG_BOOT_COUNT, bootCount())
                 .putBoolean(PREF_LAST_RUN_SUCCESS, false)
                 .apply()
+            refreshRunLogs()
+            latestFileName = state.availableLogFileNames.firstOrNull() ?: latestFileName
         }
         try {
-            val normalized = readLastLog()
-            appendLog(LOG_HEADER)
-            normalized.split("\n").forEach { line ->
-                val t = line.trim()
-                if (t.isEmpty() || t == "LAST RUN" || t == "EXPLOIT SUCCESS" ||
-                    t == LOG_HEADER && state.logLines.isNotEmpty()
-                ) return@forEach
-                appendLog(t)
-            }
+            val parsed = parseRunLog(latestFileName)
+            state.lastRunLines = parsed
+            state.logLines = parsed
+            state.selectedLogFileName = latestFileName
+            state.selectedLogLines = parsed
         } catch (e: Exception) {
-            Log.e(TAG, "read last log failed", e)
+            Log.e(TAG, "restore latest run log failed", e)
         }
     }
 
-    private fun readLastLog(): String {
-        val raw = lastLogFile?.readText()?.trim().orEmpty()
+    private fun readRunLog(fileName: String): String {
+        val raw = RunLog.read(this, fileName).trim()
         return Regex("(===\\s*exploit\\s+(?:success|failed[^=]*)\\s*===)")
             .replace(raw) { m -> m.value.lowercase() }
     }
 
-    /**
-     * The persisted last_run.log parsed into display lines for the root
-     * screen card and the log screen (used when no run is live).
-     */
-    private fun parseLastRunLog(): List<LogLine> {
-        val f = lastLogFile ?: return emptyList()
-        if (!f.exists()) return emptyList()
+    private fun parseRunLog(fileName: String): List<LogLine> {
         return try {
-            readLastLog().split("\n").mapNotNull { line ->
+            readRunLog(fileName).split("\n").mapNotNull { line ->
                 val t = line.trim()
                 when {
                     t.isEmpty() || t == "LAST RUN" || t == "EXPLOIT SUCCESS" -> null
@@ -403,17 +425,43 @@ class MainActivity : ComponentActivity() {
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "parse last log failed", e)
+            Log.e(TAG, "parse run log failed: $fileName", e)
             emptyList()
         }
     }
 
+    private fun refreshRunLogs() {
+        state.availableLogFileNames = RunLog.recentFileNames(this)
+        if (state.selectedLogFileName !in state.availableLogFileNames) {
+            state.selectedLogFileName = state.availableLogFileNames.firstOrNull()
+        }
+    }
+
+    private fun openLatestLog(openPage: () -> Unit) {
+        refreshRunLogs()
+        val latest = state.availableLogFileNames.firstOrNull() ?: return
+        selectLog(latest)
+        openPage()
+    }
+
+    private fun selectLog(fileName: String) {
+        if (fileName !in state.availableLogFileNames) return
+        state.selectedLogFileName = fileName
+        state.selectedLogLines = parseRunLog(fileName)
+    }
+
+    private fun selectedLogText(): String =
+        state.selectedLogFileName?.let { RunLog.read(this, it) }.orEmpty()
+
     private fun saveLogToDownloads() {
-        val log = if (logBuffer.isNotEmpty()) logBuffer.toString() else readLastLog()
+        val log = selectedLogText()
         if (log.isBlank()) return
         try {
             val values = android.content.ContentValues().apply {
-                put(android.provider.MediaStore.Downloads.DISPLAY_NAME, "dirtyfrag_log.txt")
+                put(
+                    android.provider.MediaStore.Downloads.DISPLAY_NAME,
+                    state.selectedLogFileName ?: RunLog.CURRENT_FILE_NAME,
+                )
                 put(android.provider.MediaStore.Downloads.MIME_TYPE, "text/plain")
             }
             val uri = contentResolver.insert(
@@ -422,6 +470,7 @@ class MainActivity : ComponentActivity() {
             contentResolver.openOutputStream(uri)?.use { out ->
                 out.write(log.toByteArray(Charsets.UTF_8))
             }
+            Toast.makeText(this, R.string.log_saved, Toast.LENGTH_SHORT).show()
             startActivity(Intent(DownloadManager_ACTION_VIEW_DOWNLOADS))
         } catch (e: Exception) {
             Log.e(TAG, "save log failed", e)
@@ -429,12 +478,16 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun shareLogText() {
-        val log = if (logBuffer.isNotEmpty()) logBuffer.toString() else readLastLog()
+        val log = selectedLogText()
         if (log.isBlank()) return
         try {
+            Toast.makeText(this, R.string.log_sharing, Toast.LENGTH_SHORT).show()
             val send = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_SUBJECT, "dirtyfrag_log.txt")
+                putExtra(
+                    Intent.EXTRA_SUBJECT,
+                    state.selectedLogFileName ?: RunLog.CURRENT_FILE_NAME,
+                )
                 putExtra(Intent.EXTRA_TEXT, log)
             }
             startActivity(Intent.createChooser(send, getString(R.string.share_log)))
@@ -550,6 +603,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun loadSuManagers() {
+        if (!state.hasPackageVisibility) {
+            suManagers = emptyList()
+            return
+        }
         suManagers = scanSuManagers(this)
         val saved = prefs().getString(PREF_SU_MANAGER, null)
         state.suManagerPkg = null
@@ -581,9 +638,19 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun ensureQueryAllPackages() {
-        if (!hasPackageVisibility()) {
-            requestPermissions(arrayOf(android.Manifest.permission.QUERY_ALL_PACKAGES), 1)
-        }
+        state.hasPackageVisibility = hasPackageVisibility()
+        if (!state.hasPackageVisibility) requestPackageVisibility()
+    }
+
+    private fun requestPackageVisibility() {
+        val required = arrayOf(android.Manifest.permission.QUERY_ALL_PACKAGES)
+        val missing = required.filter {
+            checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+        }.toTypedArray()
+        requestPermissions(
+            if (missing.isEmpty()) required else missing,
+            REQUEST_PACKAGE_VISIBILITY,
+        )
     }
 
     private fun hasPackageVisibility(): Boolean =
@@ -600,8 +667,14 @@ class MainActivity : ComponentActivity() {
         permissions: Array<String>,
         grantResults: IntArray,
     ) {
-        if (requestCode == 1 && !hasPackageVisibility()) {
-            Toast.makeText(this, R.string.query_all_packages_denied, Toast.LENGTH_LONG).show()
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_PACKAGE_VISIBILITY) {
+            state.hasPackageVisibility = hasPackageVisibility()
+            if (state.hasPackageVisibility) {
+                loadSuManagers()
+            } else {
+                Toast.makeText(this, R.string.query_all_packages_denied, Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -618,6 +691,7 @@ class MainActivity : ComponentActivity() {
         private const val PREF_AUTORUN_LEGACY = "autorun_expert_hint"
         private const val PREF_LAST_RUN_SUCCESS = "last_run_success"
         private const val PREF_LOG_BOOT_COUNT = "log_boot_count"
+        private const val REQUEST_PACKAGE_VISIBILITY = 1
         private const val LOG_HEADER = "SYSTEM"
         private val DownloadManager_ACTION_VIEW_DOWNLOADS =
             "android.app.DownloadManager.ACTION_VIEW_DOWNLOADS"

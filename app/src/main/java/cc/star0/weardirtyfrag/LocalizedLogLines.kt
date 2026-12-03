@@ -9,8 +9,8 @@ import android.content.Context
 /**
  * Log line localization — direct port of MainActivity.localizeLogLine() +
  * localizeFailureReason() from the View UI. English lines from
- * ExploitRunner/JNI are translated for the log window only; logBuffer keeps
- * the raw English (shareLog + last_run.log stay English for bug reports).
+ * ExploitRunner/JNI are translated for the log window only; RunLog keeps
+ * the raw English (sharing and saved files stay English for bug reports).
  */
 object LocalizedLogLines {
 

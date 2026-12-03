@@ -57,7 +57,8 @@ private const val HoldReleaseMillis = 180
  * - green check - rooted; the subtitle names the manager that owns root and
  *   a tap opens that manager app instead of running the exploit.
  * - accent info - this kernel is supported; hold to escalate.
- * - red bang - unsupported kernel, a failed run, or the spent exploit entry.
+ * - red bang - missing app-list visibility, unsupported kernel, a failed run,
+ *   or the spent exploit entry.
  * - red restart glyph - the hook mutex is one-shot per boot, so a reboot is
  *   the only way back to a runnable state (the subtitle says why).
  *
@@ -66,19 +67,24 @@ private const val HoldReleaseMillis = 180
  * run) when the sweep completes (with a haptic on completion) - a long
  * accidental press can't kick off a run, a half-held press changes nothing
  * on release, and a plain tap is a no-op (except when rooted, where a tap
- * opens the manager app). The card participates in the TransformingLazyColumn
- * scaling via [transformation] (pass the list's transformationSpec).
+ * opens the manager app, or when app-list visibility is missing, where it
+ * requests the required permission). The card participates in the
+ * TransformingLazyColumn scaling via [transformation].
  */
 @Composable
 fun StatusCard(
     state: UiState,
     onRunConfirmed: () -> Unit,
     onOpenManager: () -> Unit,
+    onRequestPackageVisibility: () -> Unit,
     modifier: Modifier = Modifier,
     transformation: SurfaceTransformation? = null,
 ) {
-    val red = !state.rooted && (state.hookedNoRoot || state.failed || !state.kernelSupported)
+    val permissionMissing = !state.hasPackageVisibility
+    val red = permissionMissing ||
+        (!state.rooted && (state.hookedNoRoot || state.failed || !state.kernelSupported))
     val statusBackground = when {
+        permissionMissing -> MaterialTheme.colorScheme.error
         state.rooted -> RunSuccessGreen
         red -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.primary
@@ -101,7 +107,12 @@ fun StatusCard(
         }
     }
     Card(
-        onClick = { if (state.rooted) onOpenManager() },
+        onClick = {
+            when {
+                permissionMissing -> onRequestPackageVisibility()
+                state.rooted -> onOpenManager()
+            }
+        },
         // Taps never run the exploit - only a completed hold does (rooted
         // taps open the manager app). Enabled keeps the ripple alive.
         enabled = true,
@@ -166,6 +177,7 @@ fun StatusCard(
 /** The circled glyph that names the state: check, info, restart or bang. */
 @Composable
 private fun statusGlyph(state: UiState): ImageVector = when {
+    !state.hasPackageVisibility -> Icons.Filled.Error
     state.rooted -> Icons.Filled.CheckCircle
     state.hookedNoRoot -> Icons.Filled.RestartAlt
     state.failed || !state.kernelSupported -> Icons.Filled.Error
@@ -174,6 +186,7 @@ private fun statusGlyph(state: UiState): ImageVector = when {
 
 @Composable
 private fun statusTitle(state: UiState): String = when {
+    !state.hasPackageVisibility -> stringResource(R.string.status_permission_action)
     state.rooted -> stringResource(R.string.rooted)
     state.hookedNoRoot -> stringResource(R.string.progress_reboot)
     state.failed -> stringResource(R.string.progress_failure)
@@ -185,6 +198,10 @@ private fun statusTitle(state: UiState): String = when {
 /** The explainer line under the title; every state gets one. */
 @Composable
 private fun statusSubtitle(state: UiState): String = when {
+    !state.hasPackageVisibility -> stringResource(
+        R.string.status_permission_missing,
+        stringResource(R.string.permission_read_app_list),
+    )
     state.rooted -> stringResource(
         R.string.status_rooted_manager,
         state.suManagerLabel ?: state.suManagerPkg ?: stringResource(R.string.status_manager_unknown),
