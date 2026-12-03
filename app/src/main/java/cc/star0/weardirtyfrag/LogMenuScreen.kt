@@ -6,7 +6,6 @@ package cc.star0.weardirtyfrag
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Description
@@ -24,9 +23,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.AlertDialog
-import androidx.wear.compose.material3.FilledIconButton
+import androidx.wear.compose.material3.AlertDialogDefaults
+import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ScreenScaffold
@@ -38,7 +37,8 @@ import androidx.wear.compose.material3.lazy.rememberTransformationSpec
  * Secondary log menu page (replaces the old swipe overlay): log selection,
  * copy, save and export stacked top to bottom in a [TransformingLazyColumn]
  * using muted, non-accent [FilledTonalButton]s. Picking a file marks it as a
- * pending choice; the dialog's back and check buttons cancel or confirm it.
+ * pending choice; the dialog's standard dismiss and confirm actions cancel or
+ * confirm it.
  * Opened from the log screen's top spacer; system back returns to that screen.
  */
 @Composable
@@ -145,29 +145,17 @@ fun LogMenuScreen(
         transformationSpec = transformationSpec,
         title = { Text(stringResource(R.string.select_recent_log)) },
         confirmButton = {
-            FilledIconButton(
+            AlertDialogDefaults.ConfirmButton(
                 onClick = {
                     val selected = pendingLogFileName
                         ?.takeIf { it in logFileNames }
                     showLogPicker = false
                     selected?.let(onSelectLog)
                 },
-            ) {
-                Icon(
-                    Icons.Filled.Check,
-                    contentDescription = stringResource(R.string.confirm_log_selection),
-                    Modifier.size(InnerIconSize),
-                )
-            }
+            )
         },
         dismissButton = {
-            FilledIconButton(onClick = { showLogPicker = false }) {
-                Icon(
-                    Icons.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.cancel_log_selection),
-                    Modifier.size(InnerIconSize),
-                )
-            }
+            AlertDialogDefaults.DismissButton(onClick = { showLogPicker = false })
         },
     ) {
         items(logFileNames.size) { index ->
