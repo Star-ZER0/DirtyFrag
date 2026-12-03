@@ -38,6 +38,7 @@ class UiState {
     var running by mutableStateOf(false)
     var rooted by mutableStateOf(false)
     var hookedNoRoot by mutableStateOf(false)
+    var rootAuthorizationPending by mutableStateOf(false)
     var failed by mutableStateOf(false)
 
     /** Escalation steps completed so far (0..RUN_STEPS) - drives the run ring. */

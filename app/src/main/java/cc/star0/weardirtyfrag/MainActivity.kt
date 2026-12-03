@@ -229,6 +229,7 @@ class MainActivity : ComponentActivity() {
         }
         state.running = true
         state.failed = false
+        state.rootAuthorizationPending = false
         state.runStep = 0
         state.logLines = listOf(LogLine(LOG_HEADER, true))
         RunLog.append(this, LOG_HEADER)
@@ -266,6 +267,7 @@ class MainActivity : ComponentActivity() {
         state.running = false
         val rooted = rc == 0 || RootState.state() == RootState.State.ROOTED
         state.rooted = rooted
+        state.rootAuthorizationPending = !rooted && RootState.hooked()
         state.hookedNoRoot = !rooted && RootState.hooked()
         state.failed = !rooted && !RootState.hooked()
         refreshRunLogs()
@@ -561,10 +563,14 @@ class MainActivity : ComponentActivity() {
         when (RootState.state()) {
             RootState.State.ROOTED -> {
                 state.rooted = true
+                state.rootAuthorizationPending = false
             }
             RootState.State.HOOKED_NO_ROOT -> {
+                // The one-shot hook only says that the payload ran. The root
+                // manager may still need to authorize this app, so don't tell
+                // the user to reboot before they check that authorization.
+                state.rootAuthorizationPending = true
                 state.hookedNoRoot = true
-                state.failed = true
             }
             RootState.State.NOT_HOOKED -> {
                 // PREF_LAST_RUN_SUCCESS records a past successful run; the

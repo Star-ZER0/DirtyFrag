@@ -59,18 +59,19 @@ private const val HoldReleaseMillis = 180
  * - accent info - this kernel is supported; hold to escalate.
  * - red bang - app-list permission or root manager needs attention, unsupported
  *   kernel, a failed run, or the spent exploit entry.
- * - red restart glyph - the hook mutex is one-shot per boot, so a reboot is
- *   the only way back to a runnable state (the subtitle says why).
+ * - info glyph - the hook was used but root was not confirmed by the app;
+ *   check this app's authorization in the selected root manager before
+ *   deciding whether a reboot is needed.
  *
  * A tap never runs the exploit: only a hold that fills a gray sweep across
  * the card from left to right fires [onRunConfirmed] (a direct, unconfirmed
  * run) when the sweep completes (with a haptic on completion) - a long
  * accidental press can't kick off a run, a half-held press changes nothing
- * on release, and a plain tap is a no-op (except when rooted, where a tap
- * opens the manager app; when app-list visibility is missing it requests the
- * required permission; when no root manager is selected it opens the picker.
- * The card participates in the TransformingLazyColumn scaling via
- * [transformation].
+ * on release, and a plain tap is a no-op (except when rooted or root
+ * authorization needs checking, where it opens the manager app; when app-list
+ * visibility is missing it requests the required permission; when no root
+ * manager is selected it opens the picker). The card participates in the
+ * TransformingLazyColumn scaling via [transformation].
  */
 @Composable
 fun StatusCard(
@@ -86,10 +87,12 @@ fun StatusCard(
     val managerMissing = state.suManagerPkg == null
     val setupRequired = permissionMissing || managerMissing
     val red = setupRequired ||
-        (!state.rooted && (state.hookedNoRoot || state.failed || !state.kernelSupported))
+        (!state.rooted && !state.rootAuthorizationPending &&
+            (state.hookedNoRoot || state.failed || !state.kernelSupported))
     val statusBackground = when {
         setupRequired -> MaterialTheme.colorScheme.error
         state.rooted -> RunSuccessGreen
+        state.rootAuthorizationPending -> MaterialTheme.colorScheme.primary
         red -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.primary
     }
@@ -115,7 +118,7 @@ fun StatusCard(
             when {
                 permissionMissing -> onRequestPackageVisibility()
                 managerMissing -> onPickSuManager()
-                state.rooted -> onOpenManager()
+                state.rooted || state.rootAuthorizationPending -> onOpenManager()
             }
         },
         // Taps never run the exploit - only a completed hold does. A tap
@@ -184,6 +187,7 @@ private fun statusGlyph(state: UiState): ImageVector = when {
     !state.hasPackageVisibility -> Icons.Filled.Error
     state.suManagerPkg == null -> Icons.Filled.Error
     state.rooted -> Icons.Filled.CheckCircle
+    state.rootAuthorizationPending -> Icons.Filled.Info
     state.hookedNoRoot -> Icons.Filled.RestartAlt
     state.failed || !state.kernelSupported -> Icons.Filled.Error
     else -> Icons.Filled.Info
@@ -194,6 +198,7 @@ private fun statusTitle(state: UiState): String = when {
     !state.hasPackageVisibility || state.suManagerPkg == null ->
         stringResource(R.string.status_permission_action)
     state.rooted -> stringResource(R.string.rooted)
+    state.rootAuthorizationPending -> stringResource(R.string.status_root_check_manager)
     state.hookedNoRoot -> stringResource(R.string.progress_reboot)
     state.failed -> stringResource(R.string.progress_failure)
     state.running -> stringResource(R.string.running)
@@ -213,6 +218,7 @@ private fun statusSubtitle(state: UiState): String = when {
         stringResource(R.string.permission_read_app_list),
     )
     state.suManagerPkg == null -> stringResource(R.string.status_manager_missing)
+    state.rootAuthorizationPending -> stringResource(R.string.status_root_check_manager_sub)
     state.rooted -> stringResource(
         R.string.status_rooted_manager,
         state.suManagerLabel ?: state.suManagerPkg ?: stringResource(R.string.status_manager_unknown),

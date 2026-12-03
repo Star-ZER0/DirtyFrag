@@ -55,7 +55,7 @@
     <string name="status_supported_title">Supported</string>
     <string name="status_unsupported_title">Unsupported</string>
     <string name="status_manager_unknown">Unknown</string>
-    <string name="status_rooted_manager">Current manager: %1$s</string>
+    <string name="status_rooted_manager">Root detected; confirm WearDirtyFrag is authorized in %1$s</string>
     <string name="status_supported_sub">Supported kernel - long-press to escalate</string>
     <string name="status_unsupported_sub">Unsupported kernel - long-press to try anyway</string>
     <string name="status_reboot_reason">Entry spent for this boot - reboot to run again</string>
@@ -64,6 +64,8 @@
     <string name="permission_read_app_list">read app list</string>
     <string name="status_permission_and_manager_missing">Permission not granted: %1$s; no root manager selected</string>
     <string name="status_manager_missing">No root manager selected</string>
+    <string name="status_root_check_manager">Check root manager authorization</string>
+    <string name="status_root_check_manager_sub">The root entry was used. Tap to open the manager and confirm this app is authorized. If root works, no reboot is needed; otherwise reboot and retry.</string>
 
 
     <!-- On-screen log headings and common diagnostic messages -->
