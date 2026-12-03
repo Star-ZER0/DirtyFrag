@@ -70,22 +70,21 @@ fun RunScreen(
             .background(MaterialTheme.colorScheme.background)
             .padding(CircularProgressIndicatorDefaults.FullScreenPadding),
     ) {
-        // Inset the ring vertically to leave a clear gap from the pinned
-        // status above and controls below.
+        // Keep the segmented ring at the full-screen bounds; the overlaid
+        // status and controls are positioned clear of its arcs instead.
         SegmentedCircularProgressIndicator(
             segmentCount = UiState.RUN_STEPS,
             segmentValue = { it < state.runStep },
             colors = ringColors,
             enabled = true,
             modifier = Modifier
-                .fillMaxSize()
-                .padding(vertical = 16.dp),
+                .fillMaxSize(),
         )
-        // Pin status to the top so incoming log lines cannot move it.
+        // Pin status below the top edge so it clears the full-screen ring.
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 4.dp),
+                .padding(top = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -111,19 +110,19 @@ fun RunScreen(
                 .align(Alignment.Center)
                 .offset(y = 12.dp),
         )
-        // Button slot at the bottom edge: spinner while running, outcome
-        // buttons once the run ends.
+        // Raise the bottom slot clear of the full-screen ring: spinner while
+        // running, outcome buttons once the run ends.
         if (state.running) {
             CircularProgressIndicator(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .offset(y = 4.dp),
+                    .offset(y = (-12).dp),
             )
         } else if (state.rooted) {
             Row(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .offset(y = 4.dp),
+                    .offset(y = (-12).dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 FilledIconButton(
@@ -152,7 +151,7 @@ fun RunScreen(
                 onClick = onBack,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .offset(y = 4.dp),
+                    .offset(y = (-12).dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.error,
                     contentColor = MaterialTheme.colorScheme.onError,
