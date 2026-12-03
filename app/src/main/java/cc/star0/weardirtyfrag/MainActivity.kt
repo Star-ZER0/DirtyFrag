@@ -421,7 +421,7 @@ class MainActivity : ComponentActivity() {
                 val t = line.trim()
                 when {
                     t.isEmpty() || t == "LAST RUN" || t == "EXPLOIT SUCCESS" -> null
-                    else -> LogLine(t, isHeader(t))
+                    else -> LogLine(localizeLogLine(t), isHeader(t))
                 }
             }
         } catch (e: Exception) {
