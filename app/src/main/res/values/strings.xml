@@ -65,7 +65,7 @@
     <string name="status_permission_and_manager_missing">Permission not granted: %1$s; no root manager selected</string>
     <string name="status_manager_missing">No root manager selected</string>
     <string name="status_root_check_manager">Check root manager authorization</string>
-    <string name="status_root_check_manager_sub">The root entry was used. Tap to open the manager and confirm this app is authorized. If root works, no reboot is needed; otherwise reboot and retry.</string>
+    <string name="status_root_check_manager_sub">Root entry used. Tap to open the root manager to confirm.</string>
 
 
     <!-- On-screen log headings and common diagnostic messages -->

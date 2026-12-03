@@ -63,7 +63,7 @@
     <string name="status_permission_and_manager_missing">未授予%1$s，未选择 Root 管理器</string>
     <string name="status_manager_missing">未选择 Root 管理器</string>
     <string name="status_root_check_manager">检查 Root 管理器授权</string>
-    <string name="status_root_check_manager_sub">提权入口已使用；点击打开管理器确认 WearDirtyFrag 已获 Root 授权。Root 正常则无需重启；否则重启后重试</string>
+    <string name="status_root_check_manager_sub">提权入口已使用，点击打开 Root 管理器确认</string>
 
 
     <!-- 屏幕上的日志标题和常见诊断提示 -->
