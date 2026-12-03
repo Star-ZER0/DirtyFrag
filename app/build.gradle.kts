@@ -26,7 +26,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "cc.star0.weardirtyfrag"
+        applicationId = "cc.star0.wear.dirtyfrag"
         // 31, not upstream's 32. The 32 came from upstream's initial commit and nothing here needs
         // it: nothing in the app calls an API above 31 (IpSecManager/UdpEncapsulationSocket are 28,
         // the device-protected storage context is 24, the two splash-screen theme attributes are 31,
@@ -39,8 +39,8 @@ android {
         targetSdk = 37
         // The version pill and log header read these values through BuildConfig.
         // Release tags use v<versionName>; GitHub generates the release notes.
-        versionCode = 46
-        versionName = "1.29"
+        versionCode = 1
+        versionName = "1.0"
 
         ndk {
             // arm64-v8a: phones. armeabi-v7a: armv8l wearables (32-bit userspace
