@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -108,7 +110,8 @@ fun RunScreen(
             lines = state.logLines,
             modifier = Modifier
                 .align(Alignment.Center)
-                .offset(y = 12.dp),
+                .fillMaxSize()
+                .padding(top = 56.dp, bottom = 72.dp),
         )
         // Raise the bottom slot clear of the full-screen ring: spinner while
         // running, outcome buttons once the run ends.
@@ -168,19 +171,19 @@ fun RunScreen(
 }
 
 /**
- * The log tape: the newest lines anchored to the bottom, so arriving lines
- * push the older ones up (an automatic scroll that cannot be driven by
- * hand), on a transparent background.
+ * The log tape stays within the space between the pinned status and bottom
+ * controls. It uses a lazy, touch-scrollable list so the full progress log
+ * can be reviewed without covering the controls.
  */
 @Composable
 private fun LogTape(lines: List<LogLine>, modifier: Modifier = Modifier) {
-    Column(
+    LazyColumn(
         modifier = modifier
             .fillMaxWidth(0.9f)
             .padding(horizontal = 10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        lines.takeLast(5).forEach { line ->
+        items(lines) { line ->
             Text(
                 text = line.text,
                 color = if (line.header) MaterialTheme.colorScheme.onSurface
