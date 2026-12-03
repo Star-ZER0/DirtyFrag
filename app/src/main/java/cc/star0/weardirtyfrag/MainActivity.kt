@@ -105,8 +105,8 @@ class MainActivity : ComponentActivity() {
             visible = showSuManagerDialog,
             managers = suManagers,
             selectedPkg = state.suManagerPkg,
-            onSelect = { entry ->
-                selectSuManager(entry)
+            onConfirm = { entry ->
+                entry?.let { selectSuManager(it) }
                 showSuManagerDialog = false
             },
             onDismiss = { showSuManagerDialog = false },

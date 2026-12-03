@@ -9,6 +9,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,9 +36,14 @@ fun SuManagerDialog(
     visible: Boolean,
     managers: List<SuManagerEntry>,
     selectedPkg: String?,
-    onSelect: (SuManagerEntry) -> Unit,
+    onConfirm: (SuManagerEntry?) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var pendingPkg by remember { mutableStateOf(selectedPkg) }
+    LaunchedEffect(visible, selectedPkg) {
+        if (visible) pendingPkg = selectedPkg
+    }
+
     // The TransformingLazyColumn content overload of AlertDialog requires the
     // spec to be hoisted outside the dialog; it selects the overload itself.
     val spec = rememberTransformationSpec()
@@ -50,7 +60,11 @@ fun SuManagerDialog(
             )
         },
         title = { Text(stringResource(R.string.su_manager)) },
-        confirmButton = { AlertDialogDefaults.ConfirmButton(onDismiss) },
+        confirmButton = {
+            AlertDialogDefaults.ConfirmButton {
+                onConfirm(managers.firstOrNull { it.packageName == pendingPkg })
+            }
+        },
     ) {
         if (managers.isEmpty()) {
             item {
@@ -65,9 +79,9 @@ fun SuManagerDialog(
         }
         items(managers.size) { index ->
             val entry = managers[index]
-            val selected = entry.packageName == selectedPkg
+            val selected = entry.packageName == pendingPkg
             androidx.wear.compose.material3.Button(
-                onClick = { onSelect(entry) },
+                onClick = { pendingPkg = entry.packageName },
                 icon = {
                     if (selected) {
                         Icon(
