@@ -97,7 +97,7 @@ fun RunScreen(
                         else -> R.string.progress_failure
                     },
                 ),
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.titleMedium,
             )
             Text(
                 text = stringResource(R.string.run_step_counter, state.runStep, UiState.RUN_STEPS),
@@ -111,7 +111,7 @@ fun RunScreen(
             modifier = Modifier
                 .align(Alignment.Center)
                 .fillMaxSize()
-                .padding(top = 56.dp, bottom = 72.dp),
+                .padding(vertical = 72.dp),
         )
         // Raise the bottom slot clear of the full-screen ring: spinner while
         // running, outcome buttons once the run ends.
@@ -179,7 +179,7 @@ fun RunScreen(
 private fun LogTape(lines: List<LogLine>, modifier: Modifier = Modifier) {
     LazyColumn(
         modifier = modifier
-            .fillMaxWidth(0.9f)
+            .fillMaxWidth(0.82f)
             .padding(horizontal = 10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
