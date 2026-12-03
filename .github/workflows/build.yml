@@ -64,13 +64,13 @@ jobs:
           cp dfroot.ko $GITHUB_WORKSPACE/out/dfroot-${{ matrix.kmi }}.ko
           make clean
 
-      - name: Upload dfroot.ko
+      - name: Upload WearDirtyFrag kernel module
         uses: actions/upload-artifact@v7
         with:
-          name: df-lkm-${{ matrix.kmi }}
+          name: WearDirtyFrag-lkm-${{ matrix.kmi }}
           path: out/dfroot-${{ matrix.kmi }}.ko
 
-  build-dfroot:
+  build-weardirtyfrag:
     needs: build-lkms
     runs-on: ubuntu-latest
     # A sane build (deps + Kotlin + two-ABI NDK link + signing) lands well
@@ -112,7 +112,7 @@ jobs:
       - name: Download DF LKMs
         uses: actions/download-artifact@v7
         with:
-          pattern: df-lkm-*
+          pattern: WearDirtyFrag-lkm-*
           merge-multiple: true
           path: app/src/main/jni/ko/
 
@@ -123,7 +123,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Build DFRoot APK
+      - name: Build WearDirtyFrag APK
         env:
           # The signing config in app/build.gradle.kts reads these from the
           # environment; the fallbacks there are the upstream dev credentials.
@@ -140,21 +140,21 @@ jobs:
             ./gradlew :app:assembleRelease
           fi
 
-      - name: Stage release asset
+      - name: Stage WearDirtyFrag release asset
         if: startsWith(github.ref, 'refs/tags/')
         run: |
-          # app/build.gradle.kts always writes app/build/outputs/apk/release/dirtyfrag.apk,
-          # so the versioned asset name comes from the tag (v1.11 -> DirtyFrag-v1.11.apk).
-          cp app/build/outputs/apk/release/dirtyfrag.apk "DirtyFrag-${GITHUB_REF_NAME}.apk"
-          ls -l DirtyFrag-*.apk
+          # app/build.gradle.kts always writes app/build/outputs/apk/release/WearDirtyFrag.apk,
+          # so the versioned asset name comes from the tag.
+          cp app/build/outputs/apk/release/WearDirtyFrag.apk "WearDirtyFrag-${GITHUB_REF_NAME}.apk"
+          ls -l WearDirtyFrag-*.apk
 
-      - name: Upload DFRoot APK
+      - name: Upload WearDirtyFrag APK
         uses: actions/upload-artifact@v7
         with:
-          name: DFRoot
+          name: WearDirtyFrag
           path: |
-            app/build/outputs/apk/release/dirtyfrag.apk
-            app/build/outputs/apk/debug/dirtyfrag.apk
+            app/build/outputs/apk/release/WearDirtyFrag.apk
+            app/build/outputs/apk/debug/WearDirtyFrag.apk
 
       - name: Build release notes from CHANGELOG
         if: startsWith(github.ref, 'refs/tags/')
@@ -168,5 +168,5 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v1
         with:
-          files: DirtyFrag-*.apk
+          files: WearDirtyFrag-*.apk
           body_path: RELEASE_NOTES.md

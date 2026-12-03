@@ -96,7 +96,7 @@ android {
     androidComponents {
         onVariants { variant ->
             variant.outputs.forEach { output ->
-                output.outputFileName.set("dirtyfrag.apk")
+                output.outputFileName.set("WearDirtyFrag.apk")
             }
         }
     }

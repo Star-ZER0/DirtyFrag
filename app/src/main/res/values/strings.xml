@@ -58,7 +58,7 @@
     <string name="status_rooted_manager">Root detected; confirm WearDirtyFrag is authorized in %1$s</string>
     <string name="status_supported_sub">Supported kernel - long-press to escalate</string>
     <string name="status_unsupported_sub">Unsupported kernel - long-press to try anyway</string>
-    <string name="status_reboot_reason">Entry spent for this boot - reboot to run again</string>
+    <string name="status_reboot_reason">Entry spent for this boot - please reboot and try again</string>
     <string name="status_permission_action">Action required</string>
     <string name="status_permission_missing">Missing required permission: %1$s</string>
     <string name="permission_read_app_list">read app list</string>

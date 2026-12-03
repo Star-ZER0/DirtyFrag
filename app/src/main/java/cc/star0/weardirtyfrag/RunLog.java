@@ -29,6 +29,7 @@ final class RunLog {
     /** Rotate older logs and start a fresh current log before a new attempt. */
     static synchronized boolean beginRun(Context context) {
         File directory = logDirectory(context);
+        migrateIndexedNames(directory);
         for (int index = MAX_LOGS - 1; index >= 1; index--) {
             File source = fileForIndex(directory, index - 1);
             File destination = fileForIndex(directory, index);
@@ -78,6 +79,7 @@ final class RunLog {
 
     static synchronized List<String> recentFileNames(Context context) {
         File directory = logDirectory(context);
+        migrateIndexedNames(directory);
         migrateLegacyLog(directory, false);
         List<String> names = new ArrayList<>();
         for (int index = 0; index < MAX_LOGS; index++) {
@@ -108,8 +110,24 @@ final class RunLog {
     }
 
     private static File fileForIndex(File directory, int index) {
-        String name = index == 0 ? CURRENT_FILE_NAME : CURRENT_FILE_NAME + index;
+        String name = index == 0
+                ? CURRENT_FILE_NAME
+                : "weardirtyfrag-jailbreak-log" + index + ".log";
         return new File(directory, name);
+    }
+
+    /** Migrate the first implementation's *.log1 spelling to the public names. */
+    private static void migrateIndexedNames(File directory) {
+        for (int index = MAX_LOGS - 1; index >= 1; index--) {
+            File oldName = new File(directory, CURRENT_FILE_NAME + index);
+            File canonical = fileForIndex(directory, index);
+            if (!oldName.isFile() || canonical.exists()) continue;
+            try {
+                Files.move(oldName.toPath(), canonical.toPath());
+            } catch (IOException e) {
+                Log.e(TAG, "migrate indexed run log failed: " + oldName.getName(), e);
+            }
+        }
     }
 
     private static void migrateLegacyLog(File directory, boolean startingNewRun) {

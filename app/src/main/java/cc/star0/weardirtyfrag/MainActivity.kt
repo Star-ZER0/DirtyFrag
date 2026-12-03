@@ -83,6 +83,9 @@ class MainActivity : ComponentActivity() {
             val hadVisibility = state.hasPackageVisibility
             state.hasPackageVisibility = hasPackageVisibility()
             if (state.hasPackageVisibility && !hadVisibility) loadSuManagers()
+            if (!state.running && (state.rootAuthorizationPending || state.rooted)) {
+                restoreStatus()
+            }
         }
     }
 
@@ -560,10 +563,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun restoreStatus() {
+        state.rooted = false
+        state.hookedNoRoot = false
+        state.rootAuthorizationPending = false
+        state.failed = false
         when (RootState.state()) {
             RootState.State.ROOTED -> {
                 state.rooted = true
-                state.rootAuthorizationPending = false
             }
             RootState.State.HOOKED_NO_ROOT -> {
                 // The one-shot hook only says that the payload ran. The root
@@ -573,10 +579,22 @@ class MainActivity : ComponentActivity() {
                 state.hookedNoRoot = true
             }
             RootState.State.NOT_HOOKED -> {
-                // PREF_LAST_RUN_SUCCESS records a past successful run; the
-                // root screen reflects it via RootState/StatusCard only.
+                // A successful boot autorun can trigger a soft reboot before
+                // BootReceiver.run() returns. Its device-protected marker is
+                // therefore the only status evidence available after reboot.
+                if (bootAutorunSucceededThisBoot()) {
+                    state.rootAuthorizationPending = true
+                }
             }
         }
+    }
+
+    private fun bootAutorunSucceededThisBoot(): Boolean {
+        val currentBoot = bootCount()
+        if (currentBoot < 0) return false
+        val bootPrefs = deCtx!!.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return bootPrefs.getBoolean(PREF_BOOT_AUTORUN_SUCCESS, false) &&
+            bootPrefs.getInt(PREF_BOOT_AUTORUN_COUNT, -1) == currentBoot
     }
 
     private fun applyModuleState(on: Boolean) {
@@ -700,6 +718,8 @@ class MainActivity : ComponentActivity() {
         private const val PREF_AUTORUN_LEGACY = "autorun_expert_hint"
         private const val PREF_LAST_RUN_SUCCESS = "last_run_success"
         private const val PREF_LOG_BOOT_COUNT = "log_boot_count"
+        private const val PREF_BOOT_AUTORUN_SUCCESS = "boot_autorun_success"
+        private const val PREF_BOOT_AUTORUN_COUNT = "boot_autorun_boot_count"
         private const val REQUEST_PACKAGE_VISIBILITY = 1
         private const val LOG_HEADER = "SYSTEM"
         private val DownloadManager_ACTION_VIEW_DOWNLOADS =

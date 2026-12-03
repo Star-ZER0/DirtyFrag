@@ -60,7 +60,7 @@ class UiState {
     /** EdgeButton enabled: su manager chosen, not failed, not already hooked. */
     val runEnabled: Boolean
         get() = hasPackageVisibility && suManagerPkg != null && !failed && !hookedNoRoot &&
-            !rooted && !running
+            !rootAuthorizationPending && !rooted && !running
 
     // Fine-grained run progress: one ring segment per escalation step,
     // advanced by driveProgress (see MainActivity).
