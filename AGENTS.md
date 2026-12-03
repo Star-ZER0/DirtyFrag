@@ -43,6 +43,10 @@ releases carried was removed in 1.26.
 - **Version identity**: `versionCode`/`versionName` in `app/build.gradle.kts`
   are the source of truth. Release tags use `v<versionName>`; the Build
   workflow asks GitHub to generate release notes.
+- **Package identity**: `applicationId`, `namespace`, and Java/Kotlin packages
+  use `cc.star0.wear.dirtyfrag`; sources live under `cc/star0/wear/dirtyfrag`.
+  Native app-data paths must use the same identity. If a package rename changes
+  `lkm/dfroot.c`, refresh the committed modules from Actions artifacts as below.
 - **Directories**: simplified Chinese resources live in `values-zh-rCN`.
   Native sources and committed kernel modules live in `app/src/main/jniLibs`.
   Despite its name, this is a CMake source tree, not a prebuilt JNI library
