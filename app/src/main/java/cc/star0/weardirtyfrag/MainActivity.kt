@@ -17,6 +17,7 @@ import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
@@ -84,12 +85,13 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Main pages live in a SwipeDismissableNavHost so log and log-menu get
-     * the standard Wear Compose page transition, edge-swipe dismiss and
-     * system-back handling; the run screen and dialogs stay state-driven.
+     * Main pages live in a SwipeDismissableNavHost for the standard Wear Compose
+     * page transitions. Edge-swipe dismissal is disabled; BackHandler keeps the
+     * system back key and system back gesture available.
      */
     @androidx.compose.runtime.Composable
     private fun RootNavHost() {
+        BackHandler(enabled = showRunScreen) { showRunScreen = false }
         when {
             showRunScreen -> RunScreen(
                 state = state,
@@ -122,16 +124,20 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Pages: root -> log -> log-menu, in a SwipeDismissableNavHost. Each
-     * destination is its own screen with the standard Wear page transition;
-     * the system back key and edge swipe pop one level (or dismiss the app
-     * on the root screen, per Wear conventions).
+     * destination is its own screen with the standard Wear page transition.
+     * Right-swipe dismissal is disabled; the system back key and gesture pop
+     * one level, or dismiss the app on the root screen.
      */
     @androidx.compose.runtime.Composable
     private fun LogNavHost() {
         val navController = rememberSwipeDismissableNavController()
+        BackHandler(enabled = navController.previousBackStackEntry != null) {
+            navController.popBackStack()
+        }
         SwipeDismissableNavHost(
             navController = navController,
             startDestination = "root",
+            userSwipeEnabled = false,
         ) {
             composable("root") {
                 RootScreen(
