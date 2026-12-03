@@ -206,12 +206,15 @@ matches it still.
 
 ### Log persistence
 
-Every `appendLog()` line is flushed to `last_run.log` (device-protected
-storage) immediately, and every raw line reaches logcat via `report()`'s
-`Log.i` — so `adb logcat` streams a run live. `last_run.log` must SURVIVE a
-reboot: the device can restart mid-run and the file is the only record of
-that run. `onCreate` marks it with a "preserved from a previous boot" line
-instead of deleting it (never re-add a boot-count delete).
+`RunLog` stores run output immediately in device-protected storage, syncing
+each report before it is forwarded to the UI. The current file is
+`weardirtyfrag-jailbreak-log.log`; starting either a manual or boot-autorun
+attempt rotates the current log through `.log1`…`.log4`, dropping the oldest.
+These files must survive a reboot: the device can restart mid-run and the
+current file is the only record of that attempt. `MainActivity` marks a
+previous-boot log as preserved instead of deleting it. `BootReceiver` starts
+its own fresh rotated log before reporting the autorun banner; do not unify its
+thread/wake-lock path with the UI service.
 
 ### The exploit runs in the :jailbreak process
 
@@ -225,7 +228,7 @@ handler runs on the main looper, so no `runOnUiThread`), `MSG_DONE` with the
 exit rc. The service mirrors `soft_reboot`/`last_run_success` into the
 device-encrypted prefs and holds a partial wake lock (`dfroot:jailbreak`,
 5 min cap) for the run. `BootReceiver` keeps its own boot path (thread +
-`dfroot:boot` wake lock, logcat-only reporting) — do not "unify" them.
+`dfroot:boot` wake lock) — do not "unify" them.
 
 ### Success is dfm6; soft-reboot is a user preference
 

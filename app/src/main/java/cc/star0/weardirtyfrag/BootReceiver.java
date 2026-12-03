@@ -79,6 +79,12 @@ public class BootReceiver extends BroadcastReceiver implements IReporter {
         // can read it before the first unlock.
         deCtx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putBoolean(PREF_SOFT_REBOOT, autoSoftReboot).apply();
+        // Keep boot autorun attempts in the same five-file history as manual
+        // runs, and never append a new boot to the previous run's log.
+        if (!RunLog.beginRun(deCtx)) {
+            Log.e(TAG, "boot: unable to rotate run logs; autorun skipped");
+            return;
+        }
         RunLog.append(deCtx, "=== boot autorun ===");
 
         PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
