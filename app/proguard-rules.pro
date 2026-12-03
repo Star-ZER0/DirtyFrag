@@ -11,7 +11,7 @@
 
 # The entry-point class (MainActivity + the Compose UI tree) is reachable from
 # the manifest, so R8 keeps what it needs; no package-wide keep any more — the
-# old View-UI rule (-keep cc.star0.weardirtyfrag.**) kept every generated
+# old View-UI rule (-keep cc.star0.wear.dirtyfrag.**) kept every generated
 # getter/setter alive for no benefit.
 
 # cnwearoverlay's injected runtime writes HapticConstants fields

@@ -2,7 +2,7 @@
  * Copyright (C) 2026 The DirtyFrag Contributors
  * SPDX-License-Identifier: GPL-2.0-only
  */
-package cc.star0.weardirtyfrag
+package cc.star0.wear.dirtyfrag
 
 import android.content.ComponentName
 import android.content.Context

@@ -1,4 +1,4 @@
-package cc.star0.weardirtyfrag;
+package cc.star0.wear.dirtyfrag;
 
 import java.io.File;
 
