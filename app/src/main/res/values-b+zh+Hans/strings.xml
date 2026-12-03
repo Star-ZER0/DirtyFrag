@@ -32,6 +32,8 @@
     <string name="export_log">导出日志</string>
     <string name="select_log">选择日志</string>
     <string name="select_recent_log">最近 5 次运行日志</string>
+    <string name="cancel_log_selection">返回，不更改日志</string>
+    <string name="confirm_log_selection">确认选择日志</string>
     <string name="log_copied">已复制日志</string>
     <string name="log_saved">已保存日志</string>
     <string name="log_sharing">正在分享</string>
@@ -56,8 +58,10 @@
     <string name="status_unsupported_sub">未支持当前内核，长按仍可尝试</string>
     <string name="status_reboot_reason">提权入口已用掉，重启后再试</string>
     <string name="status_permission_action">需要进行操作</string>
-    <string name="status_permission_missing">缺少必须的权限：%1$s</string>
+    <string name="status_permission_missing">未授予%1$s</string>
     <string name="permission_read_app_list">读取应用列表权限</string>
+    <string name="status_permission_and_manager_missing">未授予%1$s，未选择 Root 管理器</string>
+    <string name="status_manager_missing">未选择 Root 管理器</string>
 
 
     <!-- 屏幕上的日志标题和常见诊断提示 -->

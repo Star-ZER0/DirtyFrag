@@ -6,6 +6,8 @@ package cc.star0.weardirtyfrag
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Save
@@ -24,7 +26,7 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.AlertDialog
-import androidx.wear.compose.material3.AlertDialogDefaults
+import androidx.wear.compose.material3.FilledIconButton
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ScreenScaffold
@@ -35,14 +37,15 @@ import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 /**
  * Secondary log menu page (replaces the old swipe overlay): log selection,
  * copy, save and export stacked top to bottom in a [TransformingLazyColumn]
- * using muted, non-accent [FilledTonalButton]s. Opened from the menu button
- * in the log screen's top spacer; system back returns to the log screen.
+ * using muted, non-accent [FilledTonalButton]s. Picking a file marks it as a
+ * pending choice; the dialog's back and check buttons cancel or confirm it.
+ * Opened from the log screen's top spacer; system back returns to that screen.
  */
 @Composable
 fun LogMenuScreen(
-    lines: List<LogLine>,
     rawText: String,
     logFileNames: List<String>,
+    selectedLogFileName: String?,
     onSelectLog: (String) -> Unit,
     onCopied: () -> Unit,
     onSave: () -> Unit,
@@ -52,6 +55,7 @@ fun LogMenuScreen(
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
     var showLogPicker by remember { mutableStateOf(false) }
+    var pendingLogFileName by remember { mutableStateOf<String?>(null) }
     AppScaffold {
         ScreenScaffold(
             scrollState = listState,
@@ -64,7 +68,10 @@ fun LogMenuScreen(
             ) {
                 item(key = "select-log") {
                     FilledTonalButton(
-                        onClick = { showLogPicker = true },
+                        onClick = {
+                            pendingLogFileName = selectedLogFileName
+                            showLogPicker = true
+                        },
                         icon = {
                             Icon(
                                 Icons.Filled.Description,
@@ -138,19 +145,42 @@ fun LogMenuScreen(
         transformationSpec = transformationSpec,
         title = { Text(stringResource(R.string.select_recent_log)) },
         confirmButton = {
-            AlertDialogDefaults.DismissButton(onClick = { showLogPicker = false })
+            FilledIconButton(
+                onClick = {
+                    val selected = pendingLogFileName
+                        ?.takeIf { it in logFileNames }
+                    showLogPicker = false
+                    selected?.let(onSelectLog)
+                },
+            ) {
+                Icon(
+                    Icons.Filled.Check,
+                    contentDescription = stringResource(R.string.confirm_log_selection),
+                    Modifier.size(InnerIconSize),
+                )
+            }
+        },
+        dismissButton = {
+            FilledIconButton(onClick = { showLogPicker = false }) {
+                Icon(
+                    Icons.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.cancel_log_selection),
+                    Modifier.size(InnerIconSize),
+                )
+            }
         },
     ) {
         items(logFileNames.size) { index ->
             val fileName = logFileNames[index]
             FilledTonalButton(
                 onClick = {
-                    showLogPicker = false
-                    onSelectLog(fileName)
+                    // Keep the picker open until the check action confirms it.
+                    pendingLogFileName = fileName
                 },
                 icon = {
                     Icon(
-                        Icons.Filled.Description,
+                        if (pendingLogFileName == fileName) Icons.Filled.Check
+                        else Icons.Filled.Description,
                         contentDescription = null,
                         Modifier.size(InnerIconSize),
                     )

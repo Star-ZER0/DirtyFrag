@@ -178,9 +178,9 @@ class MainActivity : ComponentActivity() {
             }
             composable("logMenu") {
                 LogMenuScreen(
-                    lines = state.selectedLogLines,
                     rawText = selectedLogText(),
                     logFileNames = state.availableLogFileNames,
+                    selectedLogFileName = state.selectedLogFileName,
                     onSelectLog = { fileName ->
                         selectLog(fileName)
                         navController.popBackStack()

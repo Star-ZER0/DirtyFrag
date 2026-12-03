@@ -130,6 +130,7 @@ fun RootScreen(
                         state = state,
                         onRunConfirmed = onRunConfirmed,
                         onOpenManager = onOpenManager,
+                        onPickSuManager = onPickSuManager,
                         onRequestPackageVisibility = onRequestPackageVisibility,
                         transformation = SurfaceTransformation(transformationSpec),
                         modifier = listItem(transformationSpec, minListPadding = true),
