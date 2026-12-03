@@ -75,6 +75,7 @@
     <string name="log_success">提权成功</string>
     <string name="log_failure">提权失败：%1$s</string>
     <string name="log_app_version">应用版本：%1$s</string>
+    <string name="log_date_time">日期和时间：%1$s</string>
     <string name="log_manufacturer">制造商：%1$s</string>
     <string name="log_model">设备型号：%1$s</string>
     <string name="log_android_version">Android 版本：%1$s</string>

@@ -44,6 +44,7 @@ object LocalizedLogLines {
             val value = line.substring(idx + 2)
             return when (key) {
                 "app version" -> ctx.getString(R.string.log_app_version, value)
+                "date and time" -> ctx.getString(R.string.log_date_time, value)
                 "manufacturer" -> ctx.getString(R.string.log_manufacturer, value)
                 "model" -> ctx.getString(R.string.log_model, value)
                 "android version" -> ctx.getString(R.string.log_android_version, value)
