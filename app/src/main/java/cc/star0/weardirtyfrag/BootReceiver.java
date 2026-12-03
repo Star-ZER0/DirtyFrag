@@ -22,6 +22,11 @@ import android.util.Log;
  */
 public class BootReceiver extends BroadcastReceiver implements IReporter {
     private static final String TAG = "dfroot";
+    private static final String PREFS = "dfroot";
+    private static final String PREF_AUTORUN = "autorun";
+    private static final String PREF_AUTORUN_LEGACY = "autorun_expert_hint";
+    private static final String PREF_AUTO_SOFT_REBOOT = "auto_soft_reboot";
+    private static final String PREF_SOFT_REBOOT = "soft_reboot";
 
     @Override
     public void report(String msg) {
@@ -43,33 +48,26 @@ public class BootReceiver extends BroadcastReceiver implements IReporter {
         }
         Log.i(TAG, "boot: " + intent.getAction());
         final Context deCtx = context.createDeviceProtectedStorageContext();
-        // expert_mode / auto_soft_reboot are stored by the UI in the
-        // credential-protected prefs file (MainActivity.prefs()); only the
-        // soft_reboot mirror below must live in the device-protected file,
-        // because that is what ExploitRunner and the native bootstrap read.
-        boolean expert = context.getSharedPreferences("dfroot", Context.MODE_PRIVATE)
-                .getBoolean("expert_mode", false);
-        if (!expert) {
-            Log.i(TAG, "boot: expert mode off - autorun skipped");
+        android.content.SharedPreferences bootPrefs =
+                deCtx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        boolean autorun = bootPrefs.contains(PREF_AUTORUN)
+                ? bootPrefs.getBoolean(PREF_AUTORUN, false)
+                : bootPrefs.getBoolean(PREF_AUTORUN_LEGACY, false);
+        if (!autorun) {
+            Log.i(TAG, "boot: autorun off - skipped");
             return;
         }
-        boolean autoSoftReboot = context.getSharedPreferences("dfroot", Context.MODE_PRIVATE)
-                .getBoolean("auto_soft_reboot", false);
+        boolean autoSoftReboot = bootPrefs.getBoolean(PREF_AUTO_SOFT_REBOOT, false);
         // auto_soft_reboot=true: on success, ksud triggers its OWN soft reboot
         // after late-load completes - so Zygisk/LSPosed modules (which need a
         // fresh Zygote with the module loaded) become active in the same power
         // session. With it off, the exploit still roots the device but nothing
         // reboots. bootstrap reads this from the pref, not from argv.
-        // The bootstrap reads su_manager (string) from the device-protected
-        // prefs XML; the UI stores the choice in the credential-protected file,
-        // so mirror it before handing the DE context to ExploitRunner.
-        deCtx.getSharedPreferences("dfroot", Context.MODE_PRIVATE)
-                .edit()
-                .putString("su_manager", context.getSharedPreferences("dfroot", Context.MODE_PRIVATE)
-                        .getString("su_manager", ""))
-                .apply();
-        deCtx.getSharedPreferences("dfroot", Context.MODE_PRIVATE)
-                .edit().putBoolean("soft_reboot", autoSoftReboot).apply();
+        // The UI keeps the selected manager synchronized in the device-protected
+        // prefs XML, where both this direct-boot receiver and native bootstrap
+        // can read it before the first unlock.
+        deCtx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(PREF_SOFT_REBOOT, autoSoftReboot).apply();
 
         PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "dfroot:boot");

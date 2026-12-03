@@ -147,11 +147,12 @@ class MainActivity : ComponentActivity() {
                     },
                     onAutorunChange = { checked ->
                         state.autorun = checked
-                        prefs().edit().putBoolean(PREF_AUTORUN_EXPERT_HINT, checked).apply()
+                        persistBootSettings(autorun = checked)
+                        setBootReceiverEnabled(checked)
                     },
                     onAutoRebootChange = { checked ->
                         state.autoReboot = checked
-                        prefs().edit().putBoolean(PREF_AUTO_SOFT_REBOOT, checked).apply()
+                        persistBootSettings(autoSoftReboot = checked)
                     },
                     onModulesChange = { checked -> applyModuleState(checked) },
                     onOpenAbout = { navController.navigate("about") },
@@ -446,13 +447,37 @@ class MainActivity : ComponentActivity() {
         val sp = prefs()
         state.expertMode = sp.getBoolean(PREF_EXPERT_MODE, false)
         state.autoReboot = sp.getBoolean(PREF_AUTO_SOFT_REBOOT, false)
-        state.autorun = sp.getBoolean(PREF_AUTORUN_EXPERT_HINT, false)
+        state.autorun = if (sp.contains(PREF_AUTORUN)) {
+            sp.getBoolean(PREF_AUTORUN, false)
+        } else {
+            sp.getBoolean(PREF_AUTORUN_LEGACY, false)
+        }
         state.modulesEnabled = !deCtx!!.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean("disable_modules", false)
         state.running = false
+        persistBootSettings(autorun = state.autorun, autoSoftReboot = state.autoReboot)
+        setBootReceiverEnabled(state.autorun)
         state.bootReceiverEnabled = isBootReceiverEnabled()
         restoreLastLog()
         restoreStatus()
+    }
+
+    private fun persistBootSettings(
+        autorun: Boolean? = null,
+        autoSoftReboot: Boolean? = null,
+    ) {
+        val ce = prefs().edit()
+        val de = deCtx!!.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        autorun?.let {
+            ce.putBoolean(PREF_AUTORUN, it)
+            de.putBoolean(PREF_AUTORUN, it)
+        }
+        autoSoftReboot?.let {
+            ce.putBoolean(PREF_AUTO_SOFT_REBOOT, it)
+            de.putBoolean(PREF_AUTO_SOFT_REBOOT, it)
+        }
+        ce.apply()
+        de.apply()
     }
 
     private fun isBootReceiverEnabled(): Boolean =
@@ -529,17 +554,23 @@ class MainActivity : ComponentActivity() {
         if (saved != null) {
             val match = suManagers.firstOrNull { it.packageName == saved }
             if (match != null) {
+                deCtx!!.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .edit().putString(PREF_SU_MANAGER, match.packageName).apply()
                 state.suManagerPkg = match.packageName
                 state.suManagerLabel = match.label
                 state.suManagerIcon = match.icon
             } else {
                 prefs().edit().remove(PREF_SU_MANAGER).apply()
+                deCtx!!.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .edit().remove(PREF_SU_MANAGER).apply()
             }
         }
     }
 
     private fun selectSuManager(entry: SuManagerEntry) {
         prefs().edit().putString(PREF_SU_MANAGER, entry.packageName).apply()
+        deCtx!!.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putString(PREF_SU_MANAGER, entry.packageName).apply()
         state.suManagerPkg = entry.packageName
         state.suManagerLabel = entry.label
         state.suManagerIcon = entry.icon
@@ -579,7 +610,8 @@ class MainActivity : ComponentActivity() {
         private const val PREF_SU_MANAGER = "su_manager"
         private const val PREF_EXPERT_MODE = "expert_mode"
         private const val PREF_AUTO_SOFT_REBOOT = "auto_soft_reboot"
-        private const val PREF_AUTORUN_EXPERT_HINT = "autorun_expert_hint"
+        private const val PREF_AUTORUN = "autorun"
+        private const val PREF_AUTORUN_LEGACY = "autorun_expert_hint"
         private const val PREF_LAST_RUN_SUCCESS = "last_run_success"
         private const val PREF_LOG_BOOT_COUNT = "log_boot_count"
         private const val LOG_HEADER = "SYSTEM"
