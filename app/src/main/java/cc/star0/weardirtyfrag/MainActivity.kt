@@ -213,7 +213,10 @@ class MainActivity : ComponentActivity() {
         state.runStep = 0
         state.logLines = listOf(LogLine(LOG_HEADER, true))
         logBuffer.setLength(0)
-        lastLogFile?.delete()
+        RunLog.reset(this)
+        RunLog.append(this, LOG_HEADER)
+        logBuffer.append(LOG_HEADER).append('\n')
+        prefs().edit().putInt(PREF_LOG_BOOT_COUNT, bootCount()).apply()
         prefs().edit().putBoolean(PREF_LAST_RUN_SUCCESS, false).apply()
         showRunScreen = true
         // The exploit runs in the separate ":jailbreak" process (JailbreakService):
@@ -256,6 +259,8 @@ class MainActivity : ComponentActivity() {
      * appends the display-worthy lines to the log window.
      */
     private fun onReportText(msg: String) {
+        logBuffer.append(msg)
+        if (!msg.endsWith("\n")) logBuffer.append('\n')
         msg.split("\n").forEach { line -> driveProgress(line.trim()) }
         msg.split("\n")
             .map { it.trim() }
@@ -316,10 +321,9 @@ class MainActivity : ComponentActivity() {
     private fun appendLog(line: String) {
         val isHeader = isHeader(line)
         // The window shows the localized line (same as the old View UI);
-        // logBuffer keeps the raw English for last_run.log and sharing.
+        // logBuffer keeps the raw English for sharing. The separate run process
+        // persists every report chunk immediately, including lines hidden here.
         state.logLines = state.logLines + LogLine(localizeLogLine(line), isHeader)
-        logBuffer.append(line).append('\n')
-        saveLog()
     }
 
     private fun stripHeader(t: String): String {
@@ -340,15 +344,6 @@ class MainActivity : ComponentActivity() {
         return LocalizedLogLines.localize(this, line)
     }
 
-    private fun saveLog() {
-        try {
-            lastLogFile?.writeText(logBuffer.toString())
-            prefs().edit().putInt(PREF_LOG_BOOT_COUNT, bootCount()).apply()
-        } catch (e: Exception) {
-            Log.e(TAG, "save log failed", e)
-        }
-    }
-
     private fun bootCount(): Int =
         try {
             Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT)
@@ -362,11 +357,14 @@ class MainActivity : ComponentActivity() {
         val savedBoot = prefs().getInt(PREF_LOG_BOOT_COUNT, -1)
         if (savedBoot != bootCount()) {
             try {
-                f.appendText("\n=== log preserved from a previous boot (device restarted mid-run) ===\n")
+                RunLog.append(this, "=== log preserved from a previous boot (device restarted mid-run) ===")
             } catch (e: Exception) {
                 Log.e(TAG, "append preserved marker failed", e)
             }
-            prefs().edit().putBoolean(PREF_LAST_RUN_SUCCESS, false).apply()
+            prefs().edit()
+                .putInt(PREF_LOG_BOOT_COUNT, bootCount())
+                .putBoolean(PREF_LAST_RUN_SUCCESS, false)
+                .apply()
         }
         try {
             val normalized = readLastLog()

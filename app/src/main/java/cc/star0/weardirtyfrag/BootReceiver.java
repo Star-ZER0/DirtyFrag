@@ -28,9 +28,12 @@ public class BootReceiver extends BroadcastReceiver implements IReporter {
     private static final String PREF_AUTO_SOFT_REBOOT = "auto_soft_reboot";
     private static final String PREF_SOFT_REBOOT = "soft_reboot";
 
+    private Context logContext;
+
     @Override
     public void report(String msg) {
         Log.i(TAG, msg.trim());
+        if (logContext != null) RunLog.append(logContext, msg);
     }
 
     @Override
@@ -48,6 +51,7 @@ public class BootReceiver extends BroadcastReceiver implements IReporter {
         }
         Log.i(TAG, "boot: " + intent.getAction());
         final Context deCtx = context.createDeviceProtectedStorageContext();
+        logContext = deCtx;
         android.content.SharedPreferences bootPrefs =
                 deCtx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         boolean autorun = bootPrefs.contains(PREF_AUTORUN)
@@ -68,6 +72,7 @@ public class BootReceiver extends BroadcastReceiver implements IReporter {
         // can read it before the first unlock.
         deCtx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putBoolean(PREF_SOFT_REBOOT, autoSoftReboot).apply();
+        RunLog.append(deCtx, "=== boot autorun ===");
 
         PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "dfroot:boot");

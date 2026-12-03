@@ -108,6 +108,7 @@ public class JailbreakService extends Service implements IReporter {
     @Override
     public void report(String msg) {
         Log.i(TAG, msg.trim());
+        RunLog.append(this, msg);
         int err = msg.indexOf("ERROR - ");
         if (err >= 0) {
             lastFailReason = msg.substring(err + 8).trim();
