@@ -116,13 +116,13 @@ fun RunScreen(
             CircularProgressIndicator(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .offset(y = (-12).dp),
+                    .offset(y = (-20).dp),
             )
         } else if (state.rooted) {
             Row(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .offset(y = (-12).dp),
+                    .offset(y = (-20).dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 FilledIconButton(
@@ -151,7 +151,7 @@ fun RunScreen(
                 onClick = onBack,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .offset(y = (-12).dp),
+                    .offset(y = (-20).dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.error,
                     contentColor = MaterialTheme.colorScheme.onError,
