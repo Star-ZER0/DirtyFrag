@@ -123,6 +123,14 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - name: Test kernel support classification
+        run: |
+          mkdir -p "$RUNNER_TEMP/kernel-support-tests"
+          javac --release 11 -d "$RUNNER_TEMP/kernel-support-tests" \
+            app/src/main/java/cc/star0/wear/dirtyfrag/KernelSupport.java tests/KernelSupportTest.java
+          java -cp "$RUNNER_TEMP/kernel-support-tests" cc.star0.wear.dirtyfrag.KernelSupportTest \
+            app/src/main/res/raw/supported_kernels.txt app/src/main/jniLibs/ko
+
       - name: Build WearDirtyFrag APK
         env:
           # The signing config in app/build.gradle.kts reads these from the

@@ -54,14 +54,16 @@ private const val HoldReleaseMillis = 180
  * The root-status card at the top of the root list: a circled glyph plus a
  * tinted card say the boot's verdict at a glance.
  *
- * - green check - rooted; the subtitle names the manager that owns root and
+ * - green check - rooted; the subtitle reports a successful handoff and
  *   a tap opens that manager app instead of running the exploit.
- * - accent info - this kernel is supported; hold to escalate.
+ * - accent info - this exact kernel build is listed; hold to escalate.
  * - red bang - app-list permission or root manager needs attention, unsupported
  *   kernel, a failed run, or the spent exploit entry.
  * - info glyph - the hook was used but root was not confirmed by the app;
  *   check this app's authorization in the selected root manager before
  *   deciding whether a reboot is needed.
+ * - unlisted build - hold to try only when its exact KMI is shipped; a missing
+ *   KMI shows a fully unsupported verdict and never starts a run.
  *
  * A tap never runs the exploit: only a hold that fills a gray sweep across
  * the card from left to right fires [onRunConfirmed] (a direct, unconfirmed
@@ -101,11 +103,11 @@ fun StatusCard(
     val pressed by interactionSource.collectIsPressedAsState()
     val hold = remember { Animatable(0f) }
     val haptics = LocalHapticFeedback.current
-    LaunchedEffect(pressed) {
+    LaunchedEffect(pressed, state.runEnabled) {
         if (pressed && state.runEnabled) {
             hold.snapTo(0f)
             hold.animateTo(1f, tween(HoldToConfirmMillis, easing = LinearEasing))
-            if (hold.value >= 1f) {
+            if (hold.value >= 1f && state.runEnabled) {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 onRunConfirmed()
             }
@@ -202,6 +204,7 @@ private fun statusTitle(state: UiState): String = when {
     state.hookedNoRoot -> stringResource(R.string.progress_reboot)
     state.failed -> stringResource(R.string.progress_failure)
     state.running -> stringResource(R.string.running)
+    !state.kernelKmiSupported -> stringResource(R.string.status_kernel_incompatible_title)
     state.kernelSupported -> stringResource(R.string.status_supported_title)
     else -> stringResource(R.string.status_unsupported_title)
 }
@@ -221,6 +224,7 @@ private fun statusSubtitle(state: UiState): String = when {
     state.rootAuthorizationPending -> stringResource(R.string.status_root_check_manager_sub)
     state.rooted -> stringResource(R.string.status_rooted_manager)
     state.hookedNoRoot -> stringResource(R.string.status_reboot_reason)
+    !state.kernelKmiSupported -> stringResource(R.string.status_kernel_incompatible_sub)
     state.kernelSupported -> stringResource(R.string.status_supported_sub)
     else -> stringResource(R.string.status_unsupported_sub)
 }

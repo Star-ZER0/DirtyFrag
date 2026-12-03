@@ -51,7 +51,9 @@
 
     <!-- Root status button -->
     <string name="status_supported_title">已支持</string>
-    <string name="status_unsupported_title">未支持</string>
+    <string name="status_unsupported_title">内核未支持</string>
+    <string name="status_kernel_incompatible_title">内核完全不支持</string>
+    <string name="status_kernel_incompatible_sub">不支持此内核提权</string>
     <string name="status_rooted_manager">已成功提权 Root 并移交权限</string>
     <string name="status_supported_sub">已支持当前内核，长按以提权</string>
     <string name="status_unsupported_sub">未支持当前内核，长按仍可尝试</string>

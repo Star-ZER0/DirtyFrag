@@ -1,0 +1,4 @@
+# Copyright (C) 2026 The DirtyFrag Contributors
+# SPDX-License-Identifier: GPL-2.0-only
+# One complete uname -a capture per supported kernel build.
+Linux localhost 5.15.137-android14-11-maybe-dirty #1 SMP PREEMPT Thu Jan 1 00:00:00 UTC 1970 armv8l Toybox

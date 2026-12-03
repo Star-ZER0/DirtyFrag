@@ -54,6 +54,8 @@
     <!-- Root status button -->
     <string name="status_supported_title">Supported</string>
     <string name="status_unsupported_title">Unsupported</string>
+    <string name="status_kernel_incompatible_title">Kernel completely unsupported</string>
+    <string name="status_kernel_incompatible_sub">Root escalation is not supported on this kernel</string>
     <string name="status_rooted_manager">Root successfully acquired and handed off.</string>
     <string name="status_supported_sub">Supported kernel - long-press to escalate</string>
     <string name="status_unsupported_sub">Unsupported kernel - long-press to try anyway</string>

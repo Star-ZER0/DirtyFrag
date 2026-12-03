@@ -57,6 +57,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         deCtx = createDeviceProtectedStorageContext()
+        state.kernelSupport = kernelSupportNow(this)
 
         ensureQueryAllPackages()
         loadSuManagers()
@@ -226,6 +227,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun startRun() {
+        if (!state.runEnabled) return
         if (!RunLog.beginRun(this)) {
             Toast.makeText(this, R.string.log_prepare_failed, Toast.LENGTH_LONG).show()
             return

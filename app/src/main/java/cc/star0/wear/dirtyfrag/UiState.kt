@@ -4,12 +4,16 @@
  */
 package cc.star0.wear.dirtyfrag
 
+import android.content.Context
+import android.system.Os
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import java.io.IOException
 
 /**
  * The single observable UI state. Every composable reads from this; MainActivity
@@ -44,23 +48,22 @@ class UiState {
     /** Escalation steps completed so far (0..RUN_STEPS) - drives the run ring. */
     var runStep by mutableStateOf(0)
 
-    /**
-     * Whether this boot's kernel has a shipped dfroot module for it. This is
-     * ko_select.h's hard filter (the kernel major.minor pair), read once per
-     * construction from os.version - a supported kernel answers "yes" even
-     * when the GKI level has to be guessed between two modules.
-     */
-    val kernelSupported = kernelSupportedNow()
+    /** Loaded before the first screen: exact listed build vs unverified/missing KMI. */
+    var kernelSupport by mutableStateOf(KernelSupport.UNSUPPORTED_KMI)
+    val kernelSupported: Boolean
+        get() = kernelSupport == KernelSupport.SUPPORTED
+    val kernelKmiSupported: Boolean
+        get() = kernelSupport != KernelSupport.UNSUPPORTED_KMI
 
     companion object {
         /** Total escalation steps shown as ring segments (one per milestone). */
         const val RUN_STEPS = 20
     }
 
-    /** EdgeButton enabled: su manager chosen, not failed, not already hooked. */
+    /** Unlisted builds may run, but a missing shipped KMI cannot be attempted. */
     val runEnabled: Boolean
-        get() = hasPackageVisibility && suManagerPkg != null && !failed && !hookedNoRoot &&
-            !rootAuthorizationPending && !rooted && !running
+        get() = kernelKmiSupported && hasPackageVisibility && suManagerPkg != null &&
+            !failed && !hookedNoRoot && !rootAuthorizationPending && !rooted && !running
 
     // Fine-grained run progress: one ring segment per escalation step,
     // advanced by driveProgress (see MainActivity).
@@ -82,25 +85,23 @@ class UiState {
 internal val RunSuccessGreen = Color(0xFF81C995)
 internal val RunFailedRed = Color(0xFFFF8A80)
 
-/** The kernel major.minor pairs the shipped dfroot-*.ko prebuilts cover. */
-private val SupportedKernelPairs =
-    setOf(5 to 10, 5 to 15, 6 to 1, 6 to 6, 6 to 12, 6 to 18)
-
-/**
- * ko_select.h's hard filter as the UI sees it: the kernel pair decides
- * whether a module exists at all (the GKI level only picks between two
- * candidates that share a pair), so support means "this pair is in the
- * shipped set".
- */
-private fun kernelSupportedNow(): Boolean {
-    val rel = System.getProperty("os.version") ?: return false
-    val m = Regex("(\\d+)\\.(\\d+)").find(rel) ?: return false
-    val (major, minor) = m.destructured
-    return try {
-        (major.toInt() to minor.toInt()) in SupportedKernelPairs
-    } catch (_: NumberFormatException) {
-        false
+/** Read uname without invoking su or starting an external command. */
+internal fun kernelSupportNow(context: Context): KernelSupport {
+    val uname = try {
+        Os.uname()
+    } catch (e: android.system.ErrnoException) {
+        Log.w("KernelSupport", "Unable to read kernel identity", e)
+        return KernelSupport.UNSUPPORTED_KMI
     }
+    val supportedUnameLines = try {
+        context.resources.openRawResource(R.raw.supported_kernels).bufferedReader().use {
+            it.readLines()
+        }
+    } catch (e: IOException) {
+        Log.w("KernelSupport", "Unable to read supported kernel list", e)
+        emptyList()
+    }
+    return KernelSupport.detect(uname.release, uname.version, supportedUnameLines)
 }
 
 /** Scan result row for the SU-manager picker (old SuManagerEntry). */
