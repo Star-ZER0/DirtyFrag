@@ -219,10 +219,7 @@ private fun statusSubtitle(state: UiState): String = when {
     )
     state.suManagerPkg == null -> stringResource(R.string.status_manager_missing)
     state.rootAuthorizationPending -> stringResource(R.string.status_root_check_manager_sub)
-    state.rooted -> stringResource(
-        R.string.status_rooted_manager,
-        state.suManagerLabel ?: state.suManagerPkg ?: stringResource(R.string.status_manager_unknown),
-    )
+    state.rooted -> stringResource(R.string.status_rooted_manager)
     state.hookedNoRoot -> stringResource(R.string.status_reboot_reason)
     state.kernelSupported -> stringResource(R.string.status_supported_sub)
     else -> stringResource(R.string.status_unsupported_sub)

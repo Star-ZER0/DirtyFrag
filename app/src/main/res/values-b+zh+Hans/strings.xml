@@ -52,8 +52,7 @@
     <!-- Root status button -->
     <string name="status_supported_title">已支持</string>
     <string name="status_unsupported_title">未支持</string>
-    <string name="status_manager_unknown">未知</string>
-    <string name="status_rooted_manager">已检测到 Root；请在 %1$s 确认 WearDirtyFrag 已获授权</string>
+    <string name="status_rooted_manager">已成功提权 Root 并移交权限</string>
     <string name="status_supported_sub">已支持当前内核，长按以提权</string>
     <string name="status_unsupported_sub">未支持当前内核，长按仍可尝试</string>
     <string name="status_reboot_reason">提权入口已用掉，请重启后再试</string>
