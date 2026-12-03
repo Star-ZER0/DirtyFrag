@@ -61,9 +61,9 @@ fun SuManagerDialog(
         },
         title = { Text(stringResource(R.string.su_manager)) },
         confirmButton = {
-            AlertDialogDefaults.ConfirmButton {
+            AlertDialogDefaults.ConfirmButton(onClick = {
                 onConfirm(managers.firstOrNull { it.packageName == pendingPkg })
-            }
+            })
         },
     ) {
         if (managers.isEmpty()) {
