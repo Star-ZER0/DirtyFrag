@@ -25,16 +25,16 @@ SIGN_PASS  := df-ksu
 SIGN_ALIAS := df-ksu
 
 LKM_SRCS    := lkm/dfroot.c lkm/Makefile
-LKM_KOS     := $(KMIS:%=app/src/main/jni/ko/dfroot-%.ko)
+LKM_KOS     := $(KMIS:%=app/src/main/jniLibs/ko/dfroot-%.ko)
 APK_SRCS    := $(wildcard app/src/main/java/df/root/*.java \
-                               app/src/main/jni/*.c app/src/main/jni/*.h \
-                               app/src/main/jni/*.S app/src/main/jni/*.inc \
+                               app/src/main/jniLibs/*.c app/src/main/jniLibs/*.h \
+                               app/src/main/jniLibs/*.S app/src/main/jniLibs/*.inc \
                                app/src/main/res/layout/*.xml \
                                app/src/main/res/values/*.xml) \
                    app/src/main/AndroidManifest.xml \
                    app/build.gradle.kts \
-                   app/src/main/jni/CMakeLists.txt
-APK   := out/DFRoot.apk
+                    app/src/main/jniLibs/CMakeLists.txt
+APK   := out/WearDirtyFrag.apk
 
 
 .PHONY: all clean
@@ -62,25 +62,25 @@ $(LKM_KOS): $(LKM_SRCS)
 	        bash -c 'set -e; \
 	            cd /proj/lkm; \
 	            make -j$$(nproc); \
-	            mkdir -p /proj/app/src/main/jni/ko; \
-	            cp dfroot.ko /proj/app/src/main/jni/ko/dfroot-$$KMI.ko; \
+	            mkdir -p /proj/app/src/main/jniLibs/ko; \
+	            cp dfroot.ko /proj/app/src/main/jniLibs/ko/dfroot-$$KMI.ko; \
 	            make clean; \
 	            printf "\033[1;32m  ✔  DF LKM   $$KMI\033[0m\n"; \
 	        ' || exit 1; \
 	done; \
 
 $(APK): signing.properties $(LKM_KOS) $(APK_SRCS)
-	@printf '\n\033[1;36m══  DFRoot APK  ══\033[0m\n'
+	@printf '\n\033[1;36m══  WearDirtyFrag APK  ══\033[0m\n'
 	@printf '\033[1;35m  → gradle assembleRelease\033[0m\n'
 	./gradlew :app:assembleRelease
 	mkdir -p $(dir $@)
-	cp app/build/outputs/apk/release/DFRoot_*.apk $@
-	@printf '\033[1;32m  ✔  DFRoot APK  →  $@\033[0m\n'
+	cp app/build/outputs/apk/release/WearDirtyFrag.apk $@
+	@printf '\033[1;32m  ✔  WearDirtyFrag APK  →  $@\033[0m\n'
 
 clean:
-	rm -f app/src/main/jni/splicehelper
+	rm -f app/src/main/jniLibs/splicehelper
 	rm -f lkm/*.o lkm/*.cmd lkm/.*.cmd lkm/*.mod lkm/*.mod.c lkm/*.lto.o lkm/modules.order lkm/Module.symvers lkm/dfroot.lds lkm/dfroot.ko
-	rm -rf app/src/main/jni/ko
+	rm -rf app/src/main/jniLibs/ko
 	rm -f .project app/.project app/.classpath
 	rm -rf .settings app/.settings
 	rm -rf build out app/.cxx app/build .gradle

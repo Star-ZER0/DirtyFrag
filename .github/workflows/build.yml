@@ -26,7 +26,7 @@ jobs:
 
       - name: Build and run tests/ko_select_test.c
         run: |
-          cc -std=gnu11 -Wall -Wextra -Werror -I app/src/main/jni \
+          cc -std=gnu11 -Wall -Wextra -Werror -I app/src/main/jniLibs \
              tests/ko_select_test.c -o /tmp/ko_select_test
           /tmp/ko_select_test
 
@@ -114,7 +114,7 @@ jobs:
         with:
           pattern: WearDirtyFrag-lkm-*
           merge-multiple: true
-          path: app/src/main/jni/ko/
+          path: app/src/main/jniLibs/ko/
 
       - uses: actions/setup-java@v6
         with:
@@ -156,17 +156,9 @@ jobs:
             app/build/outputs/apk/release/WearDirtyFrag.apk
             app/build/outputs/apk/debug/WearDirtyFrag.apk
 
-      - name: Build release notes from CHANGELOG
-        if: startsWith(github.ref, 'refs/tags/')
-        run: |
-          # Take just the section for this tag: v1.11 -> the "## 1.11" block.
-          VER="${GITHUB_REF_NAME#v}"
-          awk -v ver="$VER" '/^## /{p = ($0 == "## " ver); next} p' CHANGELOG.md > RELEASE_NOTES.md
-          wc -l RELEASE_NOTES.md
-
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v1
         with:
           files: WearDirtyFrag-*.apk
-          body_path: RELEASE_NOTES.md
+          generate_release_notes: true

@@ -40,7 +40,7 @@ import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 
 /** The project's GitHub repository (opened in the browser by openUrl). */
-private const val ProjectUrl = "https://github.com/Star-ZER0/DirtyFrag"
+private const val ProjectUrl = "https://github.com/Star-ZER0/WearDirtyFrag"
 
 /** The author's personal homepage. */
 private const val AuthorUrl = "https://star0.cc"
@@ -48,8 +48,8 @@ private const val AuthorUrl = "https://star0.cc"
 /**
  * About page: the app icon and name, a GitHub project link, the author block
  * with their avatar, and a link to the author's homepage. Links open in the
- * browser via [onOpenUrl]; the app itself stays offline. System navigation
- * provides the back action.
+ * browser via [onOpenUrl]; the app itself stays offline. Each link shows its
+ * destination as a secondary label. System navigation provides the back action.
  */
 @Composable
 fun AboutScreen(
@@ -126,6 +126,12 @@ fun AboutScreen(
                 item(key = "github") {
                     FilledTonalButton(
                         onClick = { onOpenUrl(ProjectUrl) },
+                        label = {
+                            Text(stringResource(R.string.github_project), maxLines = 1)
+                        },
+                        secondaryLabel = {
+                            Text(stringResource(R.string.github_project_subtitle))
+                        },
                         icon = {
                             Icon(
                                 Icons.Filled.RocketLaunch,
@@ -135,9 +141,7 @@ fun AboutScreen(
                         },
                         modifier = listItem(transformationSpec, minListPadding = true),
                         transformation = SurfaceTransformation(transformationSpec),
-                    ) {
-                        Text(stringResource(R.string.github_project), maxLines = 1)
-                    }
+                    )
                 }
                 item(key = "author") {
                     Column(
@@ -191,6 +195,12 @@ fun AboutScreen(
                 item(key = "author_homepage") {
                     FilledTonalButton(
                         onClick = { onOpenUrl(AuthorUrl) },
+                        label = {
+                            Text(stringResource(R.string.author_homepage), maxLines = 1)
+                        },
+                        secondaryLabel = {
+                            Text(stringResource(R.string.author_homepage_subtitle))
+                        },
                         icon = {
                             Icon(
                                 Icons.Filled.Home,
@@ -200,9 +210,7 @@ fun AboutScreen(
                         },
                         modifier = listItem(transformationSpec, minListPadding = true),
                         transformation = SurfaceTransformation(transformationSpec),
-                    ) {
-                        Text(stringResource(R.string.author_homepage), maxLines = 1)
-                    }
+                    )
                 }
             }
         }

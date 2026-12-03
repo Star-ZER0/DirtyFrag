@@ -1,7 +1,7 @@
 /*
- * Host test for the LKM selection rules in app/src/main/jni/ko_select.h.
+ * Host test for the LKM selection rules in app/src/main/jniLibs/ko_select.h.
  *
- *   cc -std=gnu11 -Wall -Wextra -Werror -I app/src/main/jni \
+ *   cc -std=gnu11 -Wall -Wextra -Werror -I app/src/main/jniLibs \
  *      tests/ko_select_test.c -o /tmp/ko_select_test && /tmp/ko_select_test
  *
  * CI runs exactly that as the "Native selection logic tests" job. exp.c itself

@@ -29,9 +29,8 @@ releases carried was removed in 1.26.
   fork and the BakaSU manager source. Their *behaviour* may be studied; their
   code may not enter this repo. See README "License".
 - **All compilation happens on GitHub Actions** (`.github/workflows/build.yml`).
-  Do not build the APK or the NDK targets locally; the local machine has no
-  Android SDK/NDK. The only local compile allowed is the host test
-  (`tests/ko_select_test.c` with plain `cc`), which CI also runs.
+  Do not build the APK, NDK targets, or host tests locally; the local machine
+  has no Android SDK/NDK. CI also compiles and runs `tests/ko_select_test.c`.
 - **Signing**: the repo's Actions secrets are `KEYSTORE_BASE64`,
   `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. The workflow decodes the
   keystore into `app/keystore.jks`; `app/build.gradle.kts` reads the passwords
@@ -42,8 +41,12 @@ releases carried was removed in 1.26.
   this file in the same commit when the change alters a convention recorded
   here.
 - **Version identity**: `versionCode`/`versionName` in `app/build.gradle.kts`
-  and the `## <version>` heading in `CHANGELOG.md` must agree — the Build
-  workflow scrapes release notes by matching the `v*` tag against that heading.
+  are the source of truth. Release tags use `v<versionName>`; the Build
+  workflow asks GitHub to generate release notes.
+- **Directories**: simplified Chinese resources live in `values-zh-rCN`.
+  Native sources and committed kernel modules live in `app/src/main/jniLibs`.
+  Despite its name, this is a CMake source tree, not a prebuilt JNI library
+  source set; Gradle disables that scan and packages externalNativeBuild outputs.
 - **Compose UI**: since ef29cea the watch interface is Wear Compose Material 3
   (`RootScreen.kt`, no XML layouts). Shared row modifiers live in
   `ListItems.kt` (`listItem()`); row height transformation requires the
@@ -58,10 +61,10 @@ releases carried was removed in 1.26.
 
 - `arm64-v8a` — phones. Exploit chain: `/apex/com.android.runtime/bin/crash_dump64`,
   `/system/lib64/libc++.so`, vendor candidates under `/vendor/lib64/`,
-  AArch64 shellcode in `app/src/main/jni/libcxx.S`.
+  AArch64 shellcode in `app/src/main/jniLibs/libcxx.S`.
 - `armeabi-v7a` — **armv8l devices** (64-bit kernel, 32-bit userspace, e.g.
   Samsung wearables). The app and every staged native binary run 32-bit; the
-  kernel module stays aarch64 (`app/src/main/jni/ko/*.ko`, built `ARCH=arm64`
+  kernel module stays aarch64 (`app/src/main/jniLibs/ko/*.ko`, built `ARCH=arm64`
   by the LKM jobs). 32-bit specifics:
   - `crash_dump32`, `/system/lib/libc++.so`, `/system/lib/libbase.so`,
     vendor candidates under `/vendor/lib/`.
@@ -175,9 +178,9 @@ BakaSU `wear_manager` branch build (Hanhanawa/BakaSU, Actions run 46272753567)
 
 ### Kernel modules
 
-`app/src/main/jni/ko/dfroot-<kmi>.ko` are committed prebuilts built from
+`app/src/main/jniLibs/ko/dfroot-<kmi>.ko` are committed prebuilts built from
 `lkm/dfroot.c`. If that file changes, run the Build workflow, download the
-`df-lkm-<kmi>` artifacts and drop them in that directory. Never edit the
+`WearDirtyFrag-lkm-<kmi>` artifacts and drop them in that directory. Never edit the
 `.ko` files directly.
 
 ### Package visibility (QUERY_ALL_PACKAGES)
@@ -293,7 +296,8 @@ extracting S/I1/I2 — sign-extended negatives poison the fields.
 
 ## Verification before reporting done
 
-1. `cc -std=gnu11 -Wall -Wextra -Werror -I app/src/main/jni tests/ko_select_test.c`
-   runs clean locally.
-2. The Build workflow is green on the pushed commit and produces the `DFRoot`
-   artifact containing a signed `dirtyfrag.apk` (both ABIs when relevant).
+1. The Build workflow compiles and runs `tests/ko_select_test.c` with
+   `-I app/src/main/jniLibs` successfully.
+2. The Build workflow is green on the pushed commit and produces the
+   `WearDirtyFrag` artifact containing a signed `WearDirtyFrag.apk` (both ABIs
+   when relevant).

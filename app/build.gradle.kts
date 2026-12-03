@@ -34,13 +34,11 @@ android {
         // API 34 ones threw NoSuchMethodError below Android 14). So 12L-only was pure loss: it kept
         // every Android 12 phone out at install time for no reason.
         // This widens who can INSTALL, not who can root - the module table still bottoms out at
-        // dfroot-android12-5.10.ko. See the 1.18 section of CHANGELOG.md.
+        // dfroot-android12-5.10.ko.
         minSdk = 31
         targetSdk = 37
-        // 1.18 / 35, released as v1.18. The Build workflow scrapes release notes by matching the tag
-        // against the CHANGELOG heading, so this version and `## 1.18` have to agree. The version pill,
-        // the log header ExploitRunner writes and everything else read these two lines through
-        // BuildConfig, so this is the only place the identity lives.
+        // The version pill and log header read these values through BuildConfig.
+        // Release tags use v<versionName>; GitHub generates the release notes.
         versionCode = 46
         versionName = "1.29"
 
@@ -79,7 +77,7 @@ android {
             // 2h45m, but that was the Gradle daemon thrashing GC on a default
             // heap, not the optimizer itself - gradle.properties now hands the
             // daemon 6g (run 46807520240's OutOfMemoryError confirmed the
-            // starvation) and the build-dfroot job carries a 30-minute
+            // starvation) and the build-weardirtyfrag job carries a 30-minute
             // timeout-minutes cap as the backstop. Shrinking matters here: the
             // material-icons-extended graph pulls in 10k+ generated icon
             // classes and most of them are unused.
@@ -120,9 +118,17 @@ android {
         compose = true
     }
 
+    sourceSets {
+        getByName("main") {
+            // jniLibs contains CMake sources, not prebuilt per-ABI libraries.
+            // externalNativeBuild supplies the packaged native binaries.
+            jniLibs.setSrcDirs(emptyList<String>())
+        }
+    }
+
     externalNativeBuild {
         cmake {
-            path("src/main/jni/CMakeLists.txt")
+            path("src/main/jniLibs/CMakeLists.txt")
         }
     }
 

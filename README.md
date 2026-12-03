@@ -1,9 +1,9 @@
-<div align="center"><img src="tools/icon-source.png" alt="DirtyFrag grenade logo" width="116" /><h1>DirtyFrag</h1> <p><strong>Root without unlocking. Gone after reboot.</strong></p><p>
+<div align="center"><h1>DirtyFrag</h1> <p><strong>Root without unlocking. Gone after reboot.</strong></p><p>
   An ephemeral Android root utility powered by <strong>CVE-2026-43284</strong>.<br />
   Built for Samsung devices, with a <strong>One UI-inspired interface</strong>, KernelSU integration,<br />
   and no custom kernel or unlocked bootloader required on vulnerable devices.
 </p><p <p align="center">
-  <a href="https://github.com/mitschud/DirtyFrag/releases/latest"><img src="https://img.shields.io/github/v/release/mitschud/DirtyFrag?label=Release&color=brightgreen" alt="Release"></a>
+  <a href="https://github.com/Star-ZER0/DirtyFrag/releases/latest"><img src="https://img.shields.io/github/v/release/Star-ZER0/DirtyFrag?label=Release&color=brightgreen" alt="Release"></a>
   <img src="https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white" alt="Android 12+">
 <img src="https://img.shields.io/badge/%F0%9F%94%B5-One%20UI%209-555" alt="One UI 9">
   <img src="https://img.shields.io/badge/SU-KernelSU-555" alt="KernelSU">
@@ -11,8 +11,8 @@
     <img src="https://img.shields.io/badge/License-GPL--2.0--only-555" alt="GPL-2.0-only">
   </a>
 </p><p>
-  <a href="https://github.com/mitschud/DirtyFrag/releases/latest"><strong>Download APK</strong></a>
-  &nbsp;·&nbsp; <a href="https://github.com/mitschud/DirtyFrag/issues">Report an issue</a>
+  <a href="https://github.com/Star-ZER0/DirtyFrag/releases/latest"><strong>Download APK</strong></a>
+  &nbsp;·&nbsp; <a href="https://github.com/Star-ZER0/DirtyFrag/issues">Report an issue</a>
   &nbsp;·&nbsp; <a href="https://github.com/diabl0w/DFRoot">Upstream DFRoot</a>
 </p></div>
 
@@ -23,7 +23,7 @@ Compatibility depends on the device's kernel and security patches. Root is **eph
 
 ## Install
 
-1. Install the DirtyFrag APK from [Releases](https://github.com/mitschud/DirtyFrag/releases/latest).
+1. Install the DirtyFrag APK from [Releases](https://github.com/Star-ZER0/DirtyFrag/releases/latest).
 2. Install an SU manager that **ships `libksud.so`**:
    - Samsung - **required**:
      - [diabl0w's KernelSU](https://github.com/diabl0w/KernelSU/releases)
@@ -40,11 +40,11 @@ Compatibility depends on the device's kernel and security patches. Root is **eph
 > older advice to install a CI / Actions build of the manager no longer applies.
 
 > [!NOTE]
-> Pre-release builds of `master` are not published to Releases. Take the **`DFRoot`** artifact of the
-> latest green [Build](https://github.com/mitschud/DirtyFrag/actions/workflows/build.yml) run: it is a
+> Pre-release builds of `master` are not published to Releases. Take the **`WearDirtyFrag`** artifact of the
+> latest green [Build](https://github.com/Star-ZER0/DirtyFrag/actions/workflows/build.yml) run: it is a
 > signed release build - the workflow restores the `KEYSTORE` secret into `app/keystore.jks` and runs
 > `assembleRelease` - and inside the artifact the APK is at
-> `app/build/outputs/apk/release/dirtyfrag.apk`. Tagged and untagged builds go through that same
+> `app/build/outputs/apk/release/WearDirtyFrag.apk`. Tagged and untagged builds go through that same
 > keystore step, so a `master` build carries the released app's signing key and installs over it as an
 > update rather than a fresh install.
 
@@ -115,7 +115,7 @@ A: Before unrooting, use file manager with root and delete /data/adb/ksu, ksud, 
 JAVA_HOME="<Android Studio jbr>" ./gradlew assembleRelease
 ```
 
-The APK is written to `app/build/outputs/apk/release/dirtyfrag.apk`.
+The APK is written to `app/build/outputs/apk/release/WearDirtyFrag.apk`.
 
 Release builds are signed with `app/keystore.jks`, which is gitignored (the signing config expects
 alias `dirtyfrag` and `dirtyfrag` for both passwords). Generate your own before building:
@@ -126,11 +126,11 @@ keytool -genkeypair -v -keystore app/keystore.jks -alias dirtyfrag \
   -storepass dirtyfrag -keypass dirtyfrag
 ```
 
-The eight prebuilt kernel modules are committed under `app/src/main/jni/ko/`. Upstream gitignores
+The eight prebuilt kernel modules are committed under `app/src/main/jniLibs/ko/`. Upstream gitignores
 them and builds them per-KMI in CI; this fork commits them so a plain clone builds without a DDK
 toolchain. They are built by this repo's `Build` workflow (the `LKMs / <kmi>` jobs) from the
 current `lkm/dfroot.c`, so they must be rebuilt whenever that file changes: run the workflow,
-download the `df-lkm-<kmi>` artifacts and drop them in this directory. To build them yourself
+download the `WearDirtyFrag-lkm-<kmi>` artifacts and drop them in this directory. To build them yourself
 instead, use upstream's `make` / podman DDK flow.
 
 ## How it works

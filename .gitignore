@@ -31,11 +31,11 @@ lkm/Module.symvers
 
 # Generated binaries
 out/
-app/src/main/jni/splicehelper
-app/src/main/jni/ko/*.ko
+app/src/main/jniLibs/splicehelper
+app/src/main/jniLibs/ko/*.ko
 
 # stale APK copies dropped at the repo root by hand
-/dirtyfrag.apk
+/WearDirtyFrag.apk
 
 # staged release APK for the GitHub release asset
 /release/
