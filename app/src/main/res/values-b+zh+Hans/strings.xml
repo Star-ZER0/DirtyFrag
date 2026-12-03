@@ -63,6 +63,7 @@
     <string name="status_manager_missing">未选择 Root 管理器</string>
     <string name="status_root_check_manager">检查 Root 管理器授权</string>
     <string name="status_root_check_manager_sub">提权入口已使用，点击打开 Root 管理器确认</string>
+    <string name="root_manager_authorization_hint">请在 root 管理器中给予 weardirtyfrag应用Root权限才可以正确检测提权状态</string>
 
 
     <!-- 屏幕上的日志标题和常见诊断提示 -->

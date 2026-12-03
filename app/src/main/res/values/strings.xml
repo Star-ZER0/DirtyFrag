@@ -65,6 +65,7 @@
     <string name="status_manager_missing">No root manager selected</string>
     <string name="status_root_check_manager">Check root manager authorization</string>
     <string name="status_root_check_manager_sub">Root entry used. Tap to open the root manager to confirm.</string>
+    <string name="root_manager_authorization_hint">Please grant WearDirtyFrag root access in the root manager to correctly detect root status.</string>
 
 
     <!-- On-screen log headings and common diagnostic messages -->
