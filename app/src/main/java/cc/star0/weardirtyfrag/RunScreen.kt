@@ -16,17 +16,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.wear.compose.foundation.requestFocusOnHierarchyActive
+import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
+import androidx.wear.compose.foundation.rotary.rotaryScrollable
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.CircularProgressIndicatorDefaults
@@ -108,6 +115,7 @@ fun RunScreen(
         // Keep the live log independent from both pinned status and controls.
         LogTape(
             lines = state.logLines,
+            isRunning = state.running,
             modifier = Modifier
                 .align(Alignment.Center)
                 .fillMaxSize()
@@ -172,15 +180,42 @@ fun RunScreen(
 
 /**
  * The log tape stays within the space between the pinned status and bottom
- * controls. It uses a lazy, touch-scrollable list so the full progress log
- * can be reviewed without covering the controls.
+ * controls. While running, it follows new lines and disables user scrolling;
+ * once the run ends, touch and crown scrolling can review the full log.
  */
 @Composable
-private fun LogTape(lines: List<LogLine>, modifier: Modifier = Modifier) {
+private fun LogTape(
+    lines: List<LogLine>,
+    isRunning: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val listState = rememberLazyListState()
+    val focusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(isRunning, lines.size) {
+        if (isRunning && lines.isNotEmpty()) {
+            listState.scrollToItem(lines.lastIndex)
+        }
+    }
+
     LazyColumn(
         modifier = modifier
             .fillMaxWidth(0.82f)
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = 20.dp)
+            .then(
+                if (isRunning) {
+                    Modifier
+                } else {
+                    Modifier
+                        .requestFocusOnHierarchyActive()
+                        .rotaryScrollable(
+                            behavior = RotaryScrollableDefaults.behavior(listState),
+                            focusRequester = focusRequester,
+                        )
+                },
+            ),
+        state = listState,
+        userScrollEnabled = !isRunning,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         items(lines) { line ->
